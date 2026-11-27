@@ -401,6 +401,20 @@ export function OqyLabApp() {
               {d.manifesto.kk}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-w-full">
+              {/* prominent Pitch button — visible on every screen (sm+; mobile has the bottom nav) */}
+              <button
+                onClick={() => setTab("pitch")}
+                className={`inline-flex items-center gap-1.5 h-11 px-3.5 rounded-lg border-2 border-ink btn-hard font-bold text-sm whitespace-nowrap ${
+                  tab === "pitch"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground"
+                }`}
+                aria-label={d.tabs.pitch}
+                aria-current={tab === "pitch" ? "page" : undefined}
+              >
+                <Presentation className="h-4 w-4" aria-hidden />
+                {d.tabs.pitch}
+              </button>
               {offlinePill}
               <AirplaneToggle lang={lang} />
               <ProfileSlots lang={lang} />

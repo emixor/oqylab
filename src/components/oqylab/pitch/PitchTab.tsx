@@ -31,11 +31,17 @@ import { Badge } from "@/components/ui/badge";
 import {
   ArrowLeft,
   ArrowRight,
+  Crown,
   Expand,
+  Github,
+  Linkedin,
+  MapPin,
   Plane,
   Printer,
+  ScrollText,
   ShieldCheck,
 } from "lucide-react";
+import { PitchScriptDialog } from "./PitchScript";
 
 const SLIDES = 10;
 
@@ -89,6 +95,21 @@ const FACTS: Array<{ value: string; kk: string; ru: string; source: string }> = 
   },
 ];
 
+// ---------- team The Valkyries (slides 1 + 10, Órleu Hack 2026 roster) ----------
+
+const TEAM: Array<{
+  name: string;
+  initials: string;
+  role: string;
+  city: string;
+  handle?: string;
+  captain?: boolean;
+}> = [
+  { name: "Бахтбек Эмир", initials: "БЭ", role: "Капитан · Кодер", city: "Шымкент", handle: "@emixor", captain: true },
+  { name: "Далихан Алихан", initials: "ДА", role: "Кодер · Дизайнер", city: "Астана" },
+  { name: "Мырзахмет Мардан", initials: "ММ", role: "Кодер · Дизайнер", city: "Астана" },
+];
+
 export function PitchTab() {
   const lang: Lang = useOqyLab((s) => s.profile?.lang) ?? "kk";
   const d = t(lang);
@@ -100,6 +121,8 @@ export function PitchTab() {
     return 1;
   });
   const [allView, setAllView] = useState(false);
+  // 3-minute speech script dialog (recorded-video pitch)
+  const [scriptOpen, setScriptOpen] = useState(false);
   // static fallback: ?static=1 forces the non-live variant (taza pattern)
   const [staticMode] = useState(
     () =>
@@ -154,12 +177,13 @@ export function PitchTab() {
   }, [go]);
 
   // scale 1920×1080 canvas to viewport — async first measure (no sync setState in effect)
+  // (150 matches the container cap below, so the scaled deck never gets clipped)
   useEffect(() => {
     const update = () => {
       const el = canvasRef.current;
       if (!el) return;
       const w = el.parentElement?.clientWidth ?? window.innerWidth;
-      const h = window.innerHeight - 130;
+      const h = window.innerHeight - 150;
       setScale(Math.min(w / 1920, h / 1080));
     };
     const t = setTimeout(update, 0);
@@ -173,7 +197,7 @@ export function PitchTab() {
   // keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (allView) return;
+      if (allView || scriptOpen) return;
       if (e.key === "ArrowRight" || e.key === "PageDown") go(slide + 1);
       else if (e.key === "ArrowLeft" || e.key === "PageUp") go(slide - 1);
       else if (e.key === "Home") go(1);
@@ -187,7 +211,7 @@ export function PitchTab() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [slide, go, allView]);
+  }, [slide, go, allView, scriptOpen]);
 
   // wheel: 25px threshold, 700ms debounce
   useEffect(() => {
@@ -302,6 +326,10 @@ export function PitchTab() {
       <Badge className="!text-[24px] px-6 py-2 bg-secondary text-secondary-foreground">
         Órleu Hack 2026 · {lang === "kk" ? "Кейс 3: Білім" : "Кейс 3: Образование"}
       </Badge>
+      <p className="text-[26px] font-bold flex items-center gap-2.5 text-[color:var(--ink-soft)]">
+        <Crown className="w-7 h-7 text-[color:var(--stamp)]" aria-hidden />
+        The Valkyries · Бахтбек Эмир · Далихан Алихан · Мырзахмет Мардан
+      </p>
     </div>
   );
 
@@ -669,22 +697,68 @@ export function PitchTab() {
   );
 
   const slide10 = S(10)(
-    <div className="h-full flex flex-col items-center justify-center text-center gap-5">
-      <h2 className="!text-[52px] font-bold">{lang === "kk" ? "Команда және ЖИ-декларация" : "Команда и декларация ИИ"}</h2>
-      <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 max-w-[1200px] text-left shadow-[6px_6px_0_var(--ink)]">
-        <p className="text-[24px] font-bold mb-2">{lang === "kk" ? "ЖИ пайдалану декларациясы (6.3-т.)" : "Декларация использования ИИ (п. 6.3)"}</p>
-        <ul className="space-y-1.5 text-[21px]">
-          <li>• {lang === "kk" ? "зерттеу / жоспар / дизайн / код: Claude типтес ассистент (құрал ретінде), барлық шешім — команданың" : "исследование / план / дизайн / код: ассистент типа Claude (инструмент), все решения — команды"}</li>
-          <li>• {lang === "kk" ? "контент: ЖИ жоба жасайды → схемамен валидация → соқыр шешім → мұғалім мақұлдауы" : "контент: ИИ генерирует черновики → валидация схемой → слепое решение → одобрение учителем"}</li>
-          <li>• {lang === "kk" ? "бәсекелестердің 10 репозиторийіне реверс-инжиниринг жасалды: әдістемелік тәсілдер құжатталды" : "10 репозиториев конкурентов реверс-инжиниринг: инженерные приёмы задокументированы"}</li>
-        </ul>
+    <div className="h-full flex flex-col">
+      <h2 className={h2}>Команда «The Valkyries»</h2>
+      <div className="grid grid-cols-3 gap-6 flex-1">
+        {TEAM.map((m) => (
+          <div
+            key={m.name}
+            className={`relative rounded-2xl border-[3px] bg-card p-6 text-center shadow-[6px_6px_0_var(--ink)] flex flex-col items-center justify-center ${
+              m.captain ? "border-[color:var(--primary)]" : "border-[color:var(--ink)]"
+            }`}
+          >
+            {m.captain && (
+              <span className="absolute -top-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-lg border-2 border-[color:var(--ink)] bg-primary text-primary-foreground px-3 py-1 text-[17px] font-bold whitespace-nowrap shadow-[3px_3px_0_var(--ink)]">
+                <Crown className="w-4 h-4" aria-hidden />
+                {lang === "kk" ? "Капитан" : "Капитан"}
+              </span>
+            )}
+            <div className="w-[104px] h-[104px] mt-2 rounded-full border-[3px] border-[color:var(--ink)] bg-marker-soft flex items-center justify-center text-[44px] font-bold shadow-[4px_4px_0_var(--ink)]">
+              {m.initials}
+            </div>
+            <p className="text-[30px] font-bold mt-4 leading-tight">{m.name}</p>
+            <p className="text-[22px] font-semibold text-[color:var(--teal-ink)] mt-1.5">{m.role}</p>
+            <p className="text-[19px] text-[color:var(--ink-soft)] mt-1.5 flex items-center gap-1.5">
+              <MapPin className="w-5 h-5" aria-hidden />
+              {lang === "kk" ? `${m.city} қ.` : `г. ${m.city}`}
+            </p>
+            {m.handle && (
+              <p className="font-code text-[17px] mt-2.5 flex items-center gap-2 text-[color:var(--ink-faint)]">
+                <a
+                  href="https://github.com/emixor"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[color:var(--ink)] underline decoration-dotted"
+                >
+                  <Github className="w-4 h-4" aria-hidden /> GitHub
+                </a>
+                <span>·</span>
+                <a
+                  href="https://linkedin.com/in/emixor"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[color:var(--ink)] underline decoration-dotted"
+                >
+                  <Linkedin className="w-4 h-4" aria-hidden /> LinkedIn
+                </a>
+                <span>·</span> {m.handle}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
-      <p className="text-[22px] text-[color:var(--ink-soft)]">
-        {lang === "kk"
-          ? "OqyLab · Бір маршрут, сегіз қойынды, демо желіге тәуелсіз"
-          : "OqyLab · Один маршрут, восемь вкладок, ноль зависимости от сети на демо"}
-      </p>
-      <p className="text-[20px] font-code text-[color:var(--ink-faint)]">
+      {/* compact AI-use declaration (п. 6.3) */}
+      <div className="rounded-xl border-2 border-dashed border-[color:var(--ink)] bg-card/70 px-5 py-3 mt-5">
+        <p className="text-[17px] leading-snug">
+          <span className="font-bold">
+            {lang === "kk" ? "ЖИ пайдалану декларациясы (6.3-т.): " : "Декларация использования ИИ (п. 6.3): "}
+          </span>
+          {lang === "kk"
+            ? "зерттеу / жоспар / дизайн / код — ИИ-ассистент құралымен, барлық шешім команданың; контент — ЖИ жобалайды → схемамен валидация → соқыр шешім → мұғалім мақұлдауы."
+            : "исследование / план / дизайн / код — с ИИ-ассистентом (как инструментом), все решения за командой; контент — ИИ генерирует черновики → валидация схемой → слепое решение → одобрение учителем."}
+        </p>
+      </div>
+      <p className="text-center text-[19px] mt-3 text-[color:var(--ink-soft)]">
         {d.footer.case} · {d.footer.version} {APP_VERSION}
       </p>
     </div>
@@ -731,6 +805,14 @@ export function PitchTab() {
         <h1 className="font-bold text-xl">{d.pitch.title}</h1>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground font-code hidden md:inline">{d.pitch.navHint}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="btn-hard bg-card min-h-11 font-semibold"
+            onClick={() => setScriptOpen(true)}
+          >
+            <ScrollText className="h-4 w-4 mr-1.5" aria-hidden /> {d.pitch.script}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -785,6 +867,9 @@ export function PitchTab() {
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Button>
       </div>
+
+      {/* 3:00 speech script for the recorded video pitch */}
+      <PitchScriptDialog open={scriptOpen} onOpenChange={setScriptOpen} />
     </div>
   );
 }

@@ -303,6 +303,8 @@ export interface Strings {
     stopTour: string;
     staticFallback: string;
     navHint: string;
+    script: string;
+    scriptTitle: string;
   };
   footer: {
     honesty: string;
@@ -679,6 +681,8 @@ const KK: Strings = {
     stopTour: "Демо-саяхатты тоқтату",
     staticFallback: "Скриншот-нұсқа",
     navHint: "← → колесо/свайп — навигация",
+    script: "Сценарий (3 мин)",
+    scriptTitle: "Питч-сценарий — 3:00 (видео жазба)",
   },
   footer: {
     honesty: "Адалдық: біз өлшенген сандарды ғана жариялаймыз",
@@ -1056,6 +1060,8 @@ const RU: Strings = {
     stopTour: "Остановить демо-тур",
     staticFallback: "Версия со скриншотами",
     navHint: "← → колесо/свайп — навигация",
+    script: "Сценарий (3 мин)",
+    scriptTitle: "Питч-сценарий — 3:00 (видеозапись)",
   },
   footer: {
     honesty: "Честность: публикуем только измеренные числа",
