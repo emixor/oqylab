@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { packWithRefs, type Lang, type Pack } from "@/lib/oqylab/schema";
+import { isAiMock } from "@/lib/oqylab/aimock";
+import { PACKS } from "@/data/packs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -13,12 +15,36 @@ export const maxDuration = 60;
 //   quality    → {ok:true, data:{draft, tier:"quality", issues[]}} (save blocked)
 //   ok         → {ok:true, data:{draft, tier:"ok", issues:[]}}
 // Error taxonomy: AI_NOT_CONFIGURED | UNSAFE_CONTENT | PACK_INVALID |
-//   NO_SOURCE | TEXT_TOO_LONG | AI_TIMEOUT.
+//   NO_SOURCE | TEXT_TOO_LONG | AI_TIMEOUT | RATE_LIMITED.
 // Server-side cancel: the generation is abandoned when the browser
 // disconnects (req.signal checked between retries).
+// Mock mode (OQYLAB_AI_MOCK=1): deterministic draft from the seed bank.
 // ============================================================
 
 const MAX_TEXT = 4000;
+
+// ---------- simple in-memory rate limiter (RATE_LIMITED) ----------
+
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 6; // generations per window per client
+const rateBuckets = new Map<string, number[]>();
+
+function rateLimited(key: string): boolean {
+  const now = Date.now();
+  const arr = (rateBuckets.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (arr.length >= RATE_MAX) {
+    rateBuckets.set(key, arr);
+    return true;
+  }
+  arr.push(now);
+  rateBuckets.set(key, arr);
+  if (rateBuckets.size > 500) {
+    // prune stale buckets occasionally
+    for (const [k, v] of rateBuckets)
+      if (v.every((t) => now - t >= RATE_WINDOW_MS)) rateBuckets.delete(k);
+  }
+  return false;
+}
 
 function persona(lang: Lang): string {
   const kk = `Сен — 7-9 сыныптарға арналған мәтіндік тапсырмалардың әдістемешісісң (PISA моделі). Сен ОҚУ МӘТІНІнен 4 сұрақтан тұратын пакет жасайсың.
@@ -121,6 +147,29 @@ export async function POST(req: NextRequest) {
     if (!value) return NextResponse.json({ ok: false, error: "NO_SOURCE" });
     if (mode === "text" && value.length > MAX_TEXT) {
       return NextResponse.json({ ok: false, error: "TEXT_TOO_LONG" });
+    }
+
+    // rate limit — honest protection for the shared demo deployment
+    const clientKey =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+    if (rateLimited(clientKey)) {
+      return NextResponse.json({ ok: false, error: "RATE_LIMITED" });
+    }
+
+    // mock mode: deterministic valid draft cloned from the seed bank
+    if (isAiMock()) {
+      const seed =
+        (mode === "text" ? PACKS.find((p) => p.questions.length >= 4) : PACKS[0]) ??
+        PACKS[0];
+      const draft = {
+        ...seed,
+        id: "gen-mock",
+        title: {
+          kk: `${seed.title.kk} (${value.slice(0, 24)})`,
+          ru: `${seed.title.ru} (${value.slice(0, 24)})`,
+        },
+      } as Pack;
+      return NextResponse.json({ ok: true, data: { draft, tier: "ok", issues: [] } });
     }
 
     const userPrompt =

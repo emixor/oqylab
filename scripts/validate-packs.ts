@@ -14,7 +14,7 @@
 
 import { packWithRefs, type Pack } from "../src/lib/oqylab/schema";
 import { shuffleDeterministic } from "../src/lib/oqylab/engine";
-import { PACKS } from "../src/data/packs";
+import { PACKS, ALL_RAW_PACKS, EXPECTED_PACK_COUNT } from "../src/data/packs";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -82,9 +82,26 @@ function auditPack(pack: Pack): QaReport {
 }
 
 function main() {
-  console.log(`\n=== OqyLab bank QA — ${PACKS.length} packs ===\n`);
+  console.log(`\n=== OqyLab bank QA — ${ALL_RAW_PACKS.length} raw / ${PACKS.length} validated packs ===\n`);
   const reports: QaReport[] = [];
   let allOk = true;
+
+  // Gate 0 — the zod referential-integrity gate re-run LOUDLY:
+  // a broken pack must FAIL the check, not silently shrink the bank.
+  for (let i = 0; i < ALL_RAW_PACKS.length; i++) {
+    const res = packWithRefs.safeParse(ALL_RAW_PACKS[i]);
+    if (!res.success) {
+      const id = (ALL_RAW_PACKS[i] as { id?: string })?.id ?? `raw#${i}`;
+      console.log(`✗ SCHEMA ${id}: ${res.error.issues.map((e) => e.message).join(" | ")}`);
+      allOk = false;
+    }
+  }
+  if (PACKS.length !== EXPECTED_PACK_COUNT) {
+    console.log(
+      `✗ BANK SHRUNK: ${PACKS.length}/${EXPECTED_PACK_COUNT} packs passed — a pack was silently dropped`
+    );
+    allOk = false;
+  }
 
   for (const pack of PACKS) {
     const report = auditPack(pack);

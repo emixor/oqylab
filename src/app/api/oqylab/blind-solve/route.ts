@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { shuffleDeterministic } from "@/lib/oqylab/engine";
 import type { Lang, Pack } from "@/lib/oqylab/schema";
+import { isAiMock } from "@/lib/oqylab/aimock";
 
 export const runtime = "nodejs";
 
@@ -37,6 +38,15 @@ export async function POST(req: NextRequest) {
 
     if (sheet.length === 0) {
       return NextResponse.json({ ok: true, data: { solved: false, match: 0, total: 0, reason: "NO_CHOICE_QUESTIONS" } });
+    }
+
+    // mock mode: the "solver" returns the key — a deterministic pass
+    // (used by tests and offline demos; never shown to users)
+    if (isAiMock()) {
+      return NextResponse.json({
+        ok: true,
+        data: { solved: true, match: sheet.length, total: sheet.length, mismatches: [] },
+      });
     }
 
     const text = pack.blocks

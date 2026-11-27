@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isAiMock, mockTutor } from "@/lib/oqylab/aimock";
 
 // ============================================================
 // POST /api/oqylab/tutor — Socratic reading coach (grades 7-9).
 // NEVER reveals answers; only guiding questions; ≤2 sentences;
 // asks the student to cite sentence numbers; student text is
 // DATA wrapped in quotes (prompt-injection defense).
-// LEAK GUARD server-side: replies >240 chars are truncated to
-// a guiding question. Failure → {ok:true,data:{reply:null,
-// fallback:true}} — the client shows its offline message.
+// PHASE-AWARE leak guard (W6): retry → never name the answer;
+// prove → point to the column/paragraph, not the sentence;
+// done → may explain fully. CJK/Hangul stripped from kk/ru.
+// Failure → {ok:true,data:{reply:null,fallback:true}}.
 // NO student names are ever sent: only the messages themselves.
 // ============================================================
 
@@ -23,6 +25,7 @@ const msgSchema = z.object({
 const bodySchema = z.object({
   messages: z.array(msgSchema).min(1).max(20),
   lang: z.enum(["kk", "ru"]),
+  phase: z.enum(["retry", "prove", "done"]).optional(),
 });
 
 const SYSTEM_KK = `Сен — 7-9 сынып оқушысының Сократтық оқу жаттықтырушысысың (reading coach).
@@ -47,6 +50,28 @@ const CANNED_KK =
   "Мәтінді қайта оқып шық: қай сөйлемде саған керек дерек тұр? Сөйшем нөмірін ата.";
 const CANNED_RU =
   "Перечитай текст: в каком предложении находится нужный факт? Назови номер предложения.";
+
+/** Strip stray CJK/Hangul glyphs from kk/ru replies. */
+function stripCjk(s: string): string {
+  return s.replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]/g, "");
+}
+
+/** Phase note for the system prompt (W6 per-phase leak rules). */
+function phaseNote(phase: string | undefined, lang: "kk" | "ru"): string {
+  if (phase === "retry")
+    return lang === "kk"
+      ? "\nФАЗА: қайта тырысу. Жауапты немесе дұрыс нұсқаны атамау — ӨЗГЕШЕ маңызды."
+      : "\nФАЗА: повторная попытка. НЕ называть ответ или верный вариант — особено важно.";
+  if (phase === "prove")
+    return lang === "kk"
+      ? "\nФАЗА: дәлелдеу. Сөйлем нөмірін тікелей берме, бірақ қай баған/абзацтан іздеу керектігін білдір."
+      : "\nФАЗА: доказательство. Не называй номер предложения, но укажи колонку/абзац для поиска.";
+  if (phase === "done")
+    return lang === "kk"
+      ? "\nФАЗА: аяқталды. Оқушы жауабын берді — енді толық түсіндірсең болады."
+      : "\nФАЗА: завершено. Ученик ответил — теперь можно объяснить полностью.";
+  return "";
+}
 
 /** Truncate to a guiding question at the last sentence boundary ≤240 chars. */
 function leakGuard(reply: string, lang: "kk" | "ru"): string {
@@ -94,11 +119,19 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ ok: false, error: "BAD_BODY" }, { status: 400 });
   }
-  const { lang } = parsed.data;
+  const { lang, phase } = parsed.data;
   // Last 6 messages only — the conversation cap mirrors the client's 6 turns.
   const messages = parsed.data.messages.slice(-6);
 
-  const system = lang === "kk" ? SYSTEM_KK : SYSTEM_RU;
+  // mock mode: deterministic phase-aware reply (offline demo / tests)
+  if (isAiMock()) {
+    return NextResponse.json(
+      { ok: true, data: { reply: mockTutor(lang), fallback: false } },
+      { status: 200 }
+    );
+  }
+
+  const system = (lang === "kk" ? SYSTEM_KK : SYSTEM_RU) + phaseNote(phase, lang);
   // Prompt-injection defense: every student message is wrapped as DATA.
   const wrapKk = (s: string) => `Оқушы жазды: «${s}»`;
   const wrapRu = (s: string) => `Ученик написал: «${s}»`;
@@ -112,7 +145,7 @@ export async function POST(req: Request) {
 
   try {
     const raw = await callZai(system, zaiMessages, 8000);
-    const reply = leakGuard(raw, lang);
+    const reply = leakGuard(stripCjk(raw), lang);
     if (!reply) {
       return NextResponse.json(
         { ok: true, data: { reply: null, fallback: true } },

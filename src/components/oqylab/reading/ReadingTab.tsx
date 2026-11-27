@@ -9,12 +9,12 @@
 // the live demo never depends on the network (taza pattern).
 // ============================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
 import type { Lang, Outcome, Pack, Skill } from "@/lib/oqylab/schema";
 import { PACKS, REGULAR_PACKS, DIAGNOSTIC_BEFORE, DIAGNOSTIC_AFTER, recommendPack } from "@/data/packs";
-import { SKILL_KEYS, trapFalls, skillAggregates } from "@/lib/oqylab/engine";
+import { SKILL_KEYS, trapFalls, skillAggregates, isLazySelection } from "@/lib/oqylab/engine";
 import { TRAP_NAMES } from "@/lib/oqylab/i18n";
 import { trapCard } from "@/lib/oqylab/traps";
 import { Button } from "@/components/ui/button";
@@ -99,6 +99,20 @@ export function ReadingTab() {
   const [paperPack, setPaperPack] = useState<Pack | null>(null);
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
+  // ?class=ABC-123 deep link (W10): prefill the join dialog once
+  const deepClass =
+    typeof window !== "undefined"
+      ? (new URLSearchParams(window.location.search).get("class") ?? "").toUpperCase()
+      : "";
+  const deepClassHandled = useRef(false);
+  useEffect(() => {
+    if (deepClassHandled.current) return;
+    if (/^[A-Z]{3}-\d{3}$/.test(deepClass) && !classCode && !joinOpen) {
+      deepClassHandled.current = true;
+      setJoinCode(deepClass);
+      setJoinOpen(true);
+    }
+  }, [deepClass, classCode, joinOpen]);
   const [classPacks, setClassPacks] = useState<Pack[]>([]);
   const setClassCode = useOqyLab((s) => s.setClass);
   const { status: syncStatus, syncNow } = useSync();
@@ -421,13 +435,10 @@ export function ReadingTab() {
       const accepted = q.acceptedEvidenceSets ?? [];
       const has = session.selected.includes(id);
       const next = has ? session.selected.filter((x) => x !== id) : [...session.selected, id];
-      if (accepted.length > 0) {
-        const maxSize = accepted.reduce((m, s) => Math.max(m, s.length), 1);
-        if (new Set(next).size > maxSize + 2) {
-          setLazySheet(true);
-          patchSession({ selected: [] });
-          return;
-        }
+      if (accepted.length > 0 && isLazySelection(next, accepted)) {
+        setLazySheet(true);
+        patchSession({ selected: [] });
+        return;
       }
       patchSession({ selected: next });
     };
@@ -489,7 +500,6 @@ export function ReadingTab() {
             hintsUsed={session.hintsUsed}
             evidenceRevealed={session.evidenceRevealed}
             firstCheck={session.firstCheck}
-            proveAttempt={session.proveAttempt}
             diagnostic={!!session.diagnostic}
             outcome={session.outcome}
             onPatch={(patch) => patchSession(patch)}

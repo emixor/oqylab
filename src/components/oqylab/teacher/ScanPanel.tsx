@@ -81,11 +81,11 @@ export function ScanPanel({
     if (res.ok && res.payload) {
       const p = res.payload;
       setStatus(
-        `${d.qr.received}: ${p.tag} · ${p.attempts.length} ${d.teacher.answers.toLowerCase()}`
+        `${d.qr.received}: ${p.ini ? `${p.ini} · ` : ""}${p.tag} · ${p.attempts.length} ${d.teacher.answers.toLowerCase()}`
       );
       addLearner({
         identity: p.tag,
-        name: p.name || p.tag,
+        name: p.ini ? `${p.ini}. ${p.tag}` : p.tag,
         grade: p.grade,
         attempts: p.attempts as AttemptLite[],
       });
@@ -210,7 +210,10 @@ export function ScanPanel({
       return;
     }
     const p = res.payload;
-    setStatus(d.qr.shortcodeOk);
+    const ini = manualName.trim() || p.initials;
+    setStatus(
+      `${d.qr.shortcodeOk}: ${p.initials} · ${p.tag} · ${d.qr.iniLabel} ${ini}`
+    );
     const attempts: AttemptLite[] = [];
     // reconstruct synthetic per-skill aggregates from packed thetas/exposure
     const sk: Array<["locate" | "interpret" | "evaluate", number]> = [
@@ -225,8 +228,8 @@ export function ScanPanel({
       }
     }
     addLearner({
-      identity: `${p.tag} (${manualName.trim() || d.qr.initials})`,
-      name: manualName.trim() || p.tag,
+      identity: `${p.tag} (${ini})`,
+      name: `${ini}. ${p.tag}`,
       grade: p.grade,
       attempts,
       theta: p.theta,

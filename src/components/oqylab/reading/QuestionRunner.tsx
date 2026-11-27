@@ -10,7 +10,7 @@
 // feeds θ (outcomeTheta; the store ignores repeats).
 // ============================================================
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Outcome, Question, Trap } from "@/lib/oqylab/schema";
 import type { Strings } from "@/lib/oqylab/i18n";
 import { TRAP_NAMES } from "@/lib/oqylab/i18n";
@@ -63,7 +63,6 @@ interface Props {
   hintsUsed: number;
   evidenceRevealed: boolean;
   firstCheck: { answerCorrect: boolean; evidenceOk: 0 | 1 | 2; diagnosis: string } | null;
-  proveAttempt: number;
   diagnostic?: boolean;
   outcome: Outcome | null;
   onPatch: (patch: Partial<QSession>) => void;
@@ -84,6 +83,11 @@ export function QuestionRunner(p: Props) {
   const [openCheck, setOpenCheck] = useState<"idle" | "ai" | "self">("idle");
   const [aiFeedback, setAiFeedback] = useState<string | null>(null);
   const [revealedKey, setRevealedKey] = useState(false);
+  // AI Socratic hints (W6): fetched per step, bank hints remain the ladder
+  const [aiHints, setAiHints] = useState<string[]>([]);
+  const aiAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => aiAbortRef.current?.abort(), []);
 
   const phase = p.phase as Phase;
   const accepted = q.acceptedEvidenceSets ?? [];
@@ -146,11 +150,44 @@ export function QuestionRunner(p: Props) {
     });
   };
 
+  const fetchAiHint = (step: number, phaseForHint: string) => {
+    // server-side leak-guarded Socratic hint; silent fallback to bank
+    aiAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    aiAbortRef.current = ctrl;
+    fetch("/api/oqylab/hint", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "socratic",
+        questionId: `${p.packId}/${q.id}`,
+        phase: phaseForHint,
+        lang,
+        studentAnswer: p.answer ?? undefined,
+      }),
+      signal: ctrl.signal,
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.ok && json.data?.hint && !json.data?.fallback) {
+          setAiHints((prev) => {
+            const next = [...prev];
+            next[step - 1] = json.data.hint as string;
+            return next;
+          });
+        }
+      })
+      .catch(() => {
+        /* offline / timeout — the bank hint is already visible */
+      });
+  };
+
   const useHint = () => {
     if (p.diagnostic) return;
     const next = Math.min(3, p.hintsUsed + 1);
     p.onPatch({ hintsUsed: next, withHelp: true });
     setShowHint(true);
+    fetchAiHint(next, phase);
   };
 
   // evidence-kind: the selection IS the answer — check directly from trace
@@ -247,6 +284,16 @@ export function QuestionRunner(p: Props) {
             variant="outline"
             className="btn-hard bg-card min-h-11"
             onClick={() => {
+              if (p.diagnostic) {
+                // diagnostic: no reveal, no explanation — record wrong only
+                p.onPatch({ answer: null });
+                setFeedbackKind("bad");
+                setFeedback(
+                  lang === "kk" ? "Жауап есепке енбеді" : "Ответ не засчитан"
+                );
+                finish("wrong");
+                return;
+              }
               // give up: reveal the evidence, record wrong (escape hatch)
               p.onPatch({ evidenceRevealed: true, withHelp: true });
               setFeedback(q.hints[2][lang]);
@@ -304,7 +351,8 @@ export function QuestionRunner(p: Props) {
     setFeedbackKind("bad");
     setFeedback(diagnosis === "found_wrong" ? d.reading.foundWrong : d.reading.notFoundDiag);
 
-    if (q.kind === "choice" || q.kind === "check") {
+    // trap explanation only outside diagnostics ("no explanations" rule, W4)
+    if (!p.diagnostic && (q.kind === "choice" || q.kind === "check")) {
       const opt = q.options?.find((o) => o.id === p.answer);
       if (opt && opt.trap && opt.why) {
         setTrapShown({ trap: opt.trap, why: opt.why[lang] });
@@ -390,6 +438,14 @@ export function QuestionRunner(p: Props) {
 
   const giveUp = () => {
     // «Білмеймін»: reveal the correct answer + evidence, record wrong.
+    if (p.diagnostic) {
+      // diagnostic mode: NO reveal, NO explanation — record wrong only
+      p.onPatch({ answer: null });
+      setFeedbackKind("bad");
+      setFeedback(lang === "kk" ? "Жауап есепке енбеді" : "Ответ не засчитан");
+      finish("wrong");
+      return;
+    }
     if ((q.kind === "choice" || q.kind === "check") && q.correct) {
       p.onPatch({ answer: q.correct, evidenceRevealed: true, withHelp: true });
     } else {
@@ -717,6 +773,12 @@ export function QuestionRunner(p: Props) {
                   {d.reading.hintStep} {i + 1}:
                 </span>
                 {h[lang]}
+                {aiHints[i] && (
+                  <span className="block mt-1 border-l-4 border-plum pl-2 text-ink-soft">
+                    <span className="font-bold text-plum">ИИ: </span>
+                    {aiHints[i]}
+                  </span>
+                )}
               </li>
             ))}
           </ol>
@@ -793,7 +855,30 @@ export function QuestionRunner(p: Props) {
           ))}
         </div>
 
-        <p className="font-bold text-base mb-3">{q.prompt[lang]}</p>
+        <p className="font-bold text-base mb-1">{q.prompt[lang]}</p>
+        {p.diagnostic && phase !== "done" && (
+          <p className="text-[11px] font-bold uppercase tracking-wide text-secondary mb-2">
+            {d.reading.diagMode}
+          </p>
+        )}
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <span className="flex-1" />
+          {p.diagnostic && phase !== "done" && (
+            <button
+              onClick={() => {
+                // skip: no attempt recorded, no θ effect, no reveal
+                setFeedback(null);
+                setTrapShown(null);
+                p.onNext();
+              }}
+              className="btn-hard rounded-lg border-2 border-ink bg-card px-3 py-1.5 min-h-11 text-xs font-semibold text-ink-soft shrink-0"
+              title={d.reading.skipNote}
+            >
+              <SkipForward className="h-3.5 w-3.5 mr-1 inline" aria-hidden />
+              {d.reading.skipQ}
+            </button>
+          )}
+        </div>
 
         {renderFeedback()}
         {trapShown && (

@@ -114,7 +114,8 @@ export function decodeOl1(raw: string): Ol1Payload | null {
 export interface Ol2Payload {
   v: 2;
   tag: string;
-  name: string; // display initials only is fine; teacher sees what student typed
+  /** initials only (privacy rule: QR carries initials+tag, never the full name) */
+  ini: string;
   grade: number;
   lang: Lang;
   attempts: Array<{
@@ -202,7 +203,9 @@ export function assembleOl2(
       .padStart(8, "0");
     if (crc !== ordered[0].crc)
       return { ok: false, error: "CRC_MISMATCH", have, total };
-    const payload = JSON.parse(json) as Ol2Payload;
+    const payload = JSON.parse(json) as Ol2Payload & { name?: string };
+    // v2.0 compatibility: early payloads carried `name`; map to initials field
+    if (!payload.ini && payload.name) payload.ini = payload.name;
     return { ok: true, payload, have, total };
   } catch {
     return { ok: false, error: "BAD_DATA", have, total };

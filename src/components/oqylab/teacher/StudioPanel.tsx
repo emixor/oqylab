@@ -2,12 +2,14 @@
 
 // ============================================================
 // StudioPanel — AI Studio v2 (W6): topic OR paste text (≤4000
-// chars, live counter) → editable draft → 3-tier failure model
-// (structure: no draft; references: editable + error list;
-// quality: issues listed, save blocked) → blind-solve gate →
-// publish to class with the badge «ИИ сгенерировал · учитель
-// проверил». Real cancel + elapsed time; generation abandoned
-// server-side when the browser disconnects.
+// chars, live counter) OR .txt upload → editable draft (title,
+// prompts, options, HINTS, EVIDENCE SETS with multi-set tabs) →
+// 3-tier failure model (structure: no draft; references: editable
+// + error list; quality: issues listed, save blocked) →
+// blind-solve gate (a real mismatch BLOCKS publish; AI-unavailable
+// passes honestly with null provenance) → publish to class with
+// the badge «ИИ сгенерировал · учитель проверил». Real cancel +
+// elapsed time; generation abandoned server-side on disconnect.
 // ============================================================
 
 import { useRef, useState } from "react";
@@ -19,7 +21,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Ban, CheckCircle2, Clock, Play, Save, Sparkles, XCircle } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  FileUp,
+  Play,
+  Plus,
+  Save,
+  Sparkles,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 
 type Tier = "ok" | "quality" | "references";
 
@@ -28,6 +41,27 @@ interface StudioState {
   tier: Tier;
   issues: string[];
   elapsedMs: number | null;
+}
+
+/** All evidence unit ids of a pack (prose sids, table rids, list iids, chart bids). */
+function unitIds(pack: Pack): string[] {
+  const ids: string[] = [];
+  for (const b of pack.blocks) {
+    if (b.type === "prose") b.sentences.forEach((s) => ids.push(s.sid));
+    else if (b.type === "table") b.rows.forEach((r) => ids.push(r.rid));
+    else if (b.type === "list") b.items.forEach((i) => ids.push(i.iid));
+    else b.bars.forEach((g) => ids.push(g.bid));
+  }
+  return ids;
+}
+
+/** Immutable update of one question in the draft. */
+function mapQuestion(
+  draft: Pack,
+  qid: string,
+  fn: (q: Pack["questions"][number]) => Pack["questions"][number]
+): Pack {
+  return { ...draft, questions: draft.questions.map((x) => (x.id === qid ? fn(x) : x)) };
 }
 
 export function StudioPanel({ lang }: { lang: Lang }) {
@@ -39,7 +73,9 @@ export function StudioPanel({ lang }: { lang: Lang }) {
   const [state, setState] = useState<StudioState>({ draft: null, tier: "ok", issues: [], elapsedMs: null });
   const [gate, setGate] = useState<null | { solved: boolean; match: number; total: number; mismatches: Array<{ qid: string; expected: string; got: string }> }>(null);
   const [publishStatus, setPublishStatus] = useState<string | null>(null);
+  const [evTab, setEvTab] = useState<Record<string, number>>({});
   const abortRef = useRef<AbortController | null>(null);
+  const txtRef = useRef<HTMLInputElement | null>(null);
 
   const generate = async () => {
     if (!value.trim() || busy) return;
@@ -82,6 +118,18 @@ export function StudioPanel({ lang }: { lang: Lang }) {
     }
   };
 
+  // .txt upload → paste-text mode (client-side read, ≤4000 chars)
+  const onTxt = async (file: File) => {
+    try {
+      const text = await file.text();
+      setMode("text");
+      setValue(text.slice(0, 4000));
+      setPublishStatus(null);
+    } catch {
+      setPublishStatus(lang === "kk" ? "Файл оқылмады" : "Файл не прочитан");
+    }
+  };
+
   const runBlindSolve = async () => {
     if (!state.draft) return;
     setGate(null);
@@ -121,10 +169,14 @@ export function StudioPanel({ lang }: { lang: Lang }) {
     }
   };
 
+  // The publish gate (W3): a REAL blind-solve mismatch blocks publish.
+  // AI unavailable (total===0) → allowed, honestly unverified.
+  const gateFailed = gate !== null && !gate.solved && gate.total > 0;
+
   // publish the (teacher-approved) draft to the active class —
   // the pack JSON is stored server-side, students get the badge
   const publishToClass = async () => {
-    if (!state.draft) return;
+    if (!state.draft || gateFailed) return;
     const classCode = localStorage.getItem("oqylab-teacher-class");
     if (!classCode) {
       setPublishStatus(
@@ -140,7 +192,14 @@ export function StudioPanel({ lang }: { lang: Lang }) {
       const res = await fetch("/api/oqylab/packs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classCode, packId, pack: { ...state.draft, id: packId } }),
+        body: JSON.stringify({
+          classCode,
+          packId,
+          pack: { ...state.draft, id: packId },
+          blindSolve: gate
+            ? { solved: gate.solved, match: gate.match, total: gate.total }
+            : null,
+        }),
       });
       const json = await res.json();
       if (json.ok) {
@@ -160,7 +219,8 @@ export function StudioPanel({ lang }: { lang: Lang }) {
   };
 
   const blockSave = state.tier === "quality";
-  const canPublish = state.draft && !blockSave;
+  const canPublish = state.draft && !blockSave && !gateFailed;
+  const ids = state.draft ? unitIds(state.draft) : [];
 
   return (
     <Card>
@@ -170,7 +230,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex gap-2" role="tablist">
+        <div className="flex gap-2 flex-wrap" role="tablist">
           <Button
             size="sm"
             role="tab"
@@ -189,6 +249,26 @@ export function StudioPanel({ lang }: { lang: Lang }) {
           >
             {lang === "kk" ? "Мәтін қою" : "Вставить текст"}
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="btn-hard bg-card min-h-11"
+            onClick={() => txtRef.current?.click()}
+            aria-label=".txt"
+          >
+            <FileUp className="h-4 w-4 mr-1.5" aria-hidden /> .txt
+          </Button>
+          <input
+            ref={txtRef}
+            type="file"
+            accept=".txt,text/plain"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onTxt(f);
+              e.target.value = "";
+            }}
+          />
         </div>
 
         {mode === "topic" ? (
@@ -284,7 +364,11 @@ export function StudioPanel({ lang }: { lang: Lang }) {
 
             {/* editable questions */}
             <div className="space-y-2 max-h-72 overflow-y-auto oqy-scroll pr-1">
-              {state.draft.questions.map((q, qi) => (
+              {state.draft.questions.map((q, qi) => {
+                const sets = q.acceptedEvidenceSets ?? [];
+                const tab = evTab[q.id] ?? 0;
+                const activeSet = sets[Math.min(tab, Math.max(0, sets.length - 1))] ?? [];
+                return (
                 <div key={q.id} className="rounded-lg border-2 border-border p-2.5 space-y-1.5">
                   <div className="flex items-center gap-2 text-xs text-ink-faint font-code">
                     <span>{q.id}</span>
@@ -295,13 +379,13 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                   <Input
                     value={q.prompt[lang]}
                     onChange={(e) =>
-                      setState((s) => {
-                        if (!s.draft) return s;
-                        const questions = s.draft.questions.map((x) =>
-                          x.id === q.id ? { ...x, prompt: { ...x.prompt, [lang]: e.target.value } } : x
-                        );
-                        return { ...s, draft: { ...s.draft, questions } };
-                      })
+                      setState((s) =>
+                        s.draft
+                          ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+                              ...x, prompt: { ...x.prompt, [lang]: e.target.value },
+                            })) }
+                          : s
+                      )
                     }
                     className="bg-card min-h-11 text-sm"
                     aria-label={`q${qi + 1}`}
@@ -314,28 +398,150 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                       <Input
                         value={o.text[lang]}
                         onChange={(e) =>
-                          setState((s) => {
-                            if (!s.draft) return s;
-                            const questions = s.draft.questions.map((x) =>
-                              x.id === q.id
-                                ? {
-                                    ...x,
-                                    options: x.options?.map((oo) =>
-                                      oo.id === o.id ? { ...oo, text: { ...oo.text, [lang]: e.target.value } } : oo
-                                    ),
-                                  }
-                                : x
-                            );
-                            return { ...s, draft: { ...s.draft, questions } };
-                          })
+                          setState((s) =>
+                            s.draft
+                              ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+                                  ...x,
+                                  options: x.options?.map((oo) =>
+                                    oo.id === o.id ? { ...oo, text: { ...oo.text, [lang]: e.target.value } } : oo
+                                  ),
+                                })) }
+                              : s
+                          )
                         }
                         className="bg-card h-9 min-h-9 text-xs"
                         aria-label={o.id}
                       />
                     </div>
                   ))}
+
+                  {/* editable hints (3) */}
+                  <div className="space-y-1">
+                    {q.hints.map((h, hi) => (
+                      <div key={hi} className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-code text-amber-ink w-12 shrink-0">
+                          {d.reading.hintStep} {hi + 1}
+                        </span>
+                        <Input
+                          value={h[lang]}
+                          onChange={(e) =>
+                            setState((s) =>
+                              s.draft
+                                ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+                                    ...x,
+                                    hints: x.hints.map((hh, i) =>
+                                      i === hi ? { ...hh, [lang]: e.target.value } : hh
+                                    ),
+                                  })) }
+                                : s
+                            )
+                          }
+                          className="bg-card h-8 min-h-8 text-xs"
+                          aria-label={`hint-${q.id}-${hi}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* editable evidence sets with multi-set tabs */}
+                  {q.kind !== "open" && (
+                    <div className="rounded-md border border-dashed border-border p-2 space-y-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase text-ink-soft">
+                          {lang === "kk" ? "Дәлел жиындары" : "Наборы доказательств"}:
+                        </span>
+                        {sets.map((_, si) => (
+                          <button
+                            key={si}
+                            onClick={() => setEvTab((m) => ({ ...m, [q.id]: si }))}
+                            className={`px-2 py-0.5 rounded text-[10px] font-code border ${
+                              si === tab ? "border-ink bg-secondary text-secondary-foreground font-bold" : "border-border text-ink-faint"
+                            }`}
+                            aria-label={`set-${si + 1}`}
+                          >
+                            {lang === "kk" ? "Жиын" : "Набор"} {si + 1}
+                          </button>
+                        ))}
+                        <button
+                          onClick={() =>
+                            setState((s) =>
+                              s.draft
+                                ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+                                    ...x,
+                                    acceptedEvidenceSets: [...(x.acceptedEvidenceSets ?? []), []],
+                                  })) }
+                                : s
+                            )
+                          }
+                          className="px-1.5 py-0.5 rounded text-[10px] border border-border text-ink-soft"
+                          aria-label="add-set"
+                        >
+                          <Plus className="h-3 w-3 inline" aria-hidden />
+                        </button>
+                        {sets.length > 1 && (
+                          <button
+                            onClick={() =>
+                              setState((s) =>
+                                s.draft
+                                  ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+                                      ...x,
+                                      acceptedEvidenceSets: (x.acceptedEvidenceSets ?? []).filter(
+                                        (_, i) => i !== tab
+                                      ),
+                                    })) }
+                                  : s
+                              )
+                            }
+                            className="px-1.5 py-0.5 rounded text-[10px] border border-coral text-coral"
+                            aria-label="remove-set"
+                          >
+                            <Trash2 className="h-3 w-3 inline" aria-hidden />
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto oqy-scroll">
+                        {ids.map((sid) => {
+                          const on = activeSet.includes(sid);
+                          return (
+                            <button
+                              key={sid}
+                              onClick={() =>
+                                setState((s) => {
+                                  if (!s.draft) return s;
+                                  const setsNext = (s.draft.questions.find((x) => x.id === q.id)
+                                    ?.acceptedEvidenceSets ?? [[]]).map((st, i) =>
+                                    i === Math.min(tab, sets.length - 1)
+                                      ? on
+                                        ? st.filter((z) => z !== sid)
+                                        : [...st, sid]
+                                      : st
+                                  );
+                                  return {
+                                    ...s,
+                                    draft: mapQuestion(s.draft, q.id, (x) => ({
+                                      ...x,
+                                      acceptedEvidenceSets: setsNext,
+                                    })),
+                                  };
+                                })
+                              }
+                              className={`px-2 py-0.5 rounded text-[11px] font-code border ${
+                                on
+                                  ? "border-success bg-success/20 text-success font-bold"
+                                  : "border-border text-ink-faint"
+                              }`}
+                              aria-pressed={on}
+                            >
+                              {sid}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* issues */}
@@ -377,7 +583,8 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                 size="sm"
                 className="btn-hard bg-primary text-primary-foreground font-bold min-h-11"
                 onClick={publishToClass}
-                disabled={blockSave || busy}
+                disabled={!canPublish || busy}
+                title={gateFailed ? d.teacher.blindSolveFail : undefined}
               >
                 <CheckCircle2 className="h-4 w-4 mr-1.5" aria-hidden />
                 {d.teacher.publishPacks}
@@ -401,7 +608,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                   {gate.solved
                     ? `${d.teacher.blindSolveOk}: ${gate.match}/${gate.total}`
                     : gate.total === 0
-                      ? (lang === "kk" ? "ИИ қолжетімсіз — қақпа өтпейді (жобада)" : "ИИ недоступен — ворота не пройдены (черновик)")
+                      ? (lang === "kk" ? "ИИ қолжетімсіз — жоба шығарылмайды (жобада, дәлелсіз)" : "ИИ недоступен — публикация без проверки (черновик, без подтверждения)")
                       : `${d.teacher.blindSolveFail}: ${gate.match}/${gate.total}`}
                 </AlertTitle>
                 {gate.mismatches.length > 0 && (

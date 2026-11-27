@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Lang } from "@/lib/oqylab/schema";
+import { isAiMock } from "@/lib/oqylab/aimock";
 
 export const runtime = "nodejs";
 
@@ -26,6 +27,31 @@ export async function POST(req: NextRequest) {
 
     if (answers < 3) {
       return NextResponse.json({ ok: false, error: "NO_SOURCE" });
+    }
+
+    // mock mode: deterministic aggregates-only insight (offline demo / tests)
+    if (isAiMock()) {
+      const weakest = [...skills].sort((a, b) => a.pct - b.pct)[0];
+      return NextResponse.json({
+        ok: true,
+        data: {
+          ai: true,
+          headline:
+            lang === "kk" ? "ИИ қорытындысы (агрегаттар бойынша)" : "Вывод ИИ (по агрегатам)",
+          tips:
+            lang === "kk"
+              ? [
+                  "Ең әлсіз дағды бойынша 3 тапсырманы «Ертеңгі топтарға» бекіт.",
+                  `Угадывание без следа жоғары дағдыда — «дәлелде»-циклін жиілет (${weakest ? Math.round(weakest.guessedPct) : "?"}%).`,
+                  "Апта соңында PRE/POST өлшемін қайталаңыз.",
+                ]
+              : [
+                  "Закрепи 3 задания по самому слабому навыку в «группах завтрашнего дня».",
+                  `Доля угадываний без следа высока — чаще включай цикл «докажи» (${weakest ? Math.round(weakest.guessedPct) : "?"}%).`,
+                  "В конце недели повторите PRE/POST измерение.",
+                ],
+        },
+      });
     }
 
     const agg = skills

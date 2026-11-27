@@ -12,6 +12,8 @@ import { gzipSync } from "zlib";
 import * as fs from "fs";
 import * as path from "path";
 
+const APP_VERSION = "2.1.0"; // keep in sync with src/lib/oqylab/version.ts
+
 function walk(dir: string, exts: string[]): string[] {
   const out: string[] = [];
   if (!fs.existsSync(dir)) return out;
@@ -51,4 +53,27 @@ const out = {
 };
 
 fs.writeFileSync(path.join(process.cwd(), "src/data/size.json"), JSON.stringify(out, null, 2));
+
+// build stamp (W7): version.json stays verifiable — excluded from
+// the SW cache; builtAt is refreshed on every measurement run
+try {
+  const vp = path.join(process.cwd(), "public/version.json");
+  const prev = JSON.parse(fs.readFileSync(vp, "utf8")) as Record<string, unknown>;
+  fs.writeFileSync(
+    vp,
+    JSON.stringify(
+      {
+        version: APP_VERSION,
+        builtAt: new Date().toISOString(),
+        gitSha: prev.gitSha ?? null,
+        gzipKb: kb,
+      },
+      null,
+      2
+    )
+  );
+} catch {
+  /* version stamp is best-effort */
+}
+
 console.log(`measured shell weight: ${kb} KB gzip across ${files.length} files (raw ${out.rawKb} KB)`);

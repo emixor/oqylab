@@ -11,7 +11,7 @@
 // class-synced, scanned — same AttemptLite shape.
 // ============================================================
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useOqyLab, type AttemptRec } from "@/lib/oqylab/store";
 import { t, TRAP_NAMES } from "@/lib/oqylab/i18n";
 import type { Lang, Skill, Trap } from "@/lib/oqylab/schema";
@@ -112,6 +112,13 @@ export function TeacherTab() {
   const [scanned, setScanned] = useState<ScannedLearner[]>([]);
   const [classLearners, setClassLearners] = useState<Learner[]>([]);
   const [miniSheetTrap, setMiniSheetTrap] = useState<Trap | null>(null);
+
+  // scoped printing: only the mini-sheet dialog prints (W5)
+  useEffect(() => {
+    if (miniSheetTrap) document.body.classList.add("printing-only");
+    else document.body.classList.remove("printing-only");
+    return () => document.body.classList.remove("printing-only");
+  }, [miniSheetTrap]);
 
   const learners: Learner[] = useMemo(() => {
     const list: Learner[] = [];
@@ -579,7 +586,7 @@ export function TeacherTab() {
 
       {/* mini-sheet print dialog */}
       <AlertDialog open={!!miniSheetTrap} onOpenChange={(o) => !o && setMiniSheetTrap(null)}>
-        <AlertDialogContent className="max-w-md">
+        <AlertDialogContent className="max-w-md print-root">
           <AlertDialogHeader>
             <AlertDialogTitle>
               {miniSheetTrap ? TRAP_NAMES[miniSheetTrap]?.[lang] : ""}

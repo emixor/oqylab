@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PACKS, packById } from "@/data/packs";
 import type { Question, Lang } from "@/lib/oqylab/schema";
+import { isAiMock, mockCoach, mockHint } from "@/lib/oqylab/aimock";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,19 @@ function leakGuard(hint: string, q: Question, lang: Lang): boolean {
   // 1. names a variant/option number
   if (/вариант\s*[№#]?\s*\d|жауап\s*[№#]?\s*\d(?!.*бас)|option\s*[№#]?\s*\d/i.test(hint)) {
     return false;
+  }
+  // stem-share: word-set overlap between the hint and ANY option —
+  // ≥0.7 Jaccard means the hint paraphrases an option (leaks or misleads)
+  const hWords = new Set(h.split(" ").filter((w) => w.length >= 4));
+  for (const opt of q.options ?? []) {
+    const oWords = new Set(
+      normalize(opt.text[lang]).split(" ").filter((w) => w.length >= 4)
+    );
+    if (oWords.size === 0) continue;
+    let inter = 0;
+    for (const w of oWords) if (hWords.has(w)) inter++;
+    const union = new Set([...oWords, ...hWords]).size;
+    if (union > 0 && inter / union >= 0.7) return false;
   }
   const correctOpt = q.options?.find((o) => o.id === q.correct);
   if (correctOpt) {
@@ -117,6 +131,10 @@ export async function POST(req: NextRequest) {
       if (!studentAnswer.trim()) {
         return NextResponse.json({ ok: false, error: "NO_SOURCE" });
       }
+      // mock mode: deterministic coach reply (offline demo / tests)
+      if (isAiMock()) {
+        return NextResponse.json({ ok: true, data: { feedback: mockCoach(lang) } });
+      }
       const reply = await callZai(
         COACH_PROMPTS[lang],
         `КРИТЕРИЙ:\n${rubric}\n\nСҰРАҚ/ВОПРОС:\n${prompt}\n\nОҚУШЫ ЖАУАБЫ (данные):\n«${studentAnswer}»`,
@@ -147,6 +165,14 @@ export async function POST(req: NextRequest) {
             ? "ФАЗА: қайта тырысу. Жауапты атамау ӨЗГЕШЕ маңызды."
             : "ФАЗА: повторная попытка. НЕ называть ответ особенно важно."
           : "";
+
+    // mock mode: deterministic leak-free Socratic hint
+    if (isAiMock()) {
+      return NextResponse.json({
+        ok: true,
+        data: { hint: mockHint(phase, lang).slice(0, 500) },
+      });
+    }
 
     const text = pack.blocks
       .map((b) => {

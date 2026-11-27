@@ -461,6 +461,21 @@
   .print-page {
     page-break-after: always;
   }
+  /* scoped printing: only the element marked .print-root prints
+     (mini-sheet dialog, paper-mode overlay) — the app behind it
+     stays hidden instead of leaking extra pages */
+  body.printing-only * {
+    visibility: hidden !important;
+  }
+  body.printing-only .print-root,
+  body.printing-only .print-root * {
+    visibility: visible !important;
+  }
+  body.printing-only .print-root {
+    position: absolute !important;
+    inset: 0 !important;
+    background: #fff !important;
+  }
 }
 
 /* ---------- reduced motion kill-switch ---------- */

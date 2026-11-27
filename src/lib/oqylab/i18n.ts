@@ -25,8 +25,26 @@ export interface Strings {
     namelab: string;
     install: string;
     pitch: string;
+    hall: string;
+    family: string;
+    games: string;
+    district: string;
+    jury: string;
+  };
+  manifesto: {
+    kk: string;
+    ru: string;
   };
   more: string;
+  profile: {
+    student: string;
+    changeStudent: string;
+    changeTitle: string;
+    changeBody: string;
+    changeYes: string;
+    changeNo: string;
+    yourCodeNote: string;
+  };
   onboarding: {
     title: string;
     intro: string;
@@ -89,6 +107,9 @@ export interface Strings {
     withHelp: string;
     nextQuestion: string;
     finishText: string;
+    skipQ: string;
+    skipNote: string;
+    diagMode: string;
     resultTitle: string;
     outcomeFull: string;
     outcomeAlmost: string;
@@ -164,6 +185,8 @@ export interface Strings {
     teacherKeySaved: string;
     restoreBy: string;
     joinLink: string;
+    joinFullLink: string;
+    inviteQr: string;
     publishPacks: string;
     published: string;
     scan: string;
@@ -233,6 +256,10 @@ export interface Strings {
     bankReply: string;
     offlineMsg: string;
     capMsg: string;
+    phase: string;
+    phaseRetry: string;
+    phaseProve: string;
+    phaseDone: string;
   };
   namelab: {
     title: string;
@@ -302,6 +329,11 @@ export interface Strings {
     shortcodeBad: string;
     shortcodeOk: string;
     initials: string;
+    shortcodeTab: string;
+    shortcodeCopy: string;
+    shortcodeCopied: string;
+    shortcodeNote: string;
+    iniLabel: string;
   };
   common: {
     cancel: string;
@@ -353,8 +385,27 @@ const KK: Strings = {
     namelab: "NameLab",
     install: "Орнату",
     pitch: "Питч",
+    hall: "Зал",
+    family: "Отбасы",
+    games: "Дағдылар",
+    district: "Аудан",
+    jury: "Жюри",
+  },
+  manifesto: {
+    kk: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
+    ru: "Мы не читаем за тебя. Мы учим тебя понимать.",
   },
   more: "Тағы",
+  profile: {
+    student: "Оқушы",
+    changeStudent: "Оқушыны ауыстыру",
+    changeTitle: "Оқушыны ауыстыру керек пе?",
+    changeBody:
+      "Бұл телефонды басқа оқушы пайдаланатын болса, профильді ауыстырыңыз. Барлық прогрессті жаңа оқушы мұраламайды және көрмейді — қауіпсіз өшіріледі.",
+    changeYes: "Иә, ауыстыру",
+    changeNo: "Болды",
+    yourCodeNote: "Бұл — сенің бүркеншік кодың. Атың еш жерге жіберілмейді.",
+  },
   onboarding: {
     title: "OqyLab-қа қош келдің",
     intro:
@@ -424,6 +475,9 @@ const KK: Strings = {
     withHelp: "көмекпен",
     nextQuestion: "Келесі сұрақ",
     finishText: "Мәтінді аяқтау",
+    skipQ: "Өткізіп жіберу",
+    skipNote: "Өткізілген сұрақ есепке енбейді",
+    diagMode: "Диагностика режимі: подсказка жоқ, жауап көрсетілмейді",
     resultTitle: "Нәтиже",
     outcomeFull: "Толық дәлел",
     outcomeAlmost: "Толыққа жақын",
@@ -434,7 +488,7 @@ const KK: Strings = {
     stampProved: "ДӘЛЕЛДЕНДІ",
     perSkill: "Дағдылар бойынша",
     yourTraps: "Сенің тұзақтарың",
-    shareProgress: "Кубит арқылы бөлісу",
+    shareProgress: "QR арқылы бөлісу",
     diagnoseProfile: "Диагностика профилі",
     aiClaimLabel: "ЖИ/ИИ былай дейді:",
     supported: "Мәтін құпайды",
@@ -501,6 +555,8 @@ const KK: Strings = {
     teacherKeySaved: "Кілт осы браузерге сақталды",
     restoreBy: "Кілт арқылы қалпына келтіру",
     joinLink: "Кіру сілтемесі",
+    joinFullLink: "Толық сілтеме",
+    inviteQr: "Шақыру QR-і",
     publishPacks: "Мәтіндерді жариялау",
     published: "Жарияланған",
     scan: "Сканерлеу",
@@ -572,6 +628,10 @@ const KK: Strings = {
     offlineMsg:
       "Желі жоқ — офлайн жолдамалар банкі жұмыс істейді. Мәтіндегі «Жолдама» түймесін де қара.",
     capMsg: "Айналым шегіне жеттің: мәтінді қайта оқып шық, содан кейін жалғастыр.",
+    phase: "Режим",
+    phaseRetry: "Қайта оқу — жауапты айтпау",
+    phaseProve: "Дәлел — қай жерде іздеу керек",
+    phaseDone: "Толық түсіндіру — жауап бердіңнен кейін",
   },
   namelab: {
     title: "NameLab — атау зертханасы",
@@ -645,6 +705,12 @@ const KK: Strings = {
     shortcodeBad: "Код қате: тексеру таңбасы сәйкес емес",
     shortcodeOk: "Код қабылданды",
     initials: "Бас әріптер",
+    shortcodeTab: "Қысқа код",
+    shortcodeCopy: "Кодты көшіру",
+    shortcodeCopied: "Көшірілді",
+    shortcodeNote:
+      "QR сканері болмаса, осы 16 таңбалы кодты мұғалімге қолмен жазып бер. Бір әріп қате болса, код қабылданбайды — бұл қауіпсіздік үшін.",
+    iniLabel: "инициалдар",
   },
   common: {
     cancel: "Болдырмау",
@@ -696,8 +762,27 @@ const RU: Strings = {
     namelab: "NameLab",
     install: "Установка",
     pitch: "Питч",
+    hall: "Зал",
+    family: "Семья",
+    games: "Навыки",
+    district: "Район",
+    jury: "Жюри",
+  },
+  manifesto: {
+    kk: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
+    ru: "Мы не читаем за тебя. Мы учим тебя понимать.",
   },
   more: "Ещё",
+  profile: {
+    student: "Ученик",
+    changeStudent: "Сменить ученика",
+    changeTitle: "Сменить ученика?",
+    changeBody:
+      "Если этот телефон берёт другой ученик — смените профиль. Весь прогресс безопасно стирается: новый ученик ничего не наследует и не увидит.",
+    changeYes: "Да, сменить",
+    changeNo: "Отмена",
+    yourCodeNote: "Это твой анонимный код. Имя никуда не отправляется.",
+  },
   onboarding: {
     title: "Добро пожаловать в OqyLab",
     intro:
@@ -767,6 +852,9 @@ const RU: Strings = {
     withHelp: "с помощью",
     nextQuestion: "Следующий вопрос",
     finishText: "Завершить текст",
+    skipQ: "Пропустить",
+    skipNote: "Пропущенный вопрос не засчитывается",
+    diagMode: "Режим диагностики: без подсказок и без показа ответа",
     resultTitle: "Результат",
     outcomeFull: "Полное доказательство",
     outcomeAlmost: "Почти полное",
@@ -844,6 +932,8 @@ const RU: Strings = {
     teacherKeySaved: "Ключ сохранён в этом браузере",
     restoreBy: "Восстановление по ключу",
     joinLink: "Ссылка для входа",
+    joinFullLink: "Полная ссылка",
+    inviteQr: "QR-приглашение",
     publishPacks: "Публикация текстов",
     published: "Опубликовано",
     scan: "Сканер",
@@ -915,6 +1005,10 @@ const RU: Strings = {
     offlineMsg:
       "Сети нет — работает офлайн-банк подсказок. Смотри и кнопку «Подсказка» в тексте.",
     capMsg: "Достигнут лимит обменов: перечитай текст и продолжай.",
+    phase: "Режим",
+    phaseRetry: "Перечитать — не называть ответ",
+    phaseProve: "Доказательство — где искать",
+    phaseDone: "Полное объяснение — после ответа",
   },
   namelab: {
     title: "NameLab — лаборатория имён",
@@ -988,6 +1082,12 @@ const RU: Strings = {
     shortcodeBad: "Код неверен: контрольный символ не совпал",
     shortcodeOk: "Код принят",
     initials: "Инициалы",
+    shortcodeTab: "Короткий код",
+    shortcodeCopy: "Скопировать код",
+    shortcodeCopied: "Скопировано",
+    shortcodeNote:
+      "Если QR-сканера нет — запиши этот 16-символьный код и передай учителю вручную. Одна опечатка — код не примется, это защита.",
+    iniLabel: "инициалы",
   },
   common: {
     cancel: "Отмена",

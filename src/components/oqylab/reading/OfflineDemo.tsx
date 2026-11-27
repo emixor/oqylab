@@ -50,7 +50,6 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
     hintsUsed: 0,
     evidenceRevealed: false,
     withHelp: false,
-    proveAttempt: 0,
     firstCheck: null,
     outcome: null,
     evidenceProvenFinal: false,
@@ -175,7 +174,6 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
     hintsUsed: 0,
     evidenceRevealed: false,
     withHelp: false,
-    proveAttempt: 0,
     firstCheck: null,
     outcome: null,
     evidenceProvenFinal: false,
@@ -260,7 +258,6 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
         hintsUsed={session.hintsUsed}
         evidenceRevealed={session.evidenceRevealed}
         firstCheck={session.firstCheck}
-        proveAttempt={session.proveAttempt}
         outcome={session.outcome}
         onPatch={() => {}}
         onDone={() => {}}

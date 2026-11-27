@@ -1,0 +1,1040 @@
+     1→import type { Lang } from "./schema";
+     2→
+     3→// ============================================================
+     4→// OqyLab chrome strings — Kazakh first (rural-first), Russian second.
+     5→// Content (texts/questions) is bilingual inside the packs themselves.
+     6→// ============================================================
+     7→
+     8→export interface Strings {
+     9→  appName: string;
+    10→  tagline: string;
+    11→  langToggle: string;
+    12→  themeAuto: string;
+    13→  themeLight: string;
+    14→  themeDark: string;
+    15→  offlineReady: string;
+    16→  offlineNotReady: string;
+    17→  online: string;
+    18→  offline: string;
+    19→  tabs: {
+    20→    reading: string;
+    21→    clubs: string;
+    22→    quizzes: string;
+    23→    tutor: string;
+    24→    teacher: string;
+    25→    namelab: string;
+    26→    install: string;
+    27→    pitch: string;
+    28→  };
+    29→  more: string;
+    30→  onboarding: {
+    31→    title: string;
+    32→    intro: string;
+    33→    name: string;
+    34→    namePh: string;
+    35→    grade: string;
+    36→    langQ: string;
+    37→    start: string;
+    38→    identityNote: string;
+    39→    yourCode: string;
+    40→  };
+    41→  reading: {
+    42→    libraryTitle: string;
+    43→    whyThis: string;
+    44→    whyThisEmpty: string;
+    45→    diagnostic: string;
+    46→    diagnosticBefore: string;
+    47→    diagnosticAfter: string;
+    48→    diagnosticDone: string;
+    49→    diagnosticCaution: string;
+    50→    growthTitle: string;
+    51→    before: string;
+    52→    after: string;
+    53→    startText: string;
+    54→    continueText: string;
+    55→    questionsLeft: string;
+    56→    skills: { locate: string; interpret: string; evaluate: string };
+    57→    phaseTrace: string;
+    58→    phaseAnswer: string;
+    59→    phaseReason: string;
+    60→    phaseProve: string;
+    61→    phaseDone: string;
+    62→    traceHint: string;
+    63→    notFound: string;
+    64→    check: string;
+    65→    confidenceQ: string;
+    66→    conf1: string;
+    67→    conf2: string;
+    68→    conf3: string;
+    69→    reasonQ: string;
+    70→    deferReason: string;
+    71→    antiLazyTitle: string;
+    72→    antiLazyBody: string;
+    73→    antiLazyOk: string;
+    74→    evCorrect: string;
+    75→    evMissing: string;
+    76→    evExtra: string;
+    77→    evWrong: string;
+    78→    understood: string;
+    79→    guessed: string;
+    80→    guessedProve: string;
+    81→    proved: string;
+    82→    foundWrong: string;
+    83→    notFoundDiag: string;
+    84→    wrongDisabled: string;
+    85→    trapWhy: string;
+    86→    hint: string;
+    87→    hintStep: string;
+    88→    revealEvidence: string;
+    89→    withHelp: string;
+    90→    nextQuestion: string;
+    91→    finishText: string;
+    92→    resultTitle: string;
+    93→    outcomeFull: string;
+    94→    outcomeAlmost: string;
+    95→    outcomePartialGuess: string;
+    96→    outcomeEvidenceOnly: string;
+    97→    outcomeWrong: string;
+    98→    tracePoints: string;
+    99→    stampProved: string;
+   100→    perSkill: string;
+   101→    yourTraps: string;
+   102→    shareProgress: string;
+   103→    diagnoseProfile: string;
+   104→    aiClaimLabel: string;
+   105→    supported: string;
+   106→    contradicted: string;
+   107→    openAnswerPh: string;
+   108→    openAiCoaching: string;
+   109→    openRubric: string;
+   110→    numericPh: string;
+   111→    numericUnit: string;
+   112→    resumeTitle: string;
+   113→    resumeBody: string;
+   114→    resumeYes: string;
+   115→    resumeNo: string;
+   116→    demoOffline: string;
+   117→    demoOfflineBody: string;
+   118→    ttsPlay: string;
+   119→    ttsStop: string;
+   120→    aiNote: string;
+   121→    progress: string;
+   122→    packs: string;
+   123→    attemptsRecorded: string;
+   124→    aiChecked: string;
+   125→  };
+   126→  teacher: {
+   127→    title: string;
+   128→    sources: string;
+   129→    srcLocal: string;
+   130→    srcDemo: string;
+   131→    srcClass: string;
+   132→    srcScan: string;
+   133→    kpi: string;
+   134→    learners: string;
+   135→    answers: string;
+   136→    avgTheta: string;
+   137→    guessedShare: string;
+   138→    heat: string;
+   139→    heatLegend: string;
+   140→    guessedCol: string;
+   141→    confidentlyWrong: string;
+   142→    confidentlyWrongHint: string;
+   143→    noConfidentlyWrong: string;
+   144→    tomorrow: string;
+   145→    tomorrowGroups: string;
+   146→    noGroups: string;
+   147→    recTasks: string;
+   148→    trapRanking: string;
+   149→    trapExposure: string;
+   150→    trapFalls: string;
+   151→    whatTomorrow: string;
+   152→    whatTomorrowPlan: string;
+   153→    printMiniSheet: string;
+   154→    demoClass: string;
+   155→    demoFlag: string;
+   156→    csv: string;
+   157→    print: string;
+   158→    invite: string;
+   159→    classCode: string;
+   160→    createClass: string;
+   161→    className: string;
+   162→    teacherKey: string;
+   163→    teacherKeyOnce: string;
+   164→    teacherKeySaved: string;
+   165→    restoreBy: string;
+   166→    joinLink: string;
+   167→    publishPacks: string;
+   168→    published: string;
+   169→    scan: string;
+   170→    scanCamera: string;
+   171→    scanPhoto: string;
+   172→    scanPaste: string;
+   173→    scanPastePh: string;
+   174→    addLearner: string;
+   175→    roster: string;
+   176→    insights: string;
+   177→    insightsRule: string;
+   178→    insightsAi: string;
+   179→    littleData: string;
+   180→    prePost: string;
+   181→    delta: string;
+   182→    studio: string;
+   183→    studioTitle: string;
+   184→    blindSolve: string;
+   185→    blindSolveOk: string;
+   186→    blindSolveFail: string;
+   187→    balance: string;
+   188→    lengthCue: string;
+   189→    qa: string;
+   190→  };
+   191→  clubs: {
+   192→    title: string;
+   193→    myClubs: string;
+   194→    createClub: string;
+   195→    clubName: string;
+   196→    clubBook: string;
+   197→    join: string;
+   198→    diary: string;
+   199→    diaryAdd: string;
+   200→    diaryTitle: string;
+   201→    minutes: string;
+   202→    streak: string;
+   203→    days: string;
+   204→    messages: string;
+   205→    send: string;
+   206→    write: string;
+   207→    savedLocal: string;
+   208→  };
+   209→  quizzes: {
+   210→    title: string;
+   211→    generate: string;
+   212→    topic: string;
+   213→    topicPh: string;
+   214→    count: string;
+   215→    start: string;
+   216→    myQuizzes: string;
+   217→    question: string;
+   218→    of: string;
+   219→    finish: string;
+   220→    yourScore: string;
+   221→    retry: string;
+   222→    aiBadge: string;
+   223→    bankBadge: string;
+   224→  };
+   225→  tutor: {
+   226→    title: string;
+   227→    intro: string;
+   228→    placeholder: string;
+   229→    send: string;
+   230→    chip1: string;
+   231→    chip2: string;
+   232→    chip3: string;
+   233→    bankReply: string;
+   234→    offlineMsg: string;
+   235→    capMsg: string;
+   236→  };
+   237→  namelab: {
+   238→    title: string;
+   239→    intro: string;
+   240→    input: string;
+   241→    inputPh: string;
+   242→    research: string;
+   243→    meaning: string;
+   244→    famous: string;
+   245→    variants: string;
+   246→    stats: string;
+   247→    popularity: string;
+   248→    day: string;
+   249→    aiBadge: string;
+   250→    fallbackNote: string;
+   251→  };
+   252→  install: {
+   253→    title: string;
+   254→    android: string;
+   255→    androidSteps: string;
+   256→    ios: string;
+   257→    iosSteps: string;
+   258→    desktop: string;
+   259→    desktopSteps: string;
+   260→    offlineCheck: string;
+   261→    airplane: string;
+   262→    airplaneSteps: string;
+   263→    swState: string;
+   264→    sizeBudget: string;
+   265→    sizeNote: string;
+   266→  };
+   267→  pitch: {
+   268→    title: string;
+   269→    slide: string;
+   270→    of: string;
+   271→    fullscreen: string;
+   272→    allSlides: string;
+   273→    live: string;
+   274→    liveTeacher: string;
+   275→    startTour: string;
+   276→    stopTour: string;
+   277→    staticFallback: string;
+   278→    navHint: string;
+   279→  };
+   280→  footer: {
+   281→    honesty: string;
+   282→    measured: string;
+   283→    version: string;
+   284→    case: string;
+   285→  };
+   286→  qr: {
+   287→    share: string;
+   288→    showQr: string;
+   289→    closeQr: string;
+   290→    parts: string;
+   291→    partOf: string;
+   292→    autoCycle: string;
+   293→    wakeLock: string;
+   294→    progressQr: string;
+   295→    sendQr: string;
+   296→    received: string;
+   297→    badPart: string;
+   298→    crcFail: string;
+   299→    ok: string;
+   300→    shortcode: string;
+   301→    shortcodePh: string;
+   302→    shortcodeBad: string;
+   303→    shortcodeOk: string;
+   304→    initials: string;
+   305→  };
+   306→  common: {
+   307→    cancel: string;
+   308→    close: string;
+   309→    save: string;
+   310→    delete: string;
+   311→    yes: string;
+   312→    no: string;
+   313→    loading: string;
+   314→    error: string;
+   315→    retry: string;
+   316→    copy: string;
+   317→    copied: string;
+   318→    print: string;
+   319→    back: string;
+   320→    next: string;
+   321→    done: string;
+   322→    demo: string;
+   323→    aiGenerated: string;
+   324→    teacherVerified: string;
+   325→    offline: string;
+   326→    never: string;
+   327→    syncNow: string;
+   328→    syncedAt: string;
+   329→    notSynced: string;
+   330→    joinClass: string;
+   331→    classJoined: string;
+   332→    classPh: string;
+   333→  };
+   334→}
+   335→
+   336→const KK: Strings = {
+   337→  appName: "OqyLab",
+   338→  tagline: "Алдымен дәлелде → сосын жауап бер",
+   339→  langToggle: "Қазақша / Орысша",
+   340→  themeAuto: "Авто",
+   341→  themeLight: "Ашық",
+   342→  themeDark: "Қараңғы",
+   343→  offlineReady: "Офлайнға дайын",
+   344→  offlineNotReady: "Дайын емес",
+   345→  online: "Желідеміз",
+   346→  offline: "Офлайн",
+   347→  tabs: {
+   348→    reading: "Оқу",
+   349→    clubs: "Клубтар",
+   350→    quizzes: "Квизтер",
+   351→    tutor: "ИИ-репетитор",
+   352→    teacher: "Мұғалімге",
+   353→    namelab: "NameLab",
+   354→    install: "Орнату",
+   355→    pitch: "Питч",
+   356→  },
+   357→  more: "Тағы",
+   358→  onboarding: {
+   359→    title: "OqyLab-қа қош келдің",
+   360→    intro:
+   361→      "Бұл — функциональды оқу сауаттылығын арттыратын тренажёр. Ереже қарапайым: жауап тек сен оны мәтінмен дәлелдегенде саналады.",
+   362→    name: "Атың (немесе бүркеншік атау)",
+   363→    namePh: "мысалы: Аяжан",
+   364→    grade: "Сынып",
+   365→    langQ: "Тіл",
+   366→    start: "Бастау",
+   367→    identityNote: "Бұл — сенің кодың. Атыңды жасыруға болады: жүйеде код арқылы көрінессің.",
+   368→    yourCode: "Сенің кодың:",
+   369→  },
+   370→  reading: {
+   371→    libraryTitle: "Мәтіндер кітапханасы",
+   372→    whyThis: "Неге осы мәтін?",
+   373→    whyThisEmpty: "Әзірге деректер жоқ — мәтіннен баста.",
+   374→    diagnostic: "Диагностика",
+   375→    diagnosticBefore: "Бастапқы тексеру (алдын ала)",
+   376→    diagnosticAfter: "Қайта тексеру (кейін)",
+   377→    diagnosticDone: "Өтті",
+   378→    diagnosticCaution:
+   379→      "Бір құрылғыдағы екі нұсқаны салыстыру — оқыту әсерінің дәлелі емес, тек өлшеу.",
+   380→    growthTitle: "Бұрын → қазір",
+   381→    before: "Бұрын",
+   382→    after: "Қазір",
+   383→    startText: "Мәтінді бастау",
+   384→    continueText: "Жалғастыру",
+   385→    questionsLeft: "сұрақ қалды",
+   386→    skills: {
+   387→      locate: "Ақпарат табу",
+   388→      interpret: "Мәнін түсіну",
+   389→      evaluate: "Бағалау",
+   390→    },
+   391→    phaseTrace: "Із · Дәлел",
+   392→    phaseAnswer: "Жауап",
+   393→    phaseReason: "Себеп",
+   394→    phaseProve: "Дәлелде",
+   395→    phaseDone: "Аяқталды",
+   396→    traceHint: "Дәлелді тап: сөйлемдерді, жолдарды немесе диаграмма бағандарын басып белгіле.",
+   397→    notFound: "Таба алмадым",
+   398→    check: "Тексеру",
+   399→    confidenceQ: "Қаншалықты сенімдісің?",
+   400→    conf1: "Болжап тұрмын",
+   401→    conf2: "Ойлаймын",
+   402→    conf3: "Сенімдімін",
+   403→    reasonQ: "Неге? Дұрыс себепті таңда — дәлелді аяқта.",
+   404→    deferReason: "Әзірге емес",
+   405→    antiLazyTitle: "Тым көп белгіленді",
+   406→    antiLazyBody:
+   407→      "Барлығын белгілесең — дәлел көрінбейді. Артығын алып таста. Бұл әрекет есепке түспейді (жаза да, ұпай да жоқ).",
+   408→    antiLazyOk: "Түсіндім",
+   409→    evCorrect: "Дәлел дұрыс таңдалды.",
+   410→    evMissing: "Дәлел жеткіліксіз: тағы бір үзінді қажет.",
+   411→    evExtra: "Артық: белгіленгенді алып таста.",
+   412→    evWrong: "Бұл үзінділер дәлел емес. Мәтінді қайта оқып, басқа жерден ізде.",
+   413→    understood: "Түсіндің! Жауап дұрыс, дәлел дұрыс.",
+   414→    guessed: "Нұсқа дұрыс. Енді нақты үзіндіні тап.",
+   415→    guessedProve: "Дәлел тап — сұраққа жауап беретін жерлерді белгіле.",
+   416→    proved: "Енді дәлелденді!",
+   417→    foundWrong: "Дәлірек қара: таңдаған нұсқа мәтінге қайшы келеді.",
+   418→    notFoundDiag: "Мәтінмен салыстыр: дәлел де, жауап та дұрыс емес. Төмендегі жолдамаға қара.",
+   419→    wrongDisabled: "Бұл нұсқа өшірілді.",
+   420→    trapWhy: "Неге бұл тұзақ жұмыс істейді:",
+   421→    hint: "Жолдама",
+   422→    hintStep: "Жолдама",
+   423→    revealEvidence: "Дәлелді көрсет",
+   424→    withHelp: "көмекпен",
+   425→    nextQuestion: "Келесі сұрақ",
+   426→    finishText: "Мәтінді аяқтау",
+   427→    resultTitle: "Нәтиже",
+   428→    outcomeFull: "Толық дәлел",
+   429→    outcomeAlmost: "Толыққа жақын",
+   430→    outcomePartialGuess: "Жауап дұрыс, дәлел жоқ",
+   431→    outcomeEvidenceOnly: "Дәлел дұрыс, жауап қате",
+   432→    outcomeWrong: "Қате",
+   433→    tracePoints: "із ұпайы",
+   434→    stampProved: "ДӘЛЕЛДЕНДІ",
+   435→    perSkill: "Дағдылар бойынша",
+   436→    yourTraps: "Сенің тұзақтарың",
+   437→    shareProgress: "Кубит арқылы бөлісу",
+   438→    diagnoseProfile: "Диагностика профилі",
+   439→    aiClaimLabel: "ЖИ/ИИ былай дейді:",
+   440→    supported: "Мәтін құпайды",
+   441→    contradicted: "Мәтінге қайшы",
+   442→    openAnswerPh: "Жауабыңды өз сөзіңмен жаз…",
+   443→    openAiCoaching: "ИИ-жаттықтырушы бағалайды…",
+   444→    openRubric: "Бағалау критерийлері (офлайн)",
+   445→    numericPh: "Санды енгіз…",
+   446→    numericUnit: "өлшем бірлігі",
+   447→    resumeTitle: "Жұмыс істеп тұрған сұрақ табылды",
+   448→    resumeBody: "Сұрақты ортасынан жалғастырасың ба?",
+   449→    resumeYes: "Жалғастыру",
+   450→    resumeNo: "Басынан бастау",
+   451→    demoOffline: "Офлайн-демо",
+   452→    demoOfflineBody:
+   453→      "Бұл — жазылған сессияның қайта ойнатылуы: қате жауап → тұзақ картасы → жолдама → дәлелдеу → мөр. Желіден тәуелсіз.",
+   454→    ttsPlay: "Дауыстап оқу",
+   455→    ttsStop: "Тоқтату",
+   456→    aiNote:
+   457→      "Телефонда генерациялаушы ИИ жоқ — бұл детерминирленген IRT-қозғалтқыш. ИИ сабаққа дейін және мұғалімде жұмыс істейді.",
+   458→    progress: "Прогресс",
+   459→    packs: "мәтін",
+   460→    attemptsRecorded: "жауап жазылды",
+   461→    aiChecked: "ИИ жасады · мұғалім тексерді",
+   462→  },
+   463→  teacher: {
+   464→    title: "Мұғалімнің командалық орталығы",
+   465→    sources: "Дерек көздері",
+   466→    srcLocal: "Осы құрылғы",
+   467→    srcDemo: "Демо-сынып",
+   468→    srcClass: "Сынып кодымен",
+   469→    srcScan: "Сканерленген",
+   470→    kpi: "Көрсеткіштер",
+   471→    learners: "Оқушылар",
+   472→    answers: "Жауаптар",
+   473→    avgTheta: "Орташа θ",
+   474→    guessedShare: "Дәлелсіз дұрыс",
+   475→    heat: "Ыстық картасы: оқушы × дағды",
+   476→    heatLegend: "жоқ / <50 / <75 / ≥75",
+   477→    guessedCol: "дәлелсіз дұрыс",
+   478→    confidentlyWrong: "Сенімді қателіктер",
+   479→    confidentlyWrongHint: "Бірінші кезекте түзету керек: оқушы «сенімдімін» деп, қате жауап берген.",
+   480→    noConfidentlyWrong: "Мұндай жағдай жоқ — жақсы!",
+   481→    tomorrow: "Ертеңгі топтар",
+   482→    tomorrowGroups: "Ең әлсіз дағды бойынша топтар",
+   483→    noGroups: "Деректер жеткіліксіз",
+   484→    recTasks: "Ұсынылатын тапсырмалар",
+   485→    trapRanking: "Тұзақтар рейтингі",
+   486→    trapExposure: "ұшырау",
+   487→    trapFalls: "құлау",
+   488→    whatTomorrow: "Ертең не істеу керек",
+   489→    whatTomorrowPlan: "10 минуттық сабақ жоспары",
+   490→    printMiniSheet: "Қағаз парағын басып шығару",
+   491→    demoClass: "Демо-сыныпты қосу",
+   492→    demoFlag: "демо",
+   493→    csv: "CSV жүктеу",
+   494→    print: "Басып шығару",
+   495→    invite: "Шақыру",
+   496→    classCode: "Сынып коды",
+   497→    createClass: "Сынып құру",
+   498→    className: "Сынып атауы",
+   499→    teacherKey: "Мұғалім кілті",
+   500→    teacherKeyOnce: "Кілт бір рет көрсетіледі — тек сенің браузеріңде сақталады, сілтемеде ешқашан болмайды.",
+   501→    teacherKeySaved: "Кілт осы браузерге сақталды",
+   502→    restoreBy: "Кілт арқылы қалпына келтіру",
+   503→    joinLink: "Кіру сілтемесі",
+   504→    publishPacks: "Мәтіндерді жариялау",
+   505→    published: "Жарияланған",
+   506→    scan: "Сканерлеу",
+   507→    scanCamera: "Камера (QR)",
+   508→    scanPhoto: "Фотосурет (QR)",
+   509→    scanPaste: "Кодты қолмен енгізу",
+   510→    scanPastePh: "мысалы: БҮРКІТ-7K2Q…",
+   511→    addLearner: "Оқушы қосу",
+   512→    roster: "Тізім",
+   513→    insights: "Апталық түсініктер",
+   514→    insightsRule: "Ереже негізіндегі қорытынды",
+   515→    insightsAi: "ИИ қорытындысы",
+   516→    littleData: "Деректер аз: дағдыға ≥3 жауап керек",
+   517→    prePost: "Диагностика: бұрын → қазір",
+   518→    delta: "өзгеріс",
+   519→    studio: "AI Studio",
+   520→    studioTitle: "Тапсырма жасау",
+   521→    blindSolve: "Соқыр шешу қақпасы",
+   522→    blindSolveOk: "Кілтсіз шешілді",
+   523→    blindSolveFail: "Сәйкессіздіктер табылды",
+   524→    balance: "Жауап позициялары теңгерілген",
+   525→    lengthCue: "Ұзындық-жауап тексеруі",
+   526→    qa: "Сапа қақпалары",
+   527→  },
+   528→  clubs: {
+   529→    title: "Оқу клубтары",
+   530→    myClubs: "Менің клубтарым",
+   531→    createClub: "Клуб құру",
+   532→    clubName: "Клуб атауы",
+   533→    clubBook: "Кітап",
+   534→    join: "Кіру",
+   535→    diary: "Оқу күнделігі",
+   536→    diaryAdd: "Жазба қосу",
+   537→    diaryTitle: "Не оқыдың?",
+   538→    minutes: "минут",
+   539→    streak: "Тізбекті күндер",
+   540→    days: "күн",
+   541→    messages: "Пікірлер",
+   542→    send: "Жіберу",
+   543→    write: "Жазыңыз…",
+   544→    savedLocal: "Осы құрылғыда сақталады",
+   545→  },
+   546→  quizzes: {
+   547→    title: "Квизтер",
+   548→    generate: "Квиз жасау (ИИ)",
+   549→    topic: "Тақырып",
+   550→    topicPh: "мысалы: Абай өлеңдері, жануарлар әлемі",
+   551→    count: "Сұрақ саны",
+   552→    start: "Бастау",
+   553→    myQuizzes: "Менің квизтерім",
+   554→    question: "Сұрақ",
+   555→    of: "/",
+   556→    finish: "Аяқтау",
+   557→    yourScore: "Нәтижең",
+   558→    retry: "Қайта ойнау",
+   559→    aiBadge: "ИИ жасады",
+   560→    bankBadge: "Банктен",
+   561→  },
+   562→  tutor: {
+   563→    title: "ИИ-репетитор (Сократ)",
+   564→    intro:
+   565→      "Сұрақ бер — бірақ есте сақта: репетитор жауапты айтпайды, жол салуға көмектеседі. 6 айналымнан кейін мәтінге қайтасың.",
+   566→    placeholder: "Сұрағыңды жаз…",
+   567→    send: "Жіберу",
+   568→    chip1: "Сұрақты түсінбедім",
+   569→    chip2: "Мәтіннің қай жерінен іздеймін?",
+   570→    chip3: "Жауабым неге қате?",
+   571→    bankReply: "банктен",
+   572→    offlineMsg:
+   573→      "Желі жоқ — офлайн жолдамалар банкі жұмыс істейді. Мәтіндегі «Жолдама» түймесін де қара.",
+   574→    capMsg: "Айналым шегіне жеттің: мәтінді қайта оқып шық, содан кейін жалғастыр.",
+   575→  },
+   576→  namelab: {
+   577→    title: "NameLab — атау зертханасы",
+   578→    intro:
+   579→      "Атыңды зертте: мағынасы, танымал иелері, нұсқалары және статистикасы. Мәдениеттің мәтіндерінде өз атыңды табу — оқуға қосымша түрткі.",
+   580→    input: "Ат",
+   581→    inputPh: "мысалы: Абай, Айгерім, Темирлан",
+   582→    research: "Зерттеу",
+   583→    meaning: "Мағынасы",
+   584→    famous: "Танымал иелері",
+   585→    variants: "Нұсқалары",
+   586→    stats: "Статистика",
+   587→    popularity: "Танымалдық",
+   588→    day: "Ат күні",
+   589→    aiBadge: "ИИ толықтырады",
+   590→    fallbackNote: "Офлайн: банк деректерімен жұмыс істейді",
+   591→  },
+   592→  install: {
+   593→    title: "Орнату және офлайн",
+   594→    android: "Android (Chrome)",
+   595→    androidSteps:
+   596→      "1. Мәзір (⋮) → «Қосымшаны орнату» → «Орнату». 2. Басты экранда белгіше пайда болады. 3. Желі жоқ жерде ашылады.",
+   597→    ios: "iPhone / iPad (Safari)",
+   598→    iosSteps:
+   599→      "1. «Бөлісу» → «Үй экранына қосу». 2. Safari-де белгіше пайда болады. 3. Ұшақ режимінде де ашылады.",
+   600→    desktop: "Компьютер",
+   601→    desktopSteps: "Адрес жолағындағы орнату белгішесі → «Орнату».",
+   602→    offlineCheck: "Офлайн дайындығы",
+   603→    airplane: "Ұшақ режимінің тексеруі",
+   604→    airplaneSteps:
+   605→      "1. Осы бетті бір рет аш. 2. Ұшақ режимін қос. 3. Бетті жаңарт — тренажёр толық жұмыс істеуі керек.",
+   606→    swState: "Service Worker күйі",
+   607→    sizeBudget: "Өлшенген өлшем",
+   608→    sizeNote: "(gzip, құрастыру кезінде өлшенді)",
+   609→  },
+   610→  pitch: {
+   611→    title: "Питч — 10 слайд",
+   612→    slide: "Слайд",
+   613→    of: "/",
+   614→    fullscreen: "Толық экран",
+   615→    allSlides: "Барлық слайд (басып шығару)",
+   616→    live: "ТІКЕЛЕЙ ДЕМО: оқушы жолы",
+   617→    liveTeacher: "ТІКЕЛЕЙ ДЕМО: мұғалім орталығы",
+   618→    startTour: "Демо-саяхатты бастау",
+   619→    stopTour: "Демо-саяхатты тоқтату",
+   620→    staticFallback: "Скриншот-нұсқа",
+   621→    navHint: "← → колесо/свайп — навигация",
+   622→  },
+   623→  footer: {
+   624→    honesty: "Адалдық: біз өлшенген сандарды ғана жариялаймыз",
+   625→    measured: "өлшем",
+   626→    version: "нұсқа",
+   627→    case: "Órleu Hack 2026 · Кейс 3: Образование: читать и понимать",
+   628→  },
+   629→  qr: {
+   630→    share: "QR арқылы бөлісу",
+   631→    showQr: "QR көрсету",
+   632→    closeQr: "Жабу",
+   633→    parts: "бөлік",
+   634→    partOf: "Бөлік",
+   635→    autoCycle: "Экран 1,5 сек сайын ауысады",
+   636→    wakeLock: "Экран өшпейді",
+   637→    progressQr: "Прогресс QR",
+   638→    sendQr: "QR жіберу",
+   639→    received: "Қабылданды",
+   640→    badPart: "Бөлік дұрыс емес",
+   641→    crcFail: "Тексеру саны сәйкес емес — қайта сканерле",
+   642→    ok: "Дұрыс",
+   643→    shortcode: "Қысқа код (қолмен)",
+   644→    shortcodePh: "16 таңба",
+   645→    shortcodeBad: "Код қате: тексеру таңбасы сәйкес емес",
+   646→    shortcodeOk: "Код қабылданды",
+   647→    initials: "Бас әріптер",
+   648→  },
+   649→  common: {
+   650→    cancel: "Болдырмау",
+   651→    close: "Жабу",
+   652→    save: "Сақтау",
+   653→    delete: "Өшіру",
+   654→    yes: "Иә",
+   655→    no: "Жоқ",
+   656→    loading: "Жүктелуде…",
+   657→    error: "Қате",
+   658→    retry: "Қайта",
+   659→    copy: "Көшіру",
+   660→    copied: "Көшірілді",
+   661→    print: "Басып шығару",
+   662→    back: "Артқа",
+   663→    next: "Келесі",
+   664→    done: "Дайын",
+   665→    demo: "демо",
+   666→    aiGenerated: "ИИ жасады",
+   667→    teacherVerified: "мұғалім теккерді",
+   668→    offline: "офлайн",
+   669→    never: "ешқашан",
+   670→    syncNow: "Қазір жіберу",
+   671→    syncedAt: "жіберілді",
+   672→    notSynced: "жіберілмеген",
+   673→    joinClass: "Сыныпқа қосылу",
+   674→    classJoined: "Сыныпқа қосылдың",
+   675→    classPh: "ABC-123",
+   676→  },
+   677→};
+   678→
+   679→const RU: Strings = {
+   680→  appName: "OqyLab",
+   681→  tagline: "Сначала докажи — потом ответь",
+   682→  langToggle: "Қазақша / Орысша",
+   683→  themeAuto: "Авто",
+   684→  themeLight: "Светлая",
+   685→  themeDark: "Тёмная",
+   686→  offlineReady: "Готов к офлайну",
+   687→  offlineNotReady: "Не готов",
+   688→  online: "Онлайн",
+   689→  offline: "Офлайн",
+   690→  tabs: {
+   691→    reading: "Чтение",
+   692→    clubs: "Клубы",
+   693→    quizzes: "Квизы",
+   694→    tutor: "ИИ-репетитор",
+   695→    teacher: "Для учителя",
+   696→    namelab: "NameLab",
+   697→    install: "Установка",
+   698→    pitch: "Питч",
+   699→  },
+   700→  more: "Ещё",
+   701→  onboarding: {
+   702→    title: "Добро пожаловать в OqyLab",
+   703→    intro:
+   704→      "Тренажёр функциональной грамотности чтения. Правило простое: ответ засчитывается только тогда, когда ты можешь доказать его текстом.",
+   705→    name: "Имя (можно псевдоним)",
+   706→    namePh: "например: Аяжан",
+   707→    grade: "Класс",
+   708→    langQ: "Язык",
+   709→    start: "Начать",
+   710→    identityNote: "Это твой код. Имя можно скрыть: в системе ты виден по коду.",
+   711→    yourCode: "Твой код:",
+   712→  },
+   713→  reading: {
+   714→    libraryTitle: "Библиотека текстов",
+   715→    whyThis: "Почему этот текст?",
+   716→    whyThisEmpty: "Пока нет данных — начни с любого текста.",
+   717→    diagnostic: "Диагностика",
+   718→    diagnosticBefore: "Входная проверка (до)",
+   719→    diagnosticAfter: "Повторная проверка (после)",
+   720→    diagnosticDone: "Пройдена",
+   721→    diagnosticCaution:
+   722→      "Сравнение двух форм на одном устройстве — не доказательство эффекта обучения, только измерение.",
+   723→    growthTitle: "Было → стало",
+   724→    before: "Было",
+   725→    after: "Стало",
+   726→    startText: "Начать текст",
+   727→    continueText: "Продолжить",
+   728→    questionsLeft: "вопросов осталось",
+   729→    skills: {
+   730→      locate: "Поиск информации",
+   731→      interpret: "Понимание смысла",
+   732→      evaluate: "Оценка",
+   733→    },
+   734→    phaseTrace: "След · Доказательство",
+   735→    phaseAnswer: "Ответ",
+   736→    phaseReason: "Причина",
+   737→    phaseProve: "Докажи",
+   738→    phaseDone: "Завершено",
+   739→    traceHint: "Найди доказательство: отмечай предложения, строки таблиц или столбцы диаграммы.",
+   740→    notFound: "Не нашёл / Таба алмадым",
+   741→    check: "Проверить",
+   742→    confidenceQ: "Насколько ты уверен?",
+   743→    conf1: "Догадываюсь",
+   744→    conf2: "Думаю",
+   745→    conf3: "Уверен",
+   746→    reasonQ: "Почему? Выбери верную причину — это завершит доказательство.",
+   747→    deferReason: "Не сейчас",
+   748→    antiLazyTitle: "Отмечено слишком много",
+   749→    antiLazyBody:
+   750→      "Если выделить всё — доказательства не видно. Убери лишнее. Эта попытка не засчитывается (ни штрафа, ни очков).",
+   751→    antiLazyOk: "Понятно",
+   752→    evCorrect: "Фрагмент выбран верно.",
+   753→    evMissing: "Доказательств не хватает: нужно ещё одно предложение.",
+   754→    evExtra: "Лишнее: убери выделенное.",
+   755→    evWrong: "Эти фрагменты не доказательство. Перечитай текст и поищи в другом месте.",
+   756→    understood: "Понял! Ответ верный, доказательство верное.",
+   757→    guessed: "Вариант верный. Теперь найди точный фрагмент.",
+   758→    guessedProve: "Найди доказательство — отметь места текста, которые отвечают на вопрос.",
+   759→    proved: "Теперь доказано!",
+   760→    foundWrong: "Присмотрись: выбранный вариант противоречит тексту.",
+   761→    notFoundDiag: "Сравни с текстом: и доказательство, и ответ неверны. Посмотри подсказку ниже.",
+   762→    wrongDisabled: "Этот вариант отключён.",
+   763→    trapWhy: "Почему сработала эта ловушка:",
+   764→    hint: "Подсказка",
+   765→    hintStep: "Подсказка",
+   766→    revealEvidence: "Показать доказательство",
+   767→    withHelp: "с помощью",
+   768→    nextQuestion: "Следующий вопрос",
+   769→    finishText: "Завершить текст",
+   770→    resultTitle: "Результат",
+   771→    outcomeFull: "Полное доказательство",
+   772→    outcomeAlmost: "Почти полное",
+   773→    outcomePartialGuess: "Ответ верен, без доказательства",
+   774→    outcomeEvidenceOnly: "Доказательство верно, ответ неверен",
+   775→    outcomeWrong: "Неверно",
+   776→    tracePoints: "очков следа",
+   777→    stampProved: "ДОКАЗАНО",
+   778→    perSkill: "По навыкам",
+   779→    yourTraps: "Твои ловушки",
+   780→    shareProgress: "Поделиться по QR",
+   781→    diagnoseProfile: "Профиль исходов",
+   782→    aiClaimLabel: "ЖИ/ИИ утверждает:",
+   783→    supported: "Текст подтверждает",
+   784→    contradicted: "Противоречит тексту",
+   785→    openAnswerPh: "Напиши ответ своими словами…",
+   786→    openAiCoaching: "ИИ-тренер оценивает…",
+   787→    openRubric: "Критерии оценки (офлайн)",
+   788→    numericPh: "Введи число…",
+   789→    numericUnit: "единицы",
+   790→    resumeTitle: "Найден незавершённый вопрос",
+   791→    resumeBody: "Продолжить с того места, где остановился?",
+   792→    resumeYes: "Продолжить",
+   793→    resumeNo: "Начать сначала",
+   794→    demoOffline: "Офлайн-демо",
+   795→    demoOfflineBody:
+   796→      "Это повтор записанной сессии: неверный ответ → карточка ловушки → подсказка → доказательство → штамп. Не зависит от сети.",
+   797→    ttsPlay: "Читать вслух",
+   798→    ttsStop: "Остановить",
+   799→    aiNote:
+   800→      "На телефоне нет генерирующего ИИ — это детерминированный IRT-движок. ИИ работает до урока и у учителя.",
+   801→    progress: "Прогресс",
+   802→    packs: "текстов",
+   803→    attemptsRecorded: "ответов записано",
+   804→    aiChecked: "ИИ сгенерировал · учитель проверил",
+   805→  },
+   806→  teacher: {
+   807→    title: "Командный центр учителя",
+   808→    sources: "Источники данных",
+   809→    srcLocal: "Это устройство",
+   810→    srcDemo: "Демо-класс",
+   811→    srcClass: "По коду класса",
+   812→    srcScan: "Отсканировано",
+   813→    kpi: "Показатели",
+   814→    learners: "Ученики",
+   815→    answers: "Ответы",
+   816→    avgTheta: "Средняя θ",
+   817→    guessedShare: "Угадано без следа",
+   818→    heat: "Тепловая карта: ученик × навык",
+   819→    heatLegend: "нет / <50 / <75 / ≥75",
+   820→    guessedCol: "угадал без следа",
+   821→    confidentlyWrong: "Уверенные заблуждения",
+   822→    confidentlyWrongHint: "Исправить в первую очередь: ученик был уверен — и ошибся.",
+   823→    noConfidentlyWrong: "Таких случаев нет — хорошо!",
+   824→    tomorrow: "Группы на завтра",
+   825→    tomorrowGroups: "Группы по самому слабому навыку",
+   826→    noGroups: "Мало данных",
+   827→    recTasks: "Рекомендуемые задания",
+   828→    trapRanking: "Рейтинг ловушек",
+   829→    trapExposure: "встреча",
+   830→    trapFalls: "падений",
+   831→    whatTomorrow: "Что делать завтра",
+   832→    whatTomorrowPlan: "План урока на 10 минут",
+   833→    printMiniSheet: "Печатный мини-лист",
+   834→    demoClass: "Включить демо-класс",
+   835→    demoFlag: "демо",
+   836→    csv: "Скачать CSV",
+   837→    print: "Печать",
+   838→    invite: "Приглашение",
+   839→    classCode: "Код класса",
+   840→    createClass: "Создать класс",
+   841→    className: "Название класса",
+   842→    teacherKey: "Ключ учителя",
+   843→    teacherKeyOnce: "Ключ показывается один раз — хранится только в твоём браузере, никогда в URL.",
+   844→    teacherKeySaved: "Ключ сохранён в этом браузере",
+   845→    restoreBy: "Восстановление по ключу",
+   846→    joinLink: "Ссылка для входа",
+   847→    publishPacks: "Публикация текстов",
+   848→    published: "Опубликовано",
+   849→    scan: "Сканер",
+   850→    scanCamera: "Камера (QR)",
+   851→    scanPhoto: "Фото (QR)",
+   852→    scanPaste: "Ручной ввод кода",
+   853→    scanPastePh: "например: БҮРКІТ-7K2Q…",
+   854→    addLearner: "Добавить ученика",
+   855→    roster: "Список",
+   856→    insights: "Недельные выводы",
+   857→    insightsRule: "Вывод по правилам",
+   858→    insightsAi: "Вывод ИИ",
+   859→    littleData: "Мало данных: нужно ≥3 ответа на навык",
+   860→    prePost: "Диагностика: было → стало",
+   861→    delta: "изменение",
+   862→    studio: "AI Studio",
+   863→    studioTitle: "Создание заданий",
+   864→    blindSolve: "Ворота слепого решения",
+   865→    blindSolveOk: "Решено без ключа",
+   866→    blindSolveFail: "Найдены несоответствия",
+   867→    balance: "Позиции ответов сбалансированы",
+   868→    lengthCue: "Аудит длины-ответа",
+   869→    qa: "Ворота качества",
+   870→  },
+   871→  clubs: {
+   872→    title: "Клубы чтения",
+   873→    myClubs: "Мои клубы",
+   874→    createClub: "Создать клуб",
+   875→    clubName: "Название клуба",
+   876→    clubBook: "Книга",
+   877→    join: "Вступить",
+   878→    diary: "Дневник чтения",
+   879→    diaryAdd: "Добавить запись",
+   880→    diaryTitle: "Что прочитал?",
+   881→    minutes: "минут",
+   882→    streak: "Дней подряд",
+   883→    days: "дн.",
+   884→    messages: "Обсуждение",
+   885→    send: "Отправить",
+   886→    write: "Написать…",
+   887→    savedLocal: "Хранится на этом устройстве",
+   888→  },
+   889→  quizzes: {
+   890→    title: "Квизы",
+   891→    generate: "Создать квиз (ИИ)",
+   892→    topic: "Тема",
+   893→    topicPh: "например: стихи Абая, мир животных",
+   894→    count: "Число вопросов",
+   895→    start: "Начать",
+   896→    myQuizzes: "Мои квизы",
+   897→    question: "Вопрос",
+   898→    of: "/",
+   899→    finish: "Завершить",
+   900→    yourScore: "Твой результат",
+   901→    retry: "Играть снова",
+   902→    aiBadge: "сделано ИИ",
+   903→    bankBadge: "из банка",
+   904→  },
+   905→  tutor: {
+   906→    title: "ИИ-репетитор (Сократ)",
+   907→    intro:
+   908→      "Задавай вопрос — но помни: репетитор не называет ответ, он помогает искать. После 6 обменов вернись к тексту.",
+   909→    placeholder: "Напиши свой вопрос…",
+   910→    send: "Отправить",
+   911→    chip1: "Я не понял вопрос",
+   912→    chip2: "Где в тексте искать?",
+   913→    chip3: "Почему мой ответ неверный?",
+   914→    bankReply: "из банка",
+   915→    offlineMsg:
+   916→      "Сети нет — работает офлайн-банк подсказок. Смотри и кнопку «Подсказка» в тексте.",
+   917→    capMsg: "Достигнут лимит обменов: перечитай текст и продолжай.",
+   918→  },
+   919→  namelab: {
+   920→    title: "NameLab — лаборатория имён",
+   921→    intro:
+   922→      "Исследуй своё имя: значение, известные носители, варианты и статистика. Найти своё имя в текстах культуры — дополнительный стимул читать.",
+   923→    input: "Имя",
+   924→    inputPh: "например: Абай, Айгерим, Темирлан",
+   925→    research: "Исследовать",
+   926→    meaning: "Значение",
+   927→    famous: "Известные носители",
+   928→    variants: "Варианты",
+   929→    stats: "Статистика",
+   930→    popularity: "Популярность",
+   931→    day: "День имени",
+   932→    aiBadge: "ИИ дополняет",
+   933→    fallbackNote: "Офлайн: работает на данных банка",
+   934→  },
+   935→  install: {
+   936→    title: "Установка и офлайн",
+   937→    android: "Android (Chrome)",
+   938→    androidSteps:
+   939→      "1. Меню (⋮) → «Установить приложение» → «Установить». 2. Иконка появится на главном экране. 3. Открывается без сети.",
+   940→    ios: "iPhone / iPad (Safari)",
+   941→    iosSteps:
+   942→      "1. «Поделиться» → «На экран “Домой”». 2. Иконка появится в Safari. 3. Работает в авиарежиме.",
+   943→    desktop: "Компьютер",
+   944→    desktopSteps: "Иконка установки в адресной строке → «Установить».",
+   945→    offlineCheck: "Готовность к офлайну",
+   946→    airplane: "Проверка авиарежимом",
+   947→    airplaneSteps:
+   948→      "1. Открой эту страницу один раз. 2. Включи авиарежим. 3. Обнови страницу — тренажёр должен работать полностью.",
+   949→    swState: "Состояние Service Worker",
+   950→    sizeBudget: "Измеренный вес",
+   951→    sizeNote: "(gzip, измерено при сборке)",
+   952→  },
+   953→  pitch: {
+   954→    title: "Питч — 10 слайдов",
+   955→    slide: "Слайд",
+   956→    of: "/",
+   957→    fullscreen: "Полный экран",
+   958→    allSlides: "Все слайды (печать)",
+   959→    live: "ЖИВАЯ ДЕМО: путь ученика",
+   960→    liveTeacher: "ЖИВАЯ ДЕМО: центр учителя",
+   961→    startTour: "Начать демо-тур",
+   962→    stopTour: "Остановить демо-тур",
+   963→    staticFallback: "Версия со скриншотами",
+   964→    navHint: "← → колесо/свайп — навигация",
+   965→  },
+   966→  footer: {
+   967→    honesty: "Честность: публикуем только измеренные числа",
+   968→    measured: "измерено",
+   969→    version: "версия",
+   970→    case: "Órleu Hack 2026 · Кейс 3: Образование: читать и понимать",
+   971→  },
+   972→  qr: {
+   973→    share: "Поделиться по QR",
+   974→    showQr: "Показать QR",
+   975→    closeQr: "Закрыть",
+   976→    parts: "частей",
+   977→    partOf: "Часть",
+   978→    autoCycle: "Экран меняется каждые 1,5 с",
+   979→    wakeLock: "Экран не гаснет",
+   980→    progressQr: "QR прогресса",
+   981→    sendQr: "Отправить QR",
+   982→    received: "Принято",
+   983→    badPart: "Часть распознана неверно",
+   984→    crcFail: "Контрольная сумма не совпала — отсканируй заново",
+   985→    ok: "Верно",
+   986→    shortcode: "Короткий код (вручную)",
+   987→    shortcodePh: "16 символов",
+   988→    shortcodeBad: "Код неверен: контрольный символ не совпал",
+   989→    shortcodeOk: "Код принят",
+   990→    initials: "Инициалы",
+   991→  },
+   992→  common: {
+   993→    cancel: "Отмена",
+   994→    close: "Закрыть",
+   995→    save: "Сохранить",
+   996→    delete: "Удалить",
+   997→    yes: "Да",
+   998→    no: "Нет",
+   999→    loading: "Загрузка…",
+  1000→    error: "Ошибка",
+  1001→    retry: "Повторить",
+  1002→    copy: "Копировать",
+  1003→    copied: "Скопировано",
+  1004→    print: "Печать",
+  1005→    back: "Назад",
+  1006→    next: "Далее",
+  1007→    done: "Готово",
+  1008→    demo: "демо",
+  1009→    aiGenerated: "ИИ сгенерировал",
+  1010→    teacherVerified: "учитель проверил",
+  1011→    offline: "офлайн",
+  1012→    never: "никогда",
+  1013→    syncNow: "Отправить сейчас",
+  1014→    syncedAt: "отправлено",
+  1015→    notSynced: "не отправлено",
+  1016→    joinClass: "Войти в класс",
+  1017→    classJoined: "Ты в классе",
+  1018→    classPh: "ABC-123",
+  1019→  },
+  1020→};
+  1021→
+  1022→export const STRINGS: Record<Lang, Strings> = { kk: KK, ru: RU };
+  1023→
+  1024→export function t(lang: Lang): Strings {
+  1025→  return STRINGS[lang] ?? KK;
+  1026→}
+  1027→
+  1028→// Trap display names (bilingual).
+  1029→export const TRAP_NAMES: Record<
+  1030→  string,
+  1031→  { kk: string; ru: string }
+  1032→> = {
+  1033→  word_match: { kk: "Сөз сәйкестігі", ru: "Совпадение слов" },
+  1034→  near_detail: { kk: "Жақын деталь", ru: "Близкая деталь" },
+  1035→  outside_knowledge: { kk: "Мәтіннен тыс білім", ru: "Знание вне текста" },
+  1036→  overgeneralize: { kk: "Асыра сілтеу", ru: "Слишком общий вывод" },
+  1037→  opposite: { kk: "Кері мағына", ru: "Противоположное" },
+  1038→  misread_table: { kk: "Кесте қатесі", ru: "Ошибка чтения таблицы" },
+  1039→};
+  1040→

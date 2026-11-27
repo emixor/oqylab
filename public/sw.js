@@ -9,12 +9,15 @@
 //   • dedicated shell cache bucket; skipWaiting + clientsClaim
 //   • version.json is EXCLUDED from the cache so hosting is
 //     verifiable offline-vs-deployed
-// The shell cache name carries a content version; scripts/check
-// gate lives in scripts/validate-sw.ts (hash discipline).
+// SHELL_VERSION = SHA-256 of the precached public files + app
+// version, written by scripts/bump-sw.ts; scripts/check-sw.ts
+// fails the build/deploy when stale.
 // ============================================================
 
-const SHELL_VERSION = "oqylab-shell-2026-01-v1";
-const PACKS_BUCKET = "oqylab-packs-v1";
+const SHELL_VERSION = "oqylab-shell-e7618b98f8a5";
+// oqylab-packs-v1 — the client-side content bucket (ReadingTab
+// writes class packs there); it SURVIVES shell updates because
+// the activate handler only drops oqylab-shell-* buckets.
 const PRECACHE = ["/", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

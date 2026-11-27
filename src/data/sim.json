@@ -2,7 +2,7 @@
   "students": 500,
   "questions": 40,
   "seed": 42,
-  "ts": 1795792041046,
+  "ts": 1795797090232,
   "note": "MAE = mean |θ̂ − θ_true| after N questions; mastery threshold θ ≥ 4.5. Deterministic seed; recomputable via `bun run sim`.",
   "results": [
     {

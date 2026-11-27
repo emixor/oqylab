@@ -40,9 +40,31 @@ export async function POST(req: NextRequest) {
         });
       }
       const pack = parsed.data as Pack;
+      // blind-solve provenance from the client gate (W3): the teacher
+      // must run the gate before publish; AI-unavailable stays honest
+      const blindSolve =
+        body.blindSolve && typeof body.blindSolve === "object"
+          ? {
+              match: Number(body.blindSolve.match ?? 0),
+              total: Number(body.blindSolve.total ?? 0),
+              solved: body.blindSolve.solved === true,
+            }
+          : null;
       await db.pisaText.upsert({
         where: { id: packId },
-        update: { data: JSON.stringify(pack) },
+        update: {
+          data: JSON.stringify(pack),
+          ...(blindSolve ? { passport: JSON.stringify({
+            round: `studio-${Date.now()}`,
+            method: "ai+human",
+            blindSolve,
+            proofread: "auto",
+            note: {
+              kk: "ИИ жасады · мұғалім тексерді",
+              ru: "ИИ сгенерировал · учитель проверил",
+            },
+          }) } : {}),
+        },
         create: {
           id: packId,
           data: JSON.stringify(pack),
@@ -50,6 +72,7 @@ export async function POST(req: NextRequest) {
           passport: JSON.stringify({
             round: `studio-${Date.now()}`,
             method: "ai+human",
+            blindSolve,
             proofread: "auto",
             note: {
               kk: "ИИ жасады · мұғалім тексерді",

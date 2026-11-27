@@ -38,6 +38,12 @@ const RAW_PACKS: unknown[] = [
   diagnosticAfter,
 ];
 
+/** Raw candidates before validation — scripts/validate-packs.ts re-runs
+ *  the zod gate loudly so a broken pack FAILS the check instead of
+ *  silently shrinking the bank. */
+export const ALL_RAW_PACKS: unknown[] = RAW_PACKS;
+export const EXPECTED_PACK_COUNT = RAW_PACKS.length;
+
 function validate(raw: unknown): { pack: Pack | null; error?: string } {
   const res = packWithRefs.safeParse(raw);
   if (res.success) return { pack: res.data as Pack };

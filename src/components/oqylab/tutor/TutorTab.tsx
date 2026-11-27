@@ -19,6 +19,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useOnline } from "../shared/useOfflineReady";
 import { Brain, Loader2, RotateCcw, Send } from "lucide-react";
 
+type TutorPhase = "retry" | "prove" | "done";
+
 const MAX_TURNS = 6;
 
 interface ChatMsg {
@@ -99,6 +101,7 @@ export function TutorTab() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<TutorPhase>("retry");
   const bottom = useRef<HTMLDivElement | null>(null);
 
   // The intro bubble is DERIVED (always in the current language),
@@ -144,7 +147,7 @@ export function TutorTab() {
         .map((m) => ({ role: m.role, content: m.content }));
       const res = await apiPost<TutorReply>(
         "/api/oqylab/tutor",
-        { messages: convo, lang },
+        { messages: convo, lang, phase },
         5000
       );
       if (res.ok) {
@@ -193,6 +196,29 @@ export function TutorTab() {
         >
           <RotateCcw className="h-4 w-4" aria-hidden />
         </button>
+      </div>
+
+      {/* phase selector (W6): per-phase leak rules on the server */}
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={d.tutor.phase}>
+        {([
+          ["retry", d.tutor.phaseRetry],
+          ["prove", d.tutor.phaseProve],
+          ["done", d.tutor.phaseDone],
+        ] as Array<[TutorPhase, string]>).map(([ph, label]) => (
+          <button
+            key={ph}
+            role="radio"
+            aria-checked={phase === ph}
+            onClick={() => setPhase(ph)}
+            className={`btn-hard rounded-lg px-3 py-2 min-h-11 text-xs font-semibold ${
+              phase === ph
+                ? "bg-secondary text-secondary-foreground"
+                : "bg-card text-ink-soft"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <Card className="border-2 border-ink">

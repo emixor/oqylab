@@ -1,0 +1,829 @@
+     1→"use client";
+     2→
+     3→// ============================================================
+     4→// QuestionRunner v2 — the 3-step evidence-first phase machine:
+     5→//   trace (Із/Дәлел) → answer (Жауап) → reason (Себеп)
+     6→//   with a forced prove-it loop on `guessed` and a 2×2 first-check
+     7→//   diagnosis with 4-way targeted feedback (W1).
+     8→// Outcomes: full 3 / almost 2 / partial_guess 1 / evidence_only 1 /
+     9→// wrong 0, each hint −1 (floor 0). Only the FIRST graded attempt
+    10→// feeds θ (outcomeTheta; the store ignores repeats).
+    11→// ============================================================
+    12→
+    13→import { useMemo, useState } from "react";
+    14→import type { Outcome, Question, Trap } from "@/lib/oqylab/schema";
+    15→import type { Strings } from "@/lib/oqylab/i18n";
+    16→import { TRAP_NAMES } from "@/lib/oqylab/i18n";
+    17→import {
+    18→  checkNumeric,
+    19→  gradeEvidence,
+    20→  maxEvidenceGroupSize,
+    21→  parseNumericAnswer,
+    22→  shuffleDeterministic,
+    23→} from "@/lib/oqylab/engine";
+    24→import type { QSession } from "@/lib/oqylab/store";
+    25→import { Button } from "@/components/ui/button";
+    26→import { Textarea } from "@/components/ui/textarea";
+    27→import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+    28→import {
+    29→  CheckCircle2,
+    30→  ChevronRight,
+    31→  Ghost,
+    32→  HelpCircle,
+    33→  Lightbulb,
+    34→  SkipForward,
+    35→  Sparkles,
+    36→  XCircle,
+    37→} from "lucide-react";
+    38→
+    39→export interface QDoneResult {
+    40→  outcome: Outcome;
+    41→  outcomeTheta: Outcome;
+    42→  evidenceOk: number;
+    43→  reasonOk?: boolean;
+    44→  confidence?: number;
+    45→  hints: number;
+    46→  withHelp: boolean;
+    47→  answer?: string;
+    48→  trap?: Trap;
+    49→}
+    50→
+    51→interface Props {
+    52→  question: Question;
+    53→  packId: string;
+    54→  lang: "kk" | "ru";
+    55→  d: Strings;
+    56→  phase: string;
+    57→  selected: string[];
+    58→  answer: string | null;
+    59→  confidence: 1 | 2 | 3 | null;
+    60→  reason: string | null;
+    61→  reasonDeferred: boolean;
+    62→  wrongOptions: string[];
+    63→  hintsUsed: number;
+    64→  evidenceRevealed: boolean;
+    65→  firstCheck: { answerCorrect: boolean; evidenceOk: 0 | 1 | 2; diagnosis: string } | null;
+    66→  proveAttempt: number;
+    67→  diagnostic?: boolean;
+    68→  outcome: Outcome | null;
+    69→  onPatch: (patch: Partial<QSession>) => void;
+    70→  onDone: (r: QDoneResult) => void;
+    71→  onNext: () => void;
+    72→  isLast: boolean;
+    73→}
+    74→
+    75→type Phase = "trace" | "answer" | "reason" | "prove" | "done";
+    76→
+    77→export function QuestionRunner(p: Props) {
+    78→  const { question: q, d, lang } = p;
+    79→  const [feedback, setFeedback] = useState<string | null>(null);
+    80→  const [feedbackKind, setFeedbackKind] = useState<"ok" | "warn" | "bad" | null>(null);
+    81→  const [trapShown, setTrapShown] = useState<{ trap: Trap; why: string } | null>(null);
+    82→  const [showHint, setShowHint] = useState(false);
+    83→  const [floatPoints, setFloatPoints] = useState<number | null>(null);
+    84→  const [openCheck, setOpenCheck] = useState<"idle" | "ai" | "self">("idle");
+    85→  const [aiFeedback, setAiFeedback] = useState<string | null>(null);
+    86→  const [revealedKey, setRevealedKey] = useState(false);
+    87→
+    88→  const phase = p.phase as Phase;
+    89→  const accepted = q.acceptedEvidenceSets ?? [];
+    90→  const maxGroup = accepted.length ? maxEvidenceGroupSize(accepted) : 99;
+    91→
+    92→  const shuffledOptions = useMemo(
+    93→    () => (q.options ? shuffleDeterministic(q.options, `${p.packId}/${q.id}`) : []),
+    94→    [q.options, p.packId, q.id]
+    95→  );
+    96→  const shuffledReason = useMemo(
+    97→    () => (q.reason ? shuffleDeterministic(q.reason.options, `${p.packId}/${q.id}/reason`) : []),
+    98→    [q.reason, p.packId, q.id]
+    99→  );
+   100→
+   101→  const gradeSel = (sel: string[]): { ok: 0 | 1 | 2; verdict: string } => {
+   102→    if (accepted.length === 0) return { ok: 2, verdict: "correct" };
+   103→    const g = gradeEvidence(sel, accepted);
+   104→    return { ok: g.ok, verdict: g.verdict };
+   105→  };
+   106→
+   107→  const answerIsCorrect = (ans: string | null): boolean => {
+   108→    if (ans === null) return false;
+   109→    if (q.kind === "choice" || q.kind === "check") return ans === q.correct;
+   110→    if (q.kind === "numeric" && q.numeric)
+   111→      return checkNumeric(ans, q.numeric.value, q.numeric.tolerance);
+   112→    return false;
+   113→  };
+   114→
+   115→  const setPhase = (ph: Phase) => p.onPatch({ phase: ph });
+   116→  const finish = (pathOutcome: Outcome, extra?: Partial<QDoneResult>) => {
+   117→    const fc = p.firstCheck;
+   118→    let outcome = pathOutcome;
+   119→    let outcomeTheta = pathOutcome;
+   120→    if (fc && !fc.answerCorrect) {
+   121→      outcomeTheta = "wrong";
+   122→      outcome = pathOutcome === "full" ? "almost" : "wrong";
+   123→    } else if (fc && fc.answerCorrect && fc.evidenceOk !== 2) {
+   124→      // guessed at first check: the model sees partial_guess (Izden
+   125→      // calibration: answer-only moves p 0.30→0.38, i.e. gate 0.25)
+   126→      outcomeTheta = "partial_guess";
+   127→    }
+   128→    const evOk = accepted.length === 0 ? 2 : gradeSel(p.selected).ok;
+   129→    p.onPatch({ phase: "done", outcome });
+   130→    const pts = Math.max(
+   131→      0,
+   132→      ({ full: 3, almost: 2, partial_guess: 1, evidence_only: 1, wrong: 0 } as const)[outcome] -
+   133→        p.hintsUsed
+   134→    );
+   135→    setFloatPoints(pts);
+   136→    p.onDone({
+   137→      outcome,
+   138→      outcomeTheta,
+   139→      evidenceOk: evOk,
+   140→      reasonOk: extra?.reasonOk,
+   141→      confidence: p.confidence ?? undefined,
+   142→      hints: p.hintsUsed,
+   143→      withHelp: p.evidenceRevealed || p.hintsUsed > 0,
+   144→      answer: p.answer ?? undefined,
+   145→      trap: extra?.trap,
+   146→    });
+   147→  };
+   148→
+   149→  const useHint = () => {
+   150→    if (p.diagnostic) return;
+   151→    const next = Math.min(3, p.hintsUsed + 1);
+   152→    p.onPatch({ hintsUsed: next, withHelp: true });
+   153→    setShowHint(true);
+   154→  };
+   155→
+   156→  // evidence-kind: the selection IS the answer — check directly from trace
+   157→  const checkEvidenceDirect = () => {
+   158→    const g = gradeSel(p.selected);
+   159→    const correct = g.ok === 2;
+   160→    if (!p.firstCheck)
+   161→      p.onPatch({
+   162→        firstCheck: {
+   163→          answerCorrect: correct,
+   164→          evidenceOk: g.ok,
+   165→          diagnosis: correct ? "understood" : "not_found",
+   166→        },
+   167→      });
+   168→    if (correct) {
+   169→      setFeedbackKind("ok");
+   170→      setFeedback(`${d.reading.evCorrect} ${d.reading.understood}`);
+   171→      if (q.reason) setPhase("reason");
+   172→      else finish("full");
+   173→    } else {
+   174→      setFeedbackKind("bad");
+   175→      setFeedback(
+   176→        g.verdict === "missing"
+   177→          ? d.reading.evMissing
+   178→          : g.verdict === "extra"
+   179→            ? d.reading.evExtra
+   180→            : d.reading.evWrong
+   181→      );
+   182→    }
+   183→  };
+   184→
+   185→  // ---------- trace ----------
+   186→
+   187→  const renderTrace = () => (
+   188→    <div className="space-y-3">
+   189→      <p className="text-sm text-ink-soft flex items-start gap-2">
+   190→        <span className="hand-note text-lg shrink-0" aria-hidden>
+   191→          {lang === "kk" ? "міне, із!" : "вот след!"}
+   192→        </span>
+   193→        {d.reading.traceHint}
+   194→      </p>
+   195→      <div className="flex items-center gap-2 flex-wrap">
+   196→        <Pill>
+   197→          {lang === "kk" ? "Дәлел:" : "Доказательство:"}{" "}
+   198→          <span className="font-code font-bold">{p.selected.length}</span>
+   199→        </Pill>
+   200→        {accepted.length > 0 && (
+   201→          <span className="text-xs text-ink-faint font-code">max ≈ {maxGroup}</span>
+   202→        )}
+   203→      </div>
+   204→      <div className="flex gap-2 flex-wrap">
+   205→        {q.kind === "evidence" ? (
+   206→          <Button
+   207→            className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-11"
+   208→            onClick={checkEvidenceDirect}
+   209→            disabled={p.selected.length === 0}
+   210→          >
+   211→            {d.reading.check}
+   212→          </Button>
+   213→        ) : (
+   214→          <Button
+   215→            className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-11"
+   216→            onClick={() => {
+   217→              setPhase("answer");
+   218→              setFeedback(null);
+   219→            }}
+   220→          >
+   221→            {p.selected.length > 0
+   222→              ? lang === "kk"
+   223→                ? "Жауапқа өту"
+   224→                : "К ответу"
+   225→              : lang === "kk"
+   226→                ? "Жауапсыз жалғастыру"
+   227→                : "Продолжить без доказательства"}
+   228→            <ChevronRight className="h-4 w-4 ml-1" aria-hidden />
+   229→          </Button>
+   230→        )}
+   231→        {accepted.length > 0 && q.kind !== "evidence" && (
+   232→          <Button
+   233→            variant="outline"
+   234→            className="btn-hard bg-card min-h-11"
+   235→            onClick={() => {
+   236→              p.onPatch({ selected: [] });
+   237→              setPhase("answer");
+   238→              setFeedback(null);
+   239→            }}
+   240→          >
+   241→            <Ghost className="h-4 w-4 mr-1.5" aria-hidden />
+   242→            {d.reading.notFound}
+   243→          </Button>
+   244→        )}
+   245→        {q.kind === "evidence" && (
+   246→          <Button
+   247→            variant="outline"
+   248→            className="btn-hard bg-card min-h-11"
+   249→            onClick={() => {
+   250→              // give up: reveal the evidence, record wrong (escape hatch)
+   251→              p.onPatch({ evidenceRevealed: true, withHelp: true });
+   252→              setFeedback(q.hints[2][lang]);
+   253→              setFeedbackKind("bad");
+   254→              finish("wrong");
+   255→            }}
+   256→          >
+   257→            <Ghost className="h-4 w-4 mr-1.5" aria-hidden />
+   258→            {d.reading.notFound}
+   259→          </Button>
+   260→        )}
+   261→      </div>
+   262→    </div>
+   263→  );
+   264→
+   265→  // ---------- answer ----------
+   266→
+   267→  const doCheck = () => {
+   268→    if (q.kind === "open") {
+   269→      setOpenCheck("ai");
+   270→      checkOpenWithAi();
+   271→      return;
+   272→    }
+   273→    if (p.answer === null || p.answer === "") {
+   274→      setFeedbackKind("warn");
+   275→      setFeedback(lang === "kk" ? "Жауапты таңда." : "Выбери ответ.");
+   276→      return;
+   277→    }
+   278→    const correct = answerIsCorrect(p.answer);
+   279→    const ev = gradeSel(p.selected);
+   280→    const diagnosis = correct
+   281→      ? ev.ok === 2
+   282→        ? "understood"
+   283→        : "guessed"
+   284→      : ev.ok === 2
+   285→        ? "found_wrong"
+   286→        : "not_found";
+   287→
+   288→    if (!p.firstCheck)
+   289→      p.onPatch({ firstCheck: { answerCorrect: correct, evidenceOk: ev.ok, diagnosis } });
+   290→
+   291→    if (diagnosis === "understood") {
+   292→      setFeedbackKind("ok");
+   293→      setFeedback(d.reading.understood);
+   294→      if (q.reason) setPhase("reason");
+   295→      else finish("full");
+   296→      return;
+   297→    }
+   298→    if (diagnosis === "guessed") {
+   299→      setFeedbackKind("warn");
+   300→      setFeedback(`${d.reading.guessed} ${d.reading.guessedProve}`);
+   301→      setPhase("prove");
+   302→      return;
+   303→    }
+   304→    setFeedbackKind("bad");
+   305→    setFeedback(diagnosis === "found_wrong" ? d.reading.foundWrong : d.reading.notFoundDiag);
+   306→
+   307→    if (q.kind === "choice" || q.kind === "check") {
+   308→      const opt = q.options?.find((o) => o.id === p.answer);
+   309→      if (opt && opt.trap && opt.why) {
+   310→        setTrapShown({ trap: opt.trap, why: opt.why[lang] });
+   311→        p.onPatch({ wrongOptions: [...p.wrongOptions, opt.id], answer: null });
+   312→      } else {
+   313→        p.onPatch({ answer: null });
+   314→      }
+   315→    } else if (q.kind === "numeric" && q.numeric) {
+   316→      const n = parseNumericAnswer(p.answer ?? "");
+   317→      const cw = q.numeric.commonWrong?.find(
+   318→        (c) => Math.abs(c.value - (n ?? Number.NaN)) < 1e-9
+   319→      );
+   320→      if (cw) setTrapShown({ trap: "near_detail", why: cw.feedback[lang] });
+   321→      p.onPatch({ answer: null });
+   322→    } else {
+   323→      p.onPatch({ answer: null });
+   324→    }
+   325→    if (p.hintsUsed === 0 && !p.diagnostic) p.onPatch({ hintsUsed: 1, withHelp: true });
+   326→    setShowHint(true);
+   327→  };
+   328→
+   329→  // open answers: AI coach (server, z-ai) with offline rubric fallback
+   330→  const checkOpenWithAi = async () => {
+   331→    const answer = p.answer ?? "";
+   332→    try {
+   333→      const ctrl = new AbortController();
+   334→      const to = setTimeout(() => ctrl.abort(), 5000);
+   335→      const res = await fetch("/api/oqylab/hint", {
+   336→        method: "POST",
+   337→        headers: { "Content-Type": "application/json" },
+   338→        body: JSON.stringify({
+   339→          kind: "open-coach",
+   340→          questionId: `${p.packId}/${q.id}`,
+   341→          prompt: q.prompt[lang],
+   342→          rubric: q.openRubric?.stems[lang] ?? "",
+   343→          lang,
+   344→          studentAnswer: answer.slice(0, 600),
+   345→        }),
+   346→        signal: ctrl.signal,
+   347→      });
+   348→      clearTimeout(to);
+   349→      const json = await res.json();
+   350→      if (json?.ok && json.data?.feedback) {
+   351→        setAiFeedback(json.data.feedback);
+   352→        setOpenCheck("self");
+   353→        return;
+   354→      }
+   355→      throw new Error("no ai");
+   356→    } catch {
+   357→      setAiFeedback(null);
+   358→      setOpenCheck("self"); // offline rubric fallback — always works
+   359→    }
+   360→  };
+   361→
+   362→  const selfAssess = (level: "full" | "partial" | "no") => {
+   363→    setOpenCheck("idle");
+   364→    const ev = gradeSel(p.selected);
+   365→    const fc = p.firstCheck;
+   366→    if (!fc) {
+   367→      const correct = level === "full";
+   368→      const diagnosis = correct ? (ev.ok === 2 ? "understood" : "guessed") : ev.ok === 2 ? "found_wrong" : "not_found";
+   369→      p.onPatch({ firstCheck: { answerCorrect: correct, evidenceOk: ev.ok, diagnosis } });
+   370→      if (diagnosis === "understood") {
+   371→        setFeedbackKind("ok");
+   372→        setFeedback(d.reading.understood);
+   373→        finish("full");
+   374→        return;
+   375→      }
+   376→      if (diagnosis === "guessed") {
+   377→        setFeedbackKind("warn");
+   378→        setFeedback(`${d.reading.guessed} ${d.reading.guessedProve}`);
+   379→        setPhase("prove");
+   380→        return;
+   381→      }
+   382→      setFeedbackKind("bad");
+   383→      setFeedback(d.reading.notFoundDiag);
+   384→      p.onPatch({ answer: null });
+   385→      return;
+   386→    }
+   387→    // self-assessment after retry: keep simple, finish
+   388→    finish(level === "full" ? "almost" : level === "partial" ? "partial_guess" : "wrong");
+   389→  };
+   390→
+   391→  const giveUp = () => {
+   392→    // «Білмеймін»: reveal the correct answer + evidence, record wrong.
+   393→    if ((q.kind === "choice" || q.kind === "check") && q.correct) {
+   394→      p.onPatch({ answer: q.correct, evidenceRevealed: true, withHelp: true });
+   395→    } else {
+   396→      p.onPatch({ evidenceRevealed: true, withHelp: true });
+   397→    }
+   398→    setRevealedKey(true);
+   399→    setFeedbackKind("bad");
+   400→    setFeedback(q.hints[2][lang]);
+   401→    finish("wrong");
+   402→  };
+   403→
+   404→  const renderAnswer = () => {
+   405→    const inputReady =
+   406→      q.kind === "choice" || q.kind === "check"
+   407→        ? p.answer !== null
+   408→        : !!p.answer?.trim();
+   409→    return (
+   410→      <div className="space-y-3">
+   411→        {q.kind === "check" && q.aiClaim && (
+   412→          <Alert className="border-2 border-plum bg-plum/10">
+   413→            <Sparkles className="h-4 w-4 text-plum" aria-hidden />
+   414→            <AlertTitle className="text-sm font-bold text-plum">{d.reading.aiClaimLabel}</AlertTitle>
+   415→            <AlertDescription className="text-ink text-base">{q.aiClaim[lang]}</AlertDescription>
+   416→          </Alert>
+   417→        )}
+   418→
+   419→        {(q.kind === "choice" || q.kind === "check") && (
+   420→          <div className="space-y-2" role="radiogroup" aria-label={q.prompt[lang]}>
+   421→            {shuffledOptions.map((o, i) => {
+   422→              const disabled = p.wrongOptions.includes(o.id);
+   423→              const chosen = p.answer === o.id;
+   424→              const isRevealed = revealedKey && o.id === q.correct;
+   425→              return (
+   426→                <button
+   427→                  key={o.id}
+   428→                  role="radio"
+   429→                  aria-checked={chosen}
+   430→                  disabled={disabled && !isRevealed}
+   431→                  onClick={() => p.onPatch({ answer: o.id })}
+   432→                  className={`w-full text-left rounded-lg border-2 p-3 min-h-11 transition-colors ${
+   433→                    isRevealed
+   434→                      ? "border-success bg-success/20"
+   435→                      : disabled
+   436→                        ? "border-border bg-muted text-ink-faint line-through cursor-not-allowed"
+   437→                        : chosen
+   438→                          ? "border-ink bg-marker-soft"
+   439→                          : "border-ink bg-card hover:bg-marker-soft/50"
+   440→                  }`}
+   441→                >
+   442→                  <span className="font-code font-bold mr-2" aria-hidden>
+   443→                    {String.fromCharCode(65 + i)}.
+   444→                  </span>
+   445→                  {o.text[lang]}
+   446→                </button>
+   447→              );
+   448→            })}
+   449→          </div>
+   450→        )}
+   451→
+   452→        {q.kind === "numeric" && (
+   453→          <div>
+   454→            <div className="flex items-center gap-2">
+   455→              <input
+   456→                inputMode="decimal"
+   457→                value={p.answer ?? ""}
+   458→                onChange={(e) => p.onPatch({ answer: e.target.value })}
+   459→                placeholder={d.reading.numericPh}
+   460→                aria-label={q.prompt[lang]}
+   461→                className="w-36 rounded-lg border-2 border-ink bg-card px-3 py-2.5 text-lg font-code min-h-11"
+   462→              />
+   463→              {q.numeric?.unit && (
+   464→                <span className="text-sm text-ink-soft">{q.numeric.unit[lang]}</span>
+   465→              )}
+   466→            </div>
+   467→            <p className="text-xs text-ink-faint mt-1">
+   468→              {lang === "kk" ? "Мысалы: 3,75 немесе 3.75" : "Например: 3,75 или 3.75"}
+   469→            </p>
+   470→          </div>
+   471→        )}
+   472→
+   473→        {q.kind === "open" && (
+   474→          <>
+   475→            <Textarea
+   476→              value={p.answer ?? ""}
+   477→              onChange={(e) => p.onPatch({ answer: e.target.value })}
+   478→              placeholder={d.reading.openAnswerPh}
+   479→              aria-label={q.prompt[lang]}
+   480→              className="bg-card min-h-24 text-base"
+   481→              maxLength={600}
+   482→            />
+   483→            {openCheck === "ai" && (
+   484→              <p className="text-sm text-ink-soft animate-pulse">{d.reading.openAiCoaching}</p>
+   485→            )}
+   486→            {openCheck === "self" && (
+   487→              <div className="space-y-2 rounded-lg border-2 border-amber-ink bg-marker-soft/40 p-3">
+   488→                <p className="text-sm font-bold">{d.reading.openRubric}</p>
+   489→                {q.openRubric && <p className="text-sm">{q.openRubric.stems[lang]}</p>}
+   490→                {aiFeedback && (
+   491→                  <p className="text-sm border-l-4 border-secondary pl-3">
+   492→                    <span className="font-bold">ИИ: </span>
+   493→                    {aiFeedback}
+   494→                  </p>
+   495→                )}
+   496→                <div className="flex flex-wrap gap-2">
+   497→                  <Button size="sm" className="btn-hard bg-success text-white min-h-11" onClick={() => selfAssess("full")}>
+   498→                    {lang === "kk" ? "Толық жауап бердім" : "Ответил полно"}
+   499→                  </Button>
+   500→                  <Button size="sm" className="btn-hard bg-card min-h-11" onClick={() => selfAssess("partial")}>
+   501→                    {lang === "kk" ? "Жартылай" : "Частично"}
+   502→                  </Button>
+   503→                  <Button size="sm" className="btn-hard bg-card min-h-11" onClick={() => selfAssess("no")}>
+   504→                    {lang === "kk" ? "Толық емес" : "Неполно"}
+   505→                  </Button>
+   506→                </div>
+   507→              </div>
+   508→            )}
+   509→          </>
+   510→        )}
+   511→
+   512→        {openCheck !== "self" && (
+   513→          <>
+   514→            {/* confidence 1-3 */}
+   515→            <div>
+   516→              <span className="text-sm font-medium">{d.reading.confidenceQ}</span>
+   517→              <div className="mt-1 flex gap-2 flex-wrap" role="radiogroup" aria-label={d.reading.confidenceQ}>
+   518→                {([1, 2, 3] as const).map((c) => (
+   519→                  <button
+   520→                    key={c}
+   521→                    role="radio"
+   522→                    aria-checked={p.confidence === c}
+   523→                    onClick={() => p.onPatch({ confidence: c })}
+   524→                    className={`btn-hard rounded-lg px-3.5 py-2 min-h-11 text-sm font-semibold ${
+   525→                      p.confidence === c ? "bg-secondary text-secondary-foreground" : "bg-card"
+   526→                    }`}
+   527→                  >
+   528→                    {c === 1 ? d.reading.conf1 : c === 2 ? d.reading.conf2 : d.reading.conf3}
+   529→                  </button>
+   530→                ))}
+   531→              </div>
+   532→            </div>
+   533→
+   534→            <div className="flex gap-2">
+   535→              <Button
+   536→                className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-12 text-base"
+   537→                onClick={doCheck}
+   538→                disabled={!inputReady}
+   539→              >
+   540→                {d.reading.check}
+   541→              </Button>
+   542→              {p.firstCheck && !p.firstCheck.answerCorrect && (
+   543→                <Button
+   544→                  variant="outline"
+   545→                  className="btn-hard bg-card min-h-12"
+   546→                  onClick={giveUp}
+   547→                >
+   548→                  <Ghost className="h-4 w-4 mr-1.5" aria-hidden />
+   549→                  {lang === "kk" ? "Білмеймін" : "Не знаю"}
+   550→                </Button>
+   551→              )}
+   552→            </div>
+   553→          </>
+   554→        )}
+   555→      </div>
+   556→    );
+   557→  };
+   558→
+   559→  // ---------- prove ----------
+   560→
+   561→  const checkProve = () => {
+   562→    const g = gradeSel(p.selected);
+   563→    if (g.ok === 2) {
+   564→      setFeedbackKind("ok");
+   565→      setFeedback(d.reading.proved);
+   566→      if (q.reason) setPhase("reason");
+   567→      else finish("almost");
+   568→    } else {
+   569→      setFeedbackKind("warn");
+   570→      setFeedback(
+   571→        g.verdict === "missing"
+   572→          ? d.reading.evMissing
+   573→          : g.verdict === "extra"
+   574→            ? d.reading.evExtra
+   575→            : d.reading.evWrong
+   576→      );
+   577→    }
+   578→  };
+   579→
+   580→  const renderProve = () => (
+   581→    <div className="space-y-3">
+   582→      <Alert className="border-2 border-amber-ink bg-marker-soft/40">
+   583→        <HelpCircle className="h-4 w-4" aria-hidden />
+   584→        <AlertTitle className="font-bold">{d.reading.guessed}</AlertTitle>
+   585→        <AlertDescription>{d.reading.guessedProve}</AlertDescription>
+   586→      </Alert>
+   587→      <Pill>
+   588→        {lang === "kk" ? "Дәлел:" : "Доказательство:"}{" "}
+   589→        <span className="font-code font-bold">{p.selected.length}</span>
+   590→      </Pill>
+   591→      <div className="flex gap-2 flex-wrap">
+   592→        <Button className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-11" onClick={checkProve}>
+   593→          {d.reading.check}
+   594→        </Button>
+   595→        <Button
+   596→          variant="outline"
+   597→          className="btn-hard bg-card min-h-11"
+   598→          onClick={() => finish("partial_guess")}
+   599→        >
+   600→          <SkipForward className="h-4 w-4 mr-1.5" aria-hidden />
+   601→          {d.reading.notFound}
+   602→        </Button>
+   603→      </div>
+   604→    </div>
+   605→  );
+   606→
+   607→  // ---------- reason ----------
+   608→
+   609→  const pickReason = (rid: string) => {
+   610→    const opt = q.reason?.options.find((o) => o.id === rid);
+   611→    if (!opt) return;
+   612→    setFeedback(opt.feedback[lang]);
+   613→    setFeedbackKind(rid === q.reason?.correct ? "ok" : "warn");
+   614→    const provenFirst = p.firstCheck?.evidenceOk === 2 || accepted.length === 0;
+   615→    if (rid === q.reason?.correct) {
+   616→      finish(provenFirst ? "full" : "almost", { reasonOk: true });
+   617→    } else {
+   618→      finish("almost", { reasonOk: false });
+   619→    }
+   620→  };
+   621→
+   622→  const renderReason = () => (
+   623→    <div className="space-y-3">
+   624→      <p className="font-semibold">{d.reading.reasonQ}</p>
+   625→      <div className="space-y-2" role="radiogroup" aria-label={d.reading.reasonQ}>
+   626→        {shuffledReason.map((o) => (
+   627→          <button
+   628→            key={o.id}
+   629→            role="radio"
+   630→            aria-checked={false}
+   631→            onClick={() => pickReason(o.id)}
+   632→            className="w-full text-left rounded-lg border-2 border-ink bg-card hover:bg-marker-soft/50 p-3 min-h-11 transition-colors"
+   633→          >
+   634→            {o.text[lang]}
+   635→          </button>
+   636→        ))}
+   637→      </div>
+   638→      <Button
+   639→        variant="outline"
+   640→        className="btn-hard bg-card w-full min-h-11"
+   641→        onClick={() => {
+   642→          p.onPatch({ reasonDeferred: true });
+   643→          finish("almost", { reasonOk: false });
+   644→        }}
+   645→      >
+   646→        {d.reading.deferReason}
+   647→      </Button>
+   648→    </div>
+   649→  );
+   650→
+   651→  // ---------- done ----------
+   652→
+   653→  const outcomeLabel: Record<Outcome, string> = {
+   654→    full: d.reading.outcomeFull,
+   655→    almost: d.reading.outcomeAlmost,
+   656→    partial_guess: d.reading.outcomePartialGuess,
+   657→    evidence_only: d.reading.outcomeEvidenceOnly,
+   658→    wrong: d.reading.outcomeWrong,
+   659→  };
+   660→
+   661→  const renderDone = () => (
+   662→    <div className="space-y-3 text-center">
+   663→      {p.outcome === "full" && (
+   664→        <span className="stamp-proved inline-block mx-auto" aria-label={d.reading.stampProved}>
+   665→          {d.reading.stampProved}
+   666→        </span>
+   667→      )}
+   668→      <p className="font-bold text-lg">{outcomeLabel[p.outcome ?? "wrong"]}</p>
+   669→      <p className="font-code text-sm text-ink-soft">
+   670→        +{Math.max(0, ({ full: 3, almost: 2, partial_guess: 1, evidence_only: 1, wrong: 0 } as const)[p.outcome ?? "wrong"] - p.hintsUsed)}{" "}
+   671→        {d.reading.tracePoints}
+   672→        {p.hintsUsed > 0 && ` (−${p.hintsUsed} ${d.reading.hint.toLowerCase()})`}
+   673→      </p>
+   674→      <Button
+   675→        className="btn-hard bg-primary text-primary-foreground font-bold w-full min-h-12 text-base"
+   676→        onClick={p.onNext}
+   677→      >
+   678→        {p.isLast ? d.reading.finishText : d.reading.nextQuestion}
+   679→        <ChevronRight className="h-4 w-4 ml-1" aria-hidden />
+   680→      </Button>
+   681→    </div>
+   682→  );
+   683→
+   684→  // ---------- hints ----------
+   685→
+   686→  const renderHints = () => {
+   687→    if (p.diagnostic || phase === "done" || phase === "reason") return null;
+   688→    return (
+   689→      <div className="space-y-2">
+   690→        <div className="flex items-center gap-2 flex-wrap">
+   691→          <Button
+   692→            variant="outline"
+   693→            size="sm"
+   694→            className="btn-hard bg-card min-h-11"
+   695→            onClick={useHint}
+   696→            disabled={p.hintsUsed >= 3}
+   697→          >
+   698→            <Lightbulb className="h-4 w-4 mr-1.5" aria-hidden />
+   699→            {d.reading.hint} {p.hintsUsed > 0 && `(${p.hintsUsed}/3)`}
+   700→          </Button>
+   701→          {p.hintsUsed >= 3 && !p.evidenceRevealed && accepted.length > 0 && (
+   702→            <Button
+   703→              variant="outline"
+   704→              size="sm"
+   705→              className="btn-hard bg-card min-h-11"
+   706→              onClick={() => p.onPatch({ evidenceRevealed: true, withHelp: true })}
+   707→            >
+   708→              {d.reading.revealEvidence} ({d.reading.withHelp})
+   709→            </Button>
+   710→          )}
+   711→        </div>
+   712→        {showHint && p.hintsUsed > 0 && (
+   713→          <ol className="space-y-1.5 list-decimal pl-5">
+   714→            {q.hints.slice(0, p.hintsUsed).map((h, i) => (
+   715→              <li key={i} className="text-sm bg-paper-deep/60 rounded-md px-3 py-2">
+   716→                <span className="font-bold mr-1">
+   717→                  {d.reading.hintStep} {i + 1}:
+   718→                </span>
+   719→                {h[lang]}
+   720→              </li>
+   721→            ))}
+   722→          </ol>
+   723→        )}
+   724→        {p.evidenceRevealed && accepted.length > 0 && (
+   725→          <p className="text-xs text-ink-soft">
+   726→            {d.reading.withHelp}: {accepted[0].slice(0, 4).join(", ")}
+   727→          </p>
+   728→        )}
+   729→      </div>
+   730→    );
+   731→  };
+   732→
+   733→  const renderFeedback = () =>
+   734→    feedback ? (
+   735→      <Alert
+   736→        className={
+   737→          feedbackKind === "ok"
+   738→            ? "border-2 border-success bg-success/10"
+   739→            : feedbackKind === "warn"
+   740→              ? "border-2 border-amber-ink bg-marker-soft/50"
+   741→              : "border-2 border-coral bg-coral/10"
+   742→        }
+   743→        role="status"
+   744→      >
+   745→        {feedbackKind === "ok" ? (
+   746→          <CheckCircle2 className="h-4 w-4 text-success" aria-hidden />
+   747→        ) : feedbackKind === "warn" ? (
+   748→          <HelpCircle className="h-4 w-4 text-amber-ink" aria-hidden />
+   749→        ) : (
+   750→          <XCircle className="h-4 w-4 text-coral" aria-hidden />
+   751→        )}
+   752→        <AlertDescription className="text-ink font-medium">{feedback}</AlertDescription>
+   753→      </Alert>
+   754→    ) : null;
+   755→
+   756→  // ---------- render ----------
+   757→
+   758→  const steps: Array<{ id: string; label: string }> = [
+   759→    { id: "trace", label: d.reading.phaseTrace },
+   760→    { id: "answer", label: d.reading.phaseAnswer },
+   761→    { id: "reason", label: d.reading.phaseReason },
+   762→  ];
+   763→  const stepIndex = phase === "trace" ? 0 : phase === "answer" ? 1 : phase === "prove" ? 1 : 2;
+   764→
+   765→  return (
+   766→    <div className="relative rise-panel">
+   767→      {floatPoints !== null && (
+   768→        <span
+   769→          className="points-float absolute -top-2 right-4 z-10 font-hand text-2xl font-bold text-success pointer-events-none"
+   770→          aria-hidden
+   771→        >
+   772→          +{floatPoints}
+   773→        </span>
+   774→      )}
+   775→
+   776→      <div className="rounded-2xl border-2 border-ink bg-card shadow-[3px_3px_0_var(--ink)] p-4">
+   777→        <div className="flex items-center gap-1 mb-3 text-[10px] sm:text-xs font-semibold overflow-x-auto oqy-scroll" aria-hidden>
+   778→          {steps.map((s, i) => (
+   779→            <span key={s.id} className="flex items-center gap-1 whitespace-nowrap">
+   780→              <span
+   781→                className={`px-2.5 py-1 rounded-full border-2 ${
+   782→                  i === stepIndex
+   783→                    ? "border-ink bg-secondary text-secondary-foreground"
+   784→                    : i < stepIndex
+   785→                      ? "border-success text-success"
+   786→                      : "border-border text-ink-faint"
+   787→                }`}
+   788→              >
+   789→                {s.label}
+   790→              </span>
+   791→              {i < steps.length - 1 && <ChevronRight className="h-3 w-3 text-ink-faint" />}
+   792→            </span>
+   793→          ))}
+   794→        </div>
+   795→
+   796→        <p className="font-bold text-base mb-3">{q.prompt[lang]}</p>
+   797→
+   798→        {renderFeedback()}
+   799→        {trapShown && (
+   800→          <div className="mt-2 rounded-lg border-2 border-coral bg-coral/10 p-3">
+   801→            <p className="text-xs font-bold text-coral uppercase tracking-wide">
+   802→              {d.reading.trapWhy} {TRAP_NAMES[trapShown.trap]?.[lang] ?? trapShown.trap}
+   803→            </p>
+   804→            <p className="text-sm text-ink mt-1">{trapShown.why}</p>
+   805→          </div>
+   806→        )}
+   807→
+   808→        <div className="mt-3">
+   809→          {phase === "trace" && renderTrace()}
+   810→          {phase === "answer" && renderAnswer()}
+   811→          {phase === "prove" && renderProve()}
+   812→          {phase === "reason" && renderReason()}
+   813→          {phase === "done" && renderDone()}
+   814→        </div>
+   815→
+   816→        <div className="mt-3">{renderHints()}</div>
+   817→      </div>
+   818→    </div>
+   819→  );
+   820→}
+   821→
+   822→function Pill({ children }: { children: React.ReactNode }) {
+   823→  return (
+   824→    <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper-deep px-2.5 py-0.5 text-xs font-semibold">
+   825→      {children}
+   826→    </span>
+   827→  );
+   828→}
+   829→

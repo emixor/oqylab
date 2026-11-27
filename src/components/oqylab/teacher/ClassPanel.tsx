@@ -7,7 +7,8 @@
 // publish packs (≤30), fetch synced learners by code.
 // ============================================================
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { t } from "@/lib/oqylab/i18n";
 import type { Lang } from "@/lib/oqylab/schema";
 import { REGULAR_PACKS } from "@/data/packs";
@@ -56,6 +57,28 @@ export function ClassPanel({
   const [published, setPublished] = useState<string[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [inviteQr, setInviteQr] = useState<string | null>(null);
+
+  // invite QR (W5): the full join URL, rendered as QR for the class board
+  const joinUrl =
+    typeof window !== "undefined" && classCode
+      ? `${window.location.origin}/?class=${classCode}`
+      : "";
+  useEffect(() => {
+    if (!joinUrl) return;
+    let cancelled = false;
+    QRCode.toDataURL(joinUrl, {
+      errorCorrectionLevel: "M",
+      margin: 1,
+      width: 220,
+      color: { dark: "#1d2a29", light: "#fffdf8" },
+    }).then((url) => {
+      if (!cancelled) setInviteQr(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [joinUrl]);
 
   const createClass = async () => {
     setBusy(true);
@@ -220,13 +243,29 @@ export function ClassPanel({
           </>
         ) : (
           <>
-            <div className="rounded-lg border-2 border-ink bg-paper-deep/60 p-3">
-              <p className="text-xs font-bold text-ink-soft">{d.teacher.classCode}</p>
-              <p className="font-code font-bold text-2xl tracking-widest">{classCode}</p>
-              <p className="text-xs mt-1 flex items-center gap-1">
-                <Link2 className="h-3 w-3" aria-hidden />
-                {d.teacher.joinLink}: <span className="font-code">?class={classCode}</span>
-              </p>
+            <div className="rounded-lg border-2 border-ink bg-paper-deep/60 p-3 space-y-2">
+              <div className="flex flex-wrap items-start gap-3">
+                <div className="flex-1 min-w-[180px]">
+                  <p className="text-xs font-bold text-ink-soft">{d.teacher.classCode}</p>
+                  <p className="font-code font-bold text-2xl tracking-widest">{classCode}</p>
+                  <p className="text-xs mt-1 flex items-center gap-1 break-all">
+                    <Link2 className="h-3 w-3 shrink-0" aria-hidden />
+                    {d.teacher.joinFullLink}:{" "}
+                    <a
+                      href={joinUrl}
+                      className="font-code text-secondary underline underline-offset-2 break-all"
+                    >
+                      {joinUrl}
+                    </a>
+                  </p>
+                </div>
+                {inviteQr && (
+                  <div className="bg-white rounded-lg border-2 border-ink p-2 text-center">
+                    <img src={inviteQr} alt={d.teacher.inviteQr} className="w-28 h-28" />
+                    <p className="text-[10px] font-bold text-ink-soft mt-0.5">{d.teacher.inviteQr}</p>
+                  </div>
+                )}
+              </div>
             </div>
             {keyOnce && (
               <Alert className="border-2 border-amber-ink bg-marker-soft/50">

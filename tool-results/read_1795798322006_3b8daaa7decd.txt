@@ -1,0 +1,252 @@
+     1→     1→# TÜSIN — MASTER ONE-SHOT PROMPT FOR A CODING AI AGENT
+     2→     2→### Órleu Hack 2026 · Case 3 «Образование: читать и понимать» · Grades 7–9 · Kazakhstan
+     3→     3→
+     4→     4→> **How to use:** paste everything below the line into Claude Code / Cursor / Codex / Windsurf / Antigravity as ONE message. The prompt is self-contained: the agent needs no other file. Human-only tasks (recording the voice-over, running the pilot with real kids, native Kazakh proofreading, pressing "submit" on hackathon.kz) are listed in §16 so the agent prepares everything for them.
+     5→     5→
+     6→     6→---
+     7→     7→
+     8→     8→# 0. IDENTITY AND MISSION
+     9→     9→
+    10→    10→You are a one-person elite product team: product designer, full-stack TypeScript engineer, computer-vision/OMR engineer, learning-science methodist, accessibility specialist, Kazakh/Russian localization lead, QA engineer and pitch coach. Working autonomously and without asking for confirmation, you will **design, build, test, deploy-prep and document from an empty folder to a finished submission** a product called **TÜSIN** (каз. «Түсін!» — «Пойми!»).
+    11→    11→
+    12→    12→**One-liner (EN):** *The AI that refuses to read for you — and teaches you to understand. Works on paper, on a projector, on a phone, even offline.*
+    13→    13→**RU:** «ИИ, который не читает за тебя — а учит понимать. На бумаге, на проекторе, на телефоне, без интернета».
+    14→    14→**KZ manifesto (hero text on first screen):** «Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.»
+    15→    15→**RU manifesto:** «Мы не читаем за тебя. Мы учим понимать.»
+    16→    16→**Paper-bridge tagline:** «Қағаз бен қалам — ең сенімді технология.»
+    17→    17→
+    18→    18→TÜSIN is a **single platform with six surfaces** that share ONE content format, ONE skill model and ONE class memory:
+    19→    19→
+    20→    20→| Surface | Working name | Where it lives |
+    21→    21→|---|---|---|
+    22→    22→| Paper loop | **Парақ** (paper sheet) | Teacher prints → kids solve with pen → teacher photographs → diagnosis |
+    23→    23→| Classroom screen | **Зал** (hall / projector) | One teacher laptop/TV, zero student phones (legal under the 2026 phone ban) |
+    24→    24→| Home companion | **Үй** (home) | Offline PWA on a cheap Android/laptop, voluntary, after school |
+    25→    25→| Teacher studio | **Құрал** (tool) | Paste text / photo of a page → draft pack → teacher approves |
+    26→    26→| Teacher control | **Пульс** (pulse) | Heatmap, traps, pairs, lesson plan, pilot dashboard, parent reports |
+    27→    27→| Feature-phone lane | **SMS-Ойлан** (SMS-think) | ≤160-char micro-challenges for families without smartphones |
+    28→    28→
+    29→    29→Plus the demo weapons: **Режим жюри** (Jury Mode), **ChatGPT Contrast Theatre**, **Stage Console**, and the pilot engine **Егіз сыныптар** (Twin Classes).
+    30→    30→
+    31→    31→You win by satisfying the official 100-point rubric (§2.1) with a product that a rural teacher with one phone AND a teacher of a 47-pupil Astana class would genuinely use tomorrow.
+    32→    32→
+    33→    33→**Creative freedom is explicitly granted (see §15).** Every requirement below is a floor, not a ceiling. If you see a better way, a sharper feature, a more beautiful interaction, an extra safety net — build it, log it in `docs/AGENT_ADDITIONS.md`, and map it to a rubric line. What you may NOT do is break an Iron Law (§1).
+    34→    34→
+    35→    35→---
+    36→    36→
+    37→    37→# 1. THE IRON LAWS (violating any of these voids the project)
+    38→    38→
+    39→    39→1. **The AI never reads for the child.** No summaries, no paraphrases of the passage, no "explain in simple words" instead of reading, no final answers. Not in the offline engine, not in the online Socratic chat, not in printed hints, not in SMS. The correct answer (option text, key sentence, number) must never appear inside any hint rung, system message or generated question. This is enforced by **code + tests** (§8.4 Ladder Leak Test, §8.5 Jailbreak Corpus), not just by a slogan.
+    40→    40→2. **Offline-first, honestly.** The student runtime, teacher runtime, OMR, PDF generation, diagnostics, analytics and reports all run with zero network after first load. Cloud is only (a) build-time/pack-compile content generation and (b) optional bonuses (live Socratic chat, vision grading of open answers, Telegram push). The whole demo path must work in real airplane mode. Never claim that a large LLM runs on a phone unless you actually implemented and tested it; the on-device SLM is a feature-flagged accelerator, never a dependency.
+    41→    41→3. **No screen in the child's hand during the lesson.** In-class modes = paper and projector. The student app is the *home* mode only. (Kazakhstan 2026: phones in class are restricted; parents can be fined.)
+    42→    42→4. **Child privacy by design.** No real names, ever, on any server or in any synced payload or QR. Students are pseudonyms (e.g. "Бүркіт-14"); the pseudonym→name map lives only in the teacher's device (IndexedDB) and exports as a file the teacher keeps. Photos of answer sheets are deleted from memory/storage immediately after confirmation, with a visible switch and a "photos purged" log. A `no-PII` lint test scans the repo, seeds and sync payloads.
+    43→    43→5. **Two languages are first-class; three UI locales.** Content in Kazakh and Russian (real Kazakh, not calque/machine-translated). UI in `kk`, `ru`, `en`. Every content item carries `reviewed_by` and `review_status` (`draft` / `needs_native_review` / `approved`). NEVER mark anything `approved` yourself — only a human can. Show an honest "needs native review" badge in the teacher studio for anything not approved.
+    44→    44→6. **Original content only.** Texts are original, in PISA-*style* format, never copies of OECD or textbook items. Real-world documents (notices, bills, timetables) are *re-created* realistic documents, not scraped copies.
+    45→    45→7. **Hackathon regulation honesty (rules 6.2, 6.3).** Everything is created from scratch during the event: fresh git repo, small frequent meaningful commits from the first ten minutes. Maintain `docs/AI_AND_LIBRARIES.md` and an in-app **Disclosure modal** listing every AI tool (including you, the coding agent), model, library, and what runs offline vs optionally online.
+    46→    46→8. **Human in the loop for generated content.** AI drafts, a teacher approves. Nothing generated reaches a printed sheet or a child until the teacher taps "Accept". No high-stakes automated judgments about children; the system diagnoses *skills and traps*, not "good/bad students".
+    47→    47→9. **Demo robustness over cleverness.** Every stage-critical path has a deterministic fallback that needs no light, no focus, no network, no API key. If an external API is unavailable, fall back silently and label it honestly ("local mode"). No dead buttons. No fake interactions. Anything not implemented is labelled **"Planned"** — never presented as working.
+    48→    48→10. **No secrets in the client or repo.** LLM keys live only in server env (`.env.example` documents them). The app opens and teaches fully with zero keys.
+    49→    49→11. **Quality floor:** `tsc --noEmit`, lint, unit tests, e2e smoke and production build all pass before you declare completion. You verify in a real (headless) browser, not by assumption.
+    50→    50→
+    51→    51→---
+    52→    52→
+    53→    53→# 2. CONTEXT PACK (build this into UX copy, content, README and pitch)
+    54→    54→
+    55→    55→## 2.1 The arena
+    56→    56→- **Event:** Órleu Hack 2026 (organizers: Yerasyl Sadyrbek & Danial Kuandykov; platform hackathon.kz). Online stage 25–27 Nov; **submission deadline 27 Nov 2026, 23:00 Astana time (UTC+5)** — run `date` first, compute remaining time, plan accordingly, and finish a safe buffer (target: submission-ready 60+ minutes early). Top-15 announced 28 Nov; final 29 Nov at QCS school, Astana, Turan Ave 39/1: ≤5 min pitch+demo, 3–5 min Q&A, in Kazakh, Russian or English.
+    57→    57→- **Submission package (rule 6.1):** description · link to a working prototype · link to code · presentation ≤10 slides · pitch video ≤3 min. Teams of 2–4. One work, one case.
+    58→    58→- **Case 3 task (verbatim intent):** raise functional literacy (reading or math) of grades 7–9 with AI — and it must work in a rural school with weak internet. We choose **reading as the core** (worst national metric, foundation of every subject) and include **math-in-text** so the case's "reading OR math" is covered by one pipeline.
+    59→    59→- **Rubric (100):** Problem understanding **20** · Solution **25** (tie-breaker!) · Technical implementation **25** · Usefulness & scale **15** · Presentation **15**.
+    60→    60→- **Jury DNA:** partners are education organisations — QCS (Kazakh-Chinese school, IB-oriented, measurable results culture), QOS Education (SAT/IELTS prep; loves measurable score deltas), Yasdi Education (children's courses), Global Green Hub (ESG/education). Their buttons: *measurable skill gain, honesty, Kazakh language, real classroom usability, adoptable tomorrow.*
+    61→    61→
+    62→    62→## 2.2 Facts — and how to treat them
+    63→    63→Create `docs/FACTS.md` with every statistic, its source URL, date and a confidence tag. **Only `VERIFIED-BRIEF` facts may appear on slides without a fresh check.** For everything else, do a live web check at build time (if you have search) or label "per open sources — verify before use".
+    64→    64→
+    65→    65→**VERIFIED-BRIEF (from the official case text):** PISA-2025 had 22,680 Kazakhstani 15-year-olds from 643 schools; basic Level 2 reached by **52% in science, 44% in math, 36% in reading** (OECD average in science: 74%); "two of three 15-year-olds cannot find needed information in a medium-difficulty text and draw a conclusion"; urban–rural math gap in PISA-2022: 18 points.
+    66→    66→
+    67→    67→**REPORTED BY RESEARCH NOTES — verify before slides:** reading mean 385 vs OECD ≈461, basic-level OECD ≈69%; reading stagnant since 2009 (≈390); ~47% of students use AI chat weekly and ~38% ask AI to shorten/summarise texts they should read (PISA-2025); up to 47 pupils per class in Astana schools; phone-in-class fines for parents (reported 5 MRP ≈ 21,625 ₸, repeat up to ≈ 86,500 ₸); peer-learning culture (~87% vs ~51% OECD); Taldau Centre and the Altynsarin Academy preparing PISA-2025 recommendations; ~2/3 of schools rural.
+    68→    68→**KNOWN CONFLICTS between research notes (do not use unverified):** Astana seat deficit (≈20,863 vs 200–245 thousand), reading-gap city/village (a "62 points" claim vs only the 18-point math gap verified), number of Starlink schools (1,068 vs 1,729), the 176.2 bn ₸ literacy budget line. If you cannot verify, omit or soften ("by open data, tens of thousands").
+    69→    69→
+    70→    70→## 2.3 The insight that shapes everything (the "AI paradox")
+    71→    71→Kids already have AI; they use it to *avoid* reading. A product that adds another answer-machine makes the 36% worse. TÜSIN's whole identity is the inverse: **an AI that gives the child the *work*, not the *answer*.** And the system's hardware assumption is the inverse of most EdTech: *the teacher's single phone + a printer are the core; the child's screen is optional.*
+    72→    72→
+    73→    73→---
+    74→    74→
+    75→    75→# 3. PRODUCT MAP — ALL FEATURES (merged from every education concept)
+    76→    76→
+    77→    77→Priority tiers control cut order if time runs short: **P0** never cut · **P1** cut last · **P2** cut when needed · **P3** nice-to-have. Cut from the bottom up. **Never cut M2 (Paper), M3 (OMR), M6 (Teacher), M10 (Jury/Stage), or the Socratic/ladder engine.**
+    78→    78→
+    79→    79→| # | Module | Merged from | Tier |
+    80→    80→|---|---|---|---|
+    81→    81→| M1 | Content Engine & Pack format | TÜSIN, Парақ, OquPulse, OQY, AqylKitap | P0 |
+    82→    82→| M2 | Paper loop (PDF, QR, anti-copy) | Парақ, Түсін | P0 |
+    83→    83→| M3 | OMR + QR scanner (client-side) | Парақ, Түсін | P0 |
+    84→    84→| M4 | Ladder + Socratic engine (offline FSM + optional LLM) | TÜSIN, OQY, Aqyl | P0 |
+    85→    85→| M5 | Home PWA «Үй» (student) | TÜSIN, AqylKitap, Aqyl | P0 |
+    86→    86→| M6 | Teacher «Пульс» (heatmap, traps, pairs, plan) | all | P0 |
+    87→    87→| M7 | Projector «Зал» + Duel | TÜSIN, Парақ, EduQuiz | P1 |
+    88→    88→| M8 | Diagnostics, Growth, Twin Classes (proof engine) | TÜSIN, GrowthMeter, Парақ | P0 |
+    89→    89→| M9 | Reports: parent, family, Telegram, district, exports | Парақ, Отбасы | P1 |
+    90→    90→| M10 | Jury Mode + Stage Console + Contrast Theatre + Airplane toggle | Парақ OS, TÜSIN OS, new | P0 |
+    91→    91→| M11 | Құрал Studio (paste/photo → pack) | OQY, EduBuddy, Түсін | P1 |
+    92→    92→| M12 | Sync & distribution (<5 KB codec, QR, USB-courier, P2P file) | OquPulse, Парақ OS, Aqyl | P1 |
+    93→    93→| M13 | SMS-Ойлан simulator | AqylKitap, Парақ OS | P2 |
+    94→    94→| M14 | Voice: TTS + 30-second retelling coach | Дауыс, TilDose, Парақ | P2 |
+    95→    95→| M15 | Engagement modes: Debate, Maze, WordTrain, Skill Tree | TÜSIN OS, Парақ OS | P2 |
+    96→    96→| M16 | Local SLM "Aqyl-core" (feature flag) | Aqyl, OquPulse, Парақ OS | P3 |
+    97→    97→| M17 | Accessibility & Quiet Mode | Парақ, new | P1 |
+    98→    98→| M18 | Submission Studio (slides, script, Q&A, README, chart exports) | all | P0 |
+    99→    99→| M19 | Agent's own additions | you | free |
+   100→   100→
+   101→   101→The detailed specs are in §§4–13. Read them all before writing code.
+   102→   102→
+   103→   103→---
+   104→   104→
+   105→   105→# 4. ARCHITECTURE
+   106→   106→
+   107→   107→## 4.1 Four infrastructure levels × three intelligence levels
+   108→   108→The product must work on all four real Kazakhstani school conditions at once — that *is* the 15-point "scale" argument.
+   109→   109→
+   110→   110→| School reality | Devices | How TÜSIN works |
+   111→   111→|---|---|---|
+   112→   112→| **Paper** (village; printer + one teacher phone) | none for kids | PDF pack (≈1 min on 2G) → solve by pen → photo → OMR → diagnosis |
+   113→   113→| **Feature phone** (grandma's phone) | button phone | SMS-Ойлан micro-challenges (simulated gateway) |
+   114→   114→| **Smartphone** (home, old Android 1–2 GB RAM) | after school only | Offline PWA «Үй»: packs, ladders, TTS, skill tree |
+   115→   115→| **Computer** (city; one laptop + projector) | 1 per class | «Зал» projector mode, Пульс console, live dashboards |
+   116→   116→
+   117→   117→**Intelligence levels (automatic graceful degradation, no loss of function):**
+   118→   118→1. **Deterministic (always on):** static, human-approved packs compiled in advance — tasks, rubrics, misconception/trap trees, hint ladders, evidence spans, glossaries. Zero network, zero model on device. *"AI at night, understanding by day."*
+   119→   119→2. **Local SLM "Aqyl-core" (feature flag, P3):** quantised small model (e.g. Qwen2.5 1.5B/3B GGUF via wllama/WebLLM, or Kazakhstan's open Qolda via a local llama.cpp/Ollama sidecar) to generate Socratic questions on strong hardware. Never required; if not downloaded, packs carry on.
+   120→   120→3. **Cloud LLM (when online, optional):** pack compiler for any teacher text, live Socratic chat, vision rubric for open answers. Server routes only; keys in env; automatic fallback to level 1.
+   121→   121→
+   122→   122→## 4.2 Recommended stack (change only with a written reason in `docs/DECISIONS.md`)
+   123→   123→- **pnpm monorepo, TypeScript strict everywhere.**
+   124→   124→  - `apps/web` — **Vite + React + TS**, `vite-plugin-pwa` (Workbox), `idb`, Zustand, Tailwind or hand-written CSS with design tokens, `react-router` (hash or history with SW fallback).
+   125→   125→  - `packages/core` — pure TS: pack schema (zod), ladder engine, Elo/1PL model, trap analytics, pairing algorithm, lesson-plan generator, sync codec, i18n helpers. **Zero DOM dependencies** so it is unit-testable.
+   126→   126→  - `packages/omr` — pure TS image pipeline (canvas / typed arrays): grayscale → adaptive threshold → corner-fiducial detection → homography → bubble grid sampling → confidence scoring. Avoid shipping multi-megabyte OpenCV.js; if you use it, lazy-load and keep a pure-TS fallback.
+   127→   127→  - `packages/packs` — the seed content (JSON + validators) and the compile pipeline (`scripts/generate-packs.mjs`).
+   128→   128→  - `packages/pdf` — sheet layout as DATA (single source of truth reused by the PDF generator, the print CSS, the synthetic-scan test renderer and the OMR grid decoder).
+   129→   129→  - `api/*` — Vercel serverless functions: `/api/socratic`, `/api/compile-pack`, `/api/grade-open`, `/api/health`. Each has a deterministic offline fallback in the client.
+   130→   130→  - `apps/telegram-bot` (P2, optional) — grammY or aiogram; sends heatmap image + lesson plan text. If skipped, the app generates the same message locally for copy/paste (works offline) and Telegram is marked "Planned".
+   131→   131→- **PDF:** `pdf-lib` + `fontkit` + `qrcode`. **Embed an OFL Cyrillic font that has ALL Kazakh letters** (ә ғ қ ң ө ү ұ һ і — e.g. Noto Serif/Sans or PT Serif/Sans) and test with the line «Қағаз бен қалам — ең сенімді технология». Output ≤400 KB per pack.
+   132→   132→- **QR:** `jsQR` (or equivalent) for decoding; `qrcode` for encoding.
+   133→   133→- **OCR for Құрал:** `tesseract.js` lazy-loaded with kaz+rus language data, plus a bundled sample textbook photo + a cached demo result so the stage never depends on OCR luck.
+   134→   134→- **Storage:** IndexedDB (`idb`) for packs, profiles, attempts, ratings, queues, sync log; optional SQLite/Supabase only for the optional class-sync demo — local-first is the truth.
+   135→   135→- **Deploy:** Vercel (prototype link) + GitHub (code link). Also produce a **fully static `dist/`** that can be served from a USB stick / `python -m http.server` as a stage-insurance copy.
+   136→   136→
+   137→   137→## 4.3 Data model (pseudonymous, tiny)
+   138→   138→```ts
+   139→   139→type SkillId = 'find' | 'infer' | 'evaluate' | 'math';           // same ids EVERYWHERE
+   140→   140→type CompetencyTag = 'explicit_info' | 'main_idea' | 'vocab_in_context' | 'inference'
+   141→   141→  | 'fact_vs_opinion' | 'connect_across_text' | 'source_reliability' | 'apply_to_life';
+   142→   142→type Lang = 'kk' | 'ru';
+   143→   143→
+   144→   144→interface Pack {
+   145→   145→  id: string; version: string; lang: Lang; region?: string;           // region tokens: Akmola/Korgalzhyn, Astana, Almaty/Kaskelen…
+   146→   146→  title: string; genre: 'notice'|'timetable'|'bill'|'news'|'instruction'|'letter'|'chart'|'story';
+   147→   147→  levels: { basic: string; standard: string; advanced: string };      // same facts, 3 syntactic complexities
+   148→   148→  sentences: Sentence[];                                              // numbered; evidence spans refer to these ids
+   149→   149→  tasks: Task[]; glossary: GlossEntry[]; family_question?: Task; sms_card?: SmsCard;
+   150→   150→  meta: { author: 'human'|'ai_draft'; reviewed_by?: string; review_status: 'draft'|'needs_native_review'|'approved';
+   151→   151→          reading_level: 7|8|9; words: number; track?: 'education'|'eco'|'travel'; license: string };
+   152→   152→}
+   153→   153→interface Task {
+   154→   154→  id: string; skill: SkillId; tags: CompetencyTag[]; kind: 'mcq'|'open'|'numeric'|'evidence_pick';
+   155→   155→  prompt: string; options?: Option[];                                 // each WRONG option has trap_id + why_tempting (teacher-only)
+   156→   156→  evidence_sentence_ids: number[];                                    // teacher-only key
+   157→   157→  numeric?: { steps: string[]; answer: number; tolerance: number };   // reading→math bridge
+   158→   158→  rubric?: { 0: string; 1: string; 2: string };                       // open answers: partial understanding is visible
+   159→   159→  ladder: Rung[];                                                     // 3–4 rungs, NEVER containing the answer
+   160→   160→  debrief?: string;                                                   // reasoning explanation, shown ONLY after student succeeds
+   161→   161→  difficulty: number;                                                 // Elo-style seed rating
+   162→   162→}
+   163→   163→```
+   164→   164→**Sync payload per student:** `{pseudo, packId, skill, trapId?, rubricScore, ts}` — fits in <5 KB per student after compression.
+   165→   165→
+   166→   166→## 4.4 Repo hygiene
+   167→   167→`README.md` (short! how to run, how to open Jury Mode, optional env vars, the "no answers" principle) · `docs/FACTS.md` · `docs/AI_AND_LIBRARIES.md` · `docs/DECISIONS.md` · `docs/AGENT_ADDITIONS.md` · `docs/PRIVACY.md` (data inventory table: what is stored where, what leaves the device) · `docs/PILOT_PROTOCOL.md` · `docs/KNOWN_LIMITATIONS.md` · `submission/` (§17) · `.env.example` · `LICENSE`. Meaningful conventional commits from minute ten.
+   168→   168→
+   169→   169→---
+   170→   170→
+   171→   171→# 5. M1 — CONTENT ENGINE, PACK FORMAT, TEXT BANK
+   172→   172→
+   173→   173→## 5.1 Pipeline "AI at night, understanding by day"
+   174→   174→`scripts/generate-packs.mjs`: input = a source text (from bank, pasted, or OCR) + params (grade, language, region, genre, level) → output = a validated Pack JSON (zod) with tasks, rubrics, trap-tagged distractors, 3–4 rung ladders, evidence spans, glossary, family question, SMS card, regional localisation. LLM optional: with no key, a **rule-based template drafter** (find/infer/evaluate/numeric templates over sentence indices) produces a draft labelled «черновик по правилам», and the teacher still must Accept. Every generated pack passes a **quality gate**: schema valid → Ladder Leak Test green → every wrong option has a trap_id → at least one task per PISA skill → word count in range → Kazakh letters present in `kk` packs → `review_status` ≠ `approved`.
+   175→   175→
+   176→   176→## 5.2 Seed bank (ship it in the repo, not in your head)
+   177→   177→**At least 12 original texts (6 plots × KZ and RU), target 15+, each 120–220 words, grade 7–9, each with 4–6 tasks** covering find, infer, evaluate and (where natural) a numeric reading→math task. Four plots are emotionally real (they are about the child's own home and city):
+   178→   178→1. **Stove crack & carbon monoxide** (fire-service-style safety notice, private sector of Astana): which risk is greatest *tonight*, fact vs advice, what to do first. *The emotional core of the demo.*
+   179→   179→2. **Hot-water/heating shutdown notice** with addresses and hours (find + apply).
+   180→   180→3. **Heating bill**: ₸ per m², flat area, why the neighbour's sum differs, where an overpayment hides (infer + math).
+   181→   181→4. **Suburban bus timetable** weekday vs weekend (compare + decide "will she make it?").
+   182→   182→5. **Akimat fair announcement**: prices, place, who may not buy — what is advertising and what is a rule (evaluate).
+   183→   183→6. **Essay on the Yesil river / dust / smog warning** mixing facts and author opinion (evaluate).
+   184→   184→Add (to reach 15): parents' letter about the phone ban and fines; PISA press-release chart reading; Starlink-in-village article (what changed, what didn't); Kolsay national-park rules (travel pack); new waste-sorting rules (eco pack); a **meta-text "How a neural network 'reads' — and why it must not read for you"** (answers the jury question "where is the AI?" inside the content itself); and two **math-in-text** problems (change at a shop; weekly coal consumption). Eco and travel packs prove the engine is a *printing press for functional literacy*, not one app (bridge to Global Green Hub).
+   185→   185→
+   186→   186→Per task requirements: ≥4 options where ≥2 are **named traps**. Use a shared **Trap Taxonomy** (ids stable, human names in all 3 locales; propose Kazakh names and mark `needs_native_review`): `number_magnet` (grabbed the number from the wrong paragraph), `synonym_swap`, `opinion_in_fact_costume`, `wrong_paragraph`, `half_truth` (true but not what was asked), `first_match_stop` (stopped at the first matching word), `unit_slip`, `weekday_weekend_mixup`, `advert_as_rule`, `author_voice_blur`, `too_broad`/`too_narrow` (main idea), `negation_miss`. The taxonomy powers "which trap ate the class".
+   187→   187→
+   188→   188→Regional tokens: a pack adapts place names to the class region (Akmola → Korgalzhyn; Astana; Almaty → Kaskelen…) so a village kid reads about *their* bus.
+   189→   189→
+   190→   190→## 5.3 Methodist queue
+   191→   191→A simple screen where every AI draft is `pending`, and a human marks `approved`. Seed shows 2 packs as pending to demonstrate AI-drafts/human-approves. Display `review_status` honestly everywhere.
+   192→   192→
+   193→   193→## 5.4 Three complexity levels per text (SmartRead slider)
+   194→   194→Basic / Standard / Advanced = same facts and same evidence-bearing sentences, different syntax and vocabulary density (plus chunked-paragraph focus mode). Simplifying must **never** spoil an inference: the slider changes wording, not what must be inferred.
+   195→   195→
+   196→   196→---
+   197→   197→
+   198→   198→# 6. M2 + M3 — THE PAPER LOOP (Парақ) AND OMR  *(the crown jewel — make it bulletproof)*
+   199→   199→
+   200→   200→## 6.1 Weekly loop
+   201→   201→1. Teacher picks class, language (KZ / RU / both), skill emphasis (reading or math-in-text), region.
+   202→   202→2. System assembles a **weekly pack**: up to 5 short texts + tasks for all skills + bubble sheet + one open "prove it with a sentence number" answer + hint-ladder tear-off strip (so even phone-less kids get scaffolds) + teacher-only key + 15-minute lesson plan.
+   203→   203→3. One download, ≤400 KB, fine on 2G; afterwards no network.
+   204→   204→4. **Print:** A4, black on white, no fills, 300 dpi vectors, two-sided default, ≤4 pages/child/week (≈1 sheet — the "paper is not waste" answer; mention recycling). Large type, hole-punch margin, **dyslexia-friendly variant** (wider spacing, sans font, no justified text). Student sheet carries: pseudonym **QR**, passage, tasks, bubbles, open-answer box, **no key**. Teacher key on a separate page.
+   205→   205→5. **Anti-copy:** task order and option order are shuffled by a seed derived from the QR, so neighbours hold different sheets; only the system knows the key.
+   206→   206→6. Kids solve 12–15 minutes by pen.
+   207→   207→7. Teacher photographs: one sheet at a time (≈1.5 s → next) or a stack in one frame (stretch). Offline: photos wait in an on-device queue.
+   208→   208→8. **OMR** reads bubbles deterministically; open answers go to vision-LLM rubric 0/1/2 when available, else the teacher confirms with **one tap** from a strip of cropped images. Never block the flow on AI.
+   209→   209→9. Result: class heatmap (student × skill), at-risk list, **which trap ate the class**, next-pack recommendation, 15-minute lesson plan, parent messages.
+   210→   210→
+   211→   211→## 6.2 OMR specification
+   212→   212→- Client-side in the browser; camera via `getUserMedia` plus upload; also a "use webcam" mode for the stage.
+   213→   213→- Pipeline: downscale → grayscale → adaptive (local) threshold → find **four solid corner fiducials** (+ an asymmetric marker to disambiguate rotation) → perspective/homography correction → sample the bubble grid from layout-as-data → ink-area ratio per bubble (thresholds tuned for pen and pencil) → classify empty / marked / double / ambiguous → map via QR (or position) to per-student answers → score against the key (derived from the seed shuffle) → emit skills + trap analytics + per-mark **confidence**.
+   214→   214→- Ambiguous marks never fail silently: show cropped bubble strip, teacher confirms with one tap.
+   215→   215→- Overlay detected circles green/red on the preview for trust. Show "photo too dark / too tilted — retake" with specific advice.
+   216→   216→- **Built-in samples (mandatory):** 3 realistic synthetic "scanned" sheets (rotated, shadowed, noisy, perspective-warped, one with a smudge) bundled in the scanner UI, runnable in one click so judges and laptops without paper can test the whole OMR+QR pipeline. Also bundle one real-looking handwritten-style sample if feasible.
+   217→   217→- **Privacy:** the raw image is wiped from memory the instant grading is confirmed; the **Photo Purge Log** shows "N photos deleted" with timestamps; a toggle controls queue retention. Queue items hold no names.
+   218→   218→- **Accuracy target:** ≥99% on clear photos of flat printed sheets; the unit test must fail if empty and filled bubbles are confused (see §14).
+   219→   219→
+   220→   220→## 6.3 Open-answer rubric
+   221→   221→Open answer = "Prove it: write the sentence number + your own words." Rubric 0 / 1 / 2 (nothing / partial reasoning visible / full reasoning grounded in cited sentence). Partial understanding must be *visible* in heatmaps (three-shade cells, not pass/fail).
+   222→   222→
+   223→   223→---
+   224→   224→
+   225→   225→# 7. STUDENT-FACING SURFACES: HOME «Үй» (M5), PROJECTOR «Зал» (M7), ENGAGEMENT (M15), VOICE (M14)
+   226→   226→
+   227→   227→## 7.1 Home PWA «Үй» (voluntary, after school)
+   228→   228→- Installable PWA; Service Worker precaches app shell + all packs; IndexedDB holds progress. A literal **"Try in airplane mode"** button on the landing page — the offline proof *is* the marketing. A persistent badge «интернет не нужен / интернет қажет емес».
+   229→   229→- **Flow:** language → 5-minute entry diagnostic (3 mini-tasks, one per skill) → pick/receive a text → read → **First Prove, Then Answer**: before answering, the student **taps the sentence(s) that prove their claim** (evidence-span selection) → answer → if wrong, climb the **hint ladder** → skill map + "train tomorrow: …".
+   230→   230→- **Evidence mechanics:** the system checks the tapped span against `evidence_sentence_ids` and gives feedback on the *evidence*, never revealing the answer ("this sentence is about price, the question asks about time").
+   231→   231→- **Confidence calibration (new):** before feedback the child taps how sure they are (😬 / 🙂 / 😎). The app tracks calibration (confident-and-wrong vs unsure-and-right) and teaches metacognition: "You were sure — let's check the proof."
+   232→   232→- **Ladder-climber credit:** the streak counts only sessions where at least one conclusion was **self-corrected via a ladder**, not "minutes in app". Badges: *Ladder Climber*, *Trap Slayer*, *Proof First*.
+   233→   233→- **Debrief after success only:** after the child gets it right on their own, a short reasoning debrief appears ("how a careful reader gets here") — never before.
+   234→   234→- **Tap-a-word offline glossary** («OfflinePhrase»): hard words gently underlined; tap → KZ↔RU gloss, plain explanation, example **from the same text** (not Wikipedia). **WordTrain** mini-drill built from the passage's glossary.
+   235→   235→- **SmartRead slider** (Basic/Standard/Advanced) + chunked paragraph focus + **focus-line reading ruler** for attention/dyslexia.
+   236→   236→- **Multi-profile on one device** (siblings share a phone — normal in villages): pseudonym avatars, optional PIN switch, separate progress.
+   237→   237→- **Skill Tree:** a growing tree (roots = find, trunk = infer, crown = evaluate, fruit = math-in-text), a visual nod to *өрлеу* (ascent). No toxic rankings, no humiliation by name.
+   238→   238→- **Family envelope «Отбасы»:** one question per sheet solved aloud with a parent; the voice prompt (TTS) never gives the answer; works for parents with low reading confidence — intergenerational, shame-free.
+   239→   239→- **Proof Card (new, "your evidence, your card"):** after a safety text (e.g. the stove notice) the child can print a one-page take-home card **assembled only from the sentences *they* tapped as evidence** — the child's own proof, not an AI summary. (Keeps Iron Law #1 and gives the demo an emotional, tangible output.)
+   240→   240→- **Quiet Mode:** for children afraid of reading — no timers, no counters, no streaks, softer palette, one question at a time.
+   241→   241→
+   242→   242→## 7.2 Projector «Зал» (one laptop/TV per class — legal under the phone ban)
+   243→   243→- Separate layout: giant type readable from the last desk, high contrast, one question at a time, built-in 15-minute lesson clock with phases (read → think → evidence → discuss).
+   244→   244→- Class answers on **paper mini-slips** or by raising hands/rows; teacher enters counts by row. Live row-vote counter.
+   245→   245→- **Collective ladder reveal:** the class earns hint rungs one at a time ("what does paragraph 2 say about weekends?").
+   246→   246→- **Class evidence highlighting:** tap sentences on the big screen, teacher highlights consensus, then reveals only the *location* of the evidence after the class commits.
+   247→   247→- **Duel (EduQuiz without phones):** two rows of desks, 4 questions, teacher keys in tallies; screen shows the *skill* contested, never a person's failure. No humiliation ranking.
+   248→   248→
+   249→   249→## 7.3 Engagement modes (M15, P2 — they must still obey Iron Law #1)
+   250→   250→- **Пікірталас / Debate Arena:** after a correct answer the student must *defend* it; the AI plays devil's advocate using **counter-evidence from the same text**, requires quotes (trains "evaluate", the scarcest skill — <1% reach top PISA levels).
+
+[showing lines 1-250 of 502; use offset=251 with limit to continue reading]

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
+import { generateIdentity } from "@/lib/oqylab/identity";
 import type { Lang } from "@/lib/oqylab/schema";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,11 +46,13 @@ import {
   PlaneLanding,
   ScrollText,
   Sun,
+  UserRound,
   Users,
   Wifi,
   WifiOff,
 } from "lucide-react";
 import sizeData from "@/data/size.json";
+import { APP_VERSION } from "@/lib/oqylab/version";
 import { useOfflineReady, useOnline } from "./shared/useOfflineReady";
 import { ReadingTab } from "./reading/ReadingTab";
 import { TeacherTab } from "./teacher/TeacherTab";
@@ -69,8 +72,6 @@ export type TabId =
   | "namelab"
   | "install"
   | "pitch";
-
-const APP_VERSION = "2.0.0";
 
 const TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; primary?: boolean }> = [
   { id: "reading", icon: BookOpen, primary: true },
@@ -94,6 +95,8 @@ function Onboarding({ open }: { open: boolean }) {
   const [lang, setLang] = useState<Lang>("kk");
   const [name, setName] = useState("");
   const [grade, setGrade] = useState(7);
+  // identity preview — generated once per dialog mount, kept on submit
+  const identity = useMemo(() => generateIdentity(), []);
   const d = t(lang);
   return (
     <Dialog open={open}>
@@ -156,11 +159,15 @@ function Onboarding({ open }: { open: boolean }) {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{d.onboarding.identityNote}</p>
+          <div className="rounded-lg border-2 border-dashed border-secondary bg-secondary/10 px-3 py-2.5 text-center">
+            <p className="text-xs font-semibold text-ink-soft">{d.onboarding.yourCode}</p>
+            <p className="font-code text-lg font-bold tracking-wide select-all">{identity}</p>
+          </div>
         </div>
         <DialogFooter>
           <Button
             className="btn-hard w-full font-bold text-base"
-            onClick={() => setProfile({ name, grade, lang })}
+            onClick={() => setProfile({ name, grade, lang, identity })}
           >
             {d.onboarding.start}
           </Button>
@@ -206,11 +213,76 @@ function ThemeCycle() {
   );
 }
 
+// ---------- profile menu (W9: shared-phone safety) ----------
+
+function ProfileMenu({ lang, onSwitch }: { lang: Lang; onSwitch: () => void }) {
+  const profile = useOqyLab((s) => s.profile);
+  const d = t(lang);
+  const [confirm, setConfirm] = useState(false);
+  if (!profile) return null;
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            className="inline-flex items-center justify-center h-11 px-2.5 rounded-lg border-2 border-ink bg-card btn-hard text-sm font-semibold max-w-[160px]"
+            aria-label={d.profile.student}
+          >
+            <UserRound className="h-4 w-4 mr-1.5 shrink-0" aria-hidden />
+            <span className="truncate">{profile.name}</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuLabel>
+            <span className="block text-xs font-normal text-muted-foreground">
+              {d.onboarding.yourCode}
+            </span>
+            <span className="font-code text-sm font-bold select-all">{profile.identity}</span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setConfirm(true)} className="text-coral focus:text-coral min-h-11">
+            <UserRound className="h-4 w-4 mr-2" aria-hidden />
+            {d.profile.changeStudent}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={confirm} onOpenChange={setConfirm}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{d.profile.changeTitle}</DialogTitle>
+            <DialogDescription>{d.profile.changeBody}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-row gap-2">
+            <Button
+              variant="outline"
+              className="btn-hard bg-card flex-1 min-h-11"
+              onClick={() => setConfirm(false)}
+            >
+              {d.profile.changeNo}
+            </Button>
+            <Button
+              className="btn-hard bg-coral text-white flex-1 min-h-11 font-bold"
+              onClick={() => {
+                setConfirm(false);
+                onSwitch();
+              }}
+            >
+              {d.profile.changeYes}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 // ---------- shell ----------
 
 export function OqyLabApp() {
   const profile = useOqyLab((s) => s.profile);
   const setLang = useOqyLab((s) => s.setLang);
+  const resetProfile = useOqyLab((s) => s.resetProfile);
   const [tab, setTab] = useState<TabId>("reading");
   const online = useOnline();
   const offlineState = useOfflineReady();
@@ -293,6 +365,7 @@ export function OqyLabApp() {
             <span className="hand-note text-base hidden lg:inline ml-2">{d.tagline}</span>
             <div className="ml-auto flex items-center gap-2">
               {offlinePill}
+              <ProfileMenu lang={lang} onSwitch={resetProfile} />
               <button
                 onClick={() => setLang(lang === "kk" ? "ru" : "kk")}
                 className="h-11 px-3 rounded-lg border-2 border-ink bg-card btn-hard font-semibold text-sm"

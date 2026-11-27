@@ -19,7 +19,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Lang, Outcome, Skill, Trap } from "./schema";
 import { generateIdentity } from "./identity";
-import { updateTheta, TRACE_POINTS } from "./engine";
+import { updateTheta, TRACE_POINTS, OUTCOME_BASE, hintDecay } from "./engine";
 
 // ---------- safe storage ----------
 
@@ -62,7 +62,6 @@ export interface QSession {
   hintsUsed: number;
   evidenceRevealed: boolean;
   withHelp: boolean;
-  proveAttempt: number;
   firstCheck: {
     answerCorrect: boolean;
     evidenceOk: 0 | 1 | 2;
@@ -129,8 +128,9 @@ interface OqyLabState {
   streakDays: number;
   lastActiveDay: string | null;
   readingLog: Array<{ title: string; minutes: number; ts: number }>;
-  setProfile: (p: { name: string; grade: number; lang: Lang }) => void;
+  setProfile: (p: { name: string; grade: number; lang: Lang; identity?: string }) => void;
   wipeProgress: () => void;
+  resetProfile: () => void;
   setLang: (lang: Lang) => void;
   setHydrated: () => void;
   startSession: (
@@ -195,13 +195,13 @@ export const useOqyLab = create<OqyLabState>()(
       lastActiveDay: null,
       readingLog: [],
 
-      setProfile: ({ name, grade, lang }) =>
+      setProfile: ({ name, grade, lang, identity }) =>
         set({
           profile: {
             name: name.trim() || "Оқушы",
             grade,
             lang,
-            identity: generateIdentity(),
+            identity: identity ?? generateIdentity(),
             createdAt: Date.now(),
           },
           theta: { ...INITIAL_THETA },
@@ -231,6 +231,26 @@ export const useOqyLab = create<OqyLabState>()(
           diagnosticAfter: null,
         }),
 
+      // shared-phone safety (W9): profile change wipes ALL progress —
+      // the next student never inherits or leaks the previous data
+      resetProfile: () =>
+        set({
+          profile: null,
+          theta: { ...INITIAL_THETA },
+          traceTotal: 0,
+          attempts: [],
+          session: null,
+          sessionTextDone: [],
+          outbox: [],
+          classCode: null,
+          syncedAt: null,
+          diagnosticBefore: null,
+          diagnosticAfter: null,
+          streakDays: 0,
+          lastActiveDay: null,
+          readingLog: [],
+        }),
+
       setLang: (lang) => {
         const p = get().profile;
         if (p) set({ profile: { ...p, lang } });
@@ -252,7 +272,6 @@ export const useOqyLab = create<OqyLabState>()(
           hintsUsed: 0,
           evidenceRevealed: false,
           withHelp: false,
-          proveAttempt: 0,
           firstCheck: null,
           outcome: null,
           evidenceProvenFinal: false,
@@ -286,17 +305,9 @@ export const useOqyLab = create<OqyLabState>()(
         );
         const isFirstGraded = firstTry && !firstTryRec;
 
-        // effScore for θ: base(outcomeTheta) × hint decay
-        const base =
-          a.outcomeTheta === "full"
-            ? 1
-            : a.outcomeTheta === "almost"
-              ? 0.7
-              : a.outcomeTheta === "wrong"
-                ? 0
-                : 0.3;
-        const decay =
-          a.hints <= 0 ? 1 : a.hints === 1 ? 0.75 : a.hints === 2 ? 0.5 : 0.25;
+        // effScore for θ: base(outcomeTheta) × hint decay (engine constants)
+        const base = OUTCOME_BASE[a.outcomeTheta];
+        const decay = hintDecay(a.hints);
         const effScore = Math.round(base * decay * 1000) / 1000;
 
         if (isFirstGraded) {

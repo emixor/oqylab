@@ -10,12 +10,12 @@
 // (Izden + study.gg paper realism).
 // ============================================================
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Lang, Pack, Question } from "@/lib/oqylab/schema";
 import { shuffleDeterministic } from "@/lib/oqylab/engine";
 import { t } from "@/lib/oqylab/i18n";
 import { Button } from "@/components/ui/button";
-import { Printer, X } from "lucide-react";
+import { KeyRound, Printer, X } from "lucide-react";
 
 // A paper question: options in the sheet's own rebalanced order.
 interface PaperQuestion {
@@ -24,7 +24,7 @@ interface PaperQuestion {
   evidenceHint: string;
 }
 
-function buildPaperQuestions(pack: Pack): PaperQuestion[] {
+function buildPaperQuestions(pack: Pack, lang: Lang): PaperQuestion[] {
   const choiceQs = pack.questions.filter(
     (q) => q.kind === "choice" || (q.kind === "check" && q.options)
   );
@@ -33,33 +33,29 @@ function buildPaperQuestions(pack: Pack): PaperQuestion[] {
 
   const built: PaperQuestion[] = [];
   // rebalance in blocks of 4: within each block the correct option
-  // lands on letters A, B, C, D in order
+  // lands on letters A, B, C, D in order (skipped when the option
+  // count is too small to place safely)
   choiceQs.forEach((q, qi) => {
     const shuffled = shuffleDeterministic(q.options ?? [], `${pack.id}/${q.id}`);
     const targetLetter = qi % 4; // position index within its block-of-4
     const correctIdx = shuffled.findIndex((o) => o.id === q.correct);
-    if (correctIdx < 0 || shuffled.length < 2) {
-      built.push({
-        q,
-        letters: shuffled.map((o, i) => ({
-          letter: String.fromCharCode(65 + i),
-          text: o.text.kk,
-          correct: o.id === q.correct,
-        })),
-        evidenceHint: "",
-      });
-      return;
-    }
-    // swap the correct option into the target position
+    const canSwap =
+      correctIdx >= 0 &&
+      shuffled.length >= 2 &&
+      targetLetter < shuffled.length &&
+      targetLetter !== correctIdx;
     const arr = [...shuffled];
-    const blockStart = qi - (qi % 4);
-    void blockStart;
-    [arr[correctIdx], arr[targetLetter]] = [arr[targetLetter], arr[correctIdx]];
+    if (canSwap) {
+      // swap the correct option into the target position
+      const tmp = arr[targetLetter];
+      arr[targetLetter] = arr[correctIdx];
+      arr[correctIdx] = tmp;
+    }
     built.push({
       q,
       letters: arr.map((o, i) => ({
         letter: String.fromCharCode(65 + i),
-        text: o.text.kk,
+        text: o.text[lang],
         correct: o.id === q.correct,
       })),
       evidenceHint: "",
@@ -75,7 +71,13 @@ function buildPaperQuestions(pack: Pack): PaperQuestion[] {
 
 export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onClose: () => void }) {
   const d = t(lang);
-  const paper = useMemo(() => buildPaperQuestions(pack), [pack]);
+  const paper = useMemo(() => buildPaperQuestions(pack, lang), [pack, lang]);
+
+  // scoped printing: only the paper sheets print, not the app behind (W11)
+  useEffect(() => {
+    document.body.classList.add("printing-only");
+    return () => document.body.classList.remove("printing-only");
+  }, []);
 
   const numberedText = useMemo(() => {
     const lines: Array<{ id: string; text: string }> = [];
@@ -105,7 +107,7 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
 
   return (
     <div className="fixed inset-0 z-50 bg-background overflow-y-auto oqy-scroll">
-      <div className="max-w-3xl mx-auto p-4 md:p-8 space-y-6">
+      <div className="max-w-3xl mx-auto p-4 md:p-8 space-y-6 print-root">
         <div className="flex items-center justify-between no-print sticky top-0 bg-background/95 backdrop-blur py-2 z-10">
           <h1 className="font-bold text-lg">{d.teacher.printMiniSheet}: {pack.title[lang]}</h1>
           <div className="flex gap-2">
@@ -196,8 +198,9 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
 
         {/* teacher key — separate print page */}
         <div className="print-page bg-card border-2 border-dashed border-ink rounded-lg p-6 space-y-3">
-          <h2 className="font-bold text-lg">
-            🔑 {lang === "kk" ? "МҰҒАЛІМ КІЛТІ" : "КЛЮЧ УЧИТЕЛЯ"} — {pack.title[lang]}
+          <h2 className="font-bold text-lg flex items-center gap-2">
+            <KeyRound className="h-5 w-5" aria-hidden />
+            {lang === "kk" ? "МҰҒАЛІМ КІЛТІ" : "КЛЮЧ УЧИТЕЛЯ"} — {pack.title[lang]}
           </h2>
           <div className="text-sm space-y-1 font-code">
             {paper.map((pq, i) => {
