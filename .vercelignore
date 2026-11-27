@@ -1,0 +1,32 @@
+# .vercelignore — keep the deployment upload lean (app + build inputs only).
+# The Vercel CLI additionally respects .gitignore (node_modules, .next, .env are
+# never uploaded).
+
+# Non-app working directories (research notes, prompts, results, artifacts)
+/research
+/upload
+/submission
+/tool-results
+/download
+/skills
+/examples
+/mini-services
+/tests
+/scripts
+/db
+
+# Local databases (serverless uses the /tmp bootstrap instead)
+/db/*.db
+
+# Logs
+*.log
+dev.out.log
+
+# Presentation / screenshot artifacts (not app assets)
+/final-games.png
+/pitch-script-dialog.png
+/pitch-slide10-hd.png
+/teacher-desktop.png
+
+# Prompt / docs not needed at build time
+/paraq-os-prompt.md
