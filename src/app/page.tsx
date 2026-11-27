@@ -1,5 +1,5 @@
-import { TusinApp } from "@/components/tusin/TusinApp";
+import { OqyLabApp } from "@/components/oqylab/OqyLabApp";
 
 export default function Home() {
-  return <TusinApp />;
+  return <OqyLabApp />;
 }

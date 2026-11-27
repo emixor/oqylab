@@ -1,0 +1,33 @@
+{
+  "students": 500,
+  "questions": 40,
+  "seed": 42,
+  "ts": 1795792041046,
+  "note": "MAE = mean |θ̂ − θ_true| after N questions; mastery threshold θ ≥ 4.5. Deterministic seed; recomputable via `bun run sim`.",
+  "results": [
+    {
+      "policy": "adaptive_evidence",
+      "mae": 0.426,
+      "masteredShare": 0.064,
+      "bias": 0.222
+    },
+    {
+      "policy": "adaptive_answer",
+      "mae": 1.126,
+      "masteredShare": 0.25,
+      "bias": 1.102
+    },
+    {
+      "policy": "fixed",
+      "mae": 0.722,
+      "masteredShare": 0.098,
+      "bias": 0.649
+    },
+    {
+      "policy": "random",
+      "mae": 1.038,
+      "masteredShare": 0.146,
+      "bias": 1.009
+    }
+  ]
+}

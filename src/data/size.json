@@ -1,0 +1,7 @@
+{
+  "gzipKb": 67,
+  "rawKb": 309,
+  "files": 7,
+  "measuredAt": "2026-11-27T15:07:33.962Z",
+  "note": "measured by scripts/measure-size.ts (gzip; dev-mode Turbopack chunks + precached public files — a ceiling, not a production number)"
+}

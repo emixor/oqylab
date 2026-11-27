@@ -1,0 +1,112 @@
+{
+  "ts": 1795792053924,
+  "packs": [
+    {
+      "id": "aral-sea",
+      "ok": true,
+      "positions": {
+        "D": 1
+      }
+    },
+    {
+      "id": "bus-timetable",
+      "ok": true,
+      "positions": {
+        "C": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "golden-man",
+      "ok": true,
+      "positions": {
+        "D": 1
+      }
+    },
+    {
+      "id": "baikonur",
+      "ok": true,
+      "positions": {
+        "C": 1
+      }
+    },
+    {
+      "id": "saiga",
+      "ok": true,
+      "positions": {
+        "B": 2
+      }
+    },
+    {
+      "id": "electricity-bill",
+      "ok": true,
+      "positions": {
+        "A": 1
+      }
+    },
+    {
+      "id": "clinic-schedule",
+      "ok": true,
+      "positions": {
+        "D": 1,
+        "C": 1
+      }
+    },
+    {
+      "id": "canteen-menu",
+      "ok": true,
+      "positions": {
+        "A": 1
+      }
+    },
+    {
+      "id": "school-library",
+      "ok": true,
+      "positions": {
+        "B": 1
+      }
+    },
+    {
+      "id": "charyn",
+      "ok": true,
+      "positions": {
+        "D": 2
+      }
+    },
+    {
+      "id": "aport-apples",
+      "ok": true,
+      "positions": {
+        "D": 1
+      }
+    },
+    {
+      "id": "winter-roads",
+      "ok": true,
+      "positions": {
+        "A": 2
+      }
+    },
+    {
+      "id": "diagnostic-before",
+      "ok": true,
+      "positions": {
+        "C": 1
+      }
+    },
+    {
+      "id": "diagnostic-after",
+      "ok": true,
+      "positions": {
+        "C": 1
+      }
+    }
+  ],
+  "lengthCue": {
+    "totalChoice": 19,
+    "longest": 5,
+    "shortest": 5,
+    "second": 5,
+    "nearest": 3
+  }
+}

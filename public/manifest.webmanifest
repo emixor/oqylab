@@ -1,12 +1,12 @@
 {
-  "name": "Түсін — функциональная грамотность",
-  "short_name": "Түсін",
-  "description": "ИИ, который не читает за тебя — а учит понимать. Бумага, проектор, офлайн.",
+  "name": "OqyLab — Алдымен дәлелде",
+  "short_name": "OqyLab",
+  "description": "PISA-тренажёр чтения с доказательствами. 7–9 класс, Казахстан, офлайн-первый.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6ee",
-  "theme_color": "#0e5f58",
-  "lang": "ru",
+  "background_color": "#f7f2e8",
+  "theme_color": "#15803d",
+  "lang": "kk",
   "icons": [
     {
       "src": "/icon.svg",

@@ -1,35 +1,44 @@
 import type { Metadata, Viewport } from "next";
-import { PT_Sans, PT_Serif } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "next-themes";
 
-// PT Sans / PT Serif: full Cyrillic + Kazakh glyphs (ә ғ қ ң ө ү ұ һ і).
-// Test line rendered in-app: «Қағаз бен қалам — ең сенімді технология».
-const ptSans = PT_Sans({
-  variable: "--font-body",
-  subsets: ["cyrillic", "cyrillic-ext", "latin"],
-  weight: ["400", "700"],
-});
-
-const ptSerif = PT_Serif({
-  variable: "--font-display",
-  subsets: ["cyrillic", "cyrillic-ext", "latin"],
-  weight: ["400", "700"],
-});
+// Self-hosted subsets (cyrillic + cyrillic-ext + latin) via @fontsource —
+// works offline, no build-time network fetch, verifiable in CacheStorage.
+import "@fontsource/golos-text/400.css";
+import "@fontsource/golos-text/500.css";
+import "@fontsource/golos-text/600.css";
+import "@fontsource/golos-text/700.css";
+import "@fontsource/literata/700.css";
+import "@fontsource/literata/800.css";
+import "@fontsource/caveat/600.css";
+import "@fontsource/caveat/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
 
 export const metadata: Metadata = {
-  title: "Түсін — ИИ, который не читает за тебя",
+  title: "OqyLab — Алдымен дәлелде → сосын жауап бер",
   description:
-    "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз. Функциональная грамотность 7–9 класс: бумага, проектор, офлайн. Órleu Hack 2026, кейс 3.",
-  keywords: ["Түсін", "PISA", "функциональная грамотность", "Орлеу хак", "казахский", "чтение"],
+    "Функциональная грамотность чтения 7–9 класс: сначала докажи — потом ответь. PISA-тренажёр с доказательствами, ИИ-репетитор, центр учителя, офлайн-первый. Órleu Hack 2026, кейс 3.",
+  keywords: [
+    "OqyLab",
+    "ОқуЛаб",
+    "PISA",
+    "функциональная грамотность",
+    "Орлеу хак",
+    "чтение",
+    "доказательство",
+  ],
   icons: { icon: "/icon.svg" },
   manifest: "/manifest.webmanifest",
+  applicationName: "OqyLab",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e5f58",
+  themeColor: "#15803d",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -38,12 +47,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html lang="kk" suppressHydrationWarning>
       <body
-        className={`${ptSans.variable} ${ptSerif.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
+        className={`antialiased bg-background text-foreground min-h-screen flex flex-col [font-family:var(--font-sans)]`}
       >
-        {children}
-        <Toaster />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

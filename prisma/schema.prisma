@@ -7,13 +7,115 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// District view (B2G demo): anonymised schools × three skills. NEVER children.
-model SchoolStat {
-  id           Int    @id @default(autoincrement())
-  schoolName   String
-  region       String
-  kind         String // city-ib | city | village
-  skillFind    Float  @default(0)
-  skillInfer   Float  @default(0)
-  skillEvaluate Float @default(0)
+// ============================================================
+// OqyLab v2 — Órleu Hack 2026, Case 3 «Образование: читать и понимать»
+// Append-only schema: v2 fields on Attempt are optional/default-safe.
+// ============================================================
+
+// One graded answer. Client-generated id → idempotent chunked sync.
+model Attempt {
+  id         String   @id // client-generated (uuid)
+  studentId  String
+  textId     String
+  questionId String
+  skill      String // locate | interpret | evaluate
+  level      Int
+  score      Float // 0..1 effScore that fed θ (FIRST graded attempt only)
+  hints      Int
+  answer     String?
+  ts         BigInt
+  // v2 additions (optional, default-safe):
+  outcome      String? // full | almost | partial_guess | evidence_only | wrong
+  evidenceOk   Int? // 0 none | 1 partial/extra | 2 exact set
+  reasonOk     Boolean?
+  confidence   Int? // 1..3 (self-report before checking)
+  firstTry     Boolean @default(true)
+  withHelp     Boolean @default(false)
+  diagnostic   String? // "before" | "after" | null
+  trap         String? // trap tag when a trapped distractor was picked
+  classCode    String?
+  demo         Boolean @default(false)
+
+  @@index([studentId, ts])
+  @@index([classCode, studentId])
+}
+
+// Content bank. data = JSON pack v2 (see src/lib/oqylab/schema.ts).
+model PisaText {
+  id         String   @id
+  data       String // JSON pack v2
+  custom     Boolean  @default(false) // AI Studio drafts
+  diagnostic String? // "before" | "after"
+  passport   String? // JSON provenance: {round, blindSolve, issues, proofread, sources[]}
+  createdAt  DateTime @default(now())
+}
+
+// Zero-network class transfer (W10).
+model ClassRoom {
+  id             String   @id @default(cuid())
+  code           String   @unique // "ABC-123"
+  name           String
+  teacherKeyHash String
+  createdAt      DateTime @default(now())
+}
+
+model ClassPack {
+  id        String   @id @default(cuid())
+  classId   String
+  packId    String
+  createdAt DateTime @default(now())
+
+  @@unique([classId, packId])
+}
+
+// ===== v1 models (kept, per contract) =====
+
+model Student {
+  id        String   @id
+  name      String
+  grade     Int
+  lang      String
+  classId   String?
+  createdAt DateTime @default(now())
+}
+
+model Club {
+  id        String   @id @default(cuid())
+  name      String
+  book      String
+  createdAt DateTime @default(now())
+}
+
+model ClubMessage {
+  id     String @id @default(cuid())
+  clubId String
+  author String
+  body   String
+  ts     BigInt
+}
+
+model ReadingLog {
+  id        String @id @default(cuid())
+  studentId String
+  title     String
+  minutes   Int
+  ts        BigInt
+}
+
+model Quiz {
+  id        String   @id @default(cuid())
+  title     String
+  topic     String
+  lang      String
+  questions String // JSON
+  createdAt DateTime @default(now())
+}
+
+model QuizAttempt {
+  id        String @id @default(cuid())
+  quizId    String
+  studentId String
+  score     Int
+  total     Int
+  ts        BigInt
 }
