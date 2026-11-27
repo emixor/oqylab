@@ -1,5 +1,5 @@
 {
-  "ts": 1795797812736,
+  "ts": 1795807998815,
   "packs": [
     {
       "id": "aral-sea",
@@ -100,13 +100,85 @@
       "positions": {
         "C": 1
       }
+    },
+    {
+      "id": "stove-co",
+      "ok": true,
+      "positions": {
+        "B": 1,
+        "C": 1,
+        "D": 1
+      }
+    },
+    {
+      "id": "water-shutdown",
+      "ok": true,
+      "positions": {
+        "A": 1,
+        "C": 2,
+        "D": 2
+      }
+    },
+    {
+      "id": "heating-bill",
+      "ok": true,
+      "positions": {
+        "D": 1,
+        "C": 1,
+        "A": 2
+      }
+    },
+    {
+      "id": "akimat-fair",
+      "ok": true,
+      "positions": {
+        "D": 1,
+        "A": 2,
+        "C": 1
+      }
+    },
+    {
+      "id": "esil-river",
+      "ok": true,
+      "positions": {
+        "C": 2,
+        "D": 1,
+        "B": 1
+      }
+    },
+    {
+      "id": "phone-ban-letter",
+      "ok": true,
+      "positions": {
+        "C": 1,
+        "A": 1,
+        "B": 1,
+        "D": 2
+      }
+    },
+    {
+      "id": "shop-change",
+      "ok": true,
+      "positions": {
+        "A": 1,
+        "C": 2,
+        "B": 1
+      }
+    },
+    {
+      "id": "coal-week",
+      "ok": true,
+      "positions": {
+        "B": 2,
+        "D": 1
+      }
     }
   ],
   "lengthCue": {
-    "totalChoice": 19,
-    "longest": 5,
-    "shortest": 5,
-    "second": 5,
-    "nearest": 3
+    "totalChoice": 51,
+    "longest": 15,
+    "shortest": 17,
+    "second": 12,
+    "nearest": 7
   }
 }

@@ -10,12 +10,13 @@
 // (Izden + study.gg paper realism).
 // ============================================================
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Lang, Pack, Question } from "@/lib/oqylab/schema";
 import { shuffleDeterministic } from "@/lib/oqylab/engine";
 import { t } from "@/lib/oqylab/i18n";
+import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
-import { KeyRound, Printer, X } from "lucide-react";
+import { KeyRound, Printer, QrCode, X } from "lucide-react";
 
 // A paper question: options in the sheet's own rebalanced order.
 interface PaperQuestion {
@@ -73,6 +74,27 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
   const d = t(lang);
   const paper = useMemo(() => buildPaperQuestions(pack, lang), [pack, lang]);
 
+  // v2.1 — QR pseudonym on the sheet (no name on any server; the QR carries
+  // ONLY an anonymous sheet code — NEVER the answer key)
+  const [sheetNo, setSheetNo] = useState(1);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const payload = `OLPAPER.${pack.id}.${sheetNo}`;
+    QRCode.toDataURL(payload, {
+      margin: 1,
+      width: 160,
+      errorCorrectionLevel: "L",
+    })
+      .then((url) => {
+        if (alive) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [pack.id, sheetNo]);
+
   // scoped printing: only the paper sheets print, not the app behind (W11)
   useEffect(() => {
     document.body.classList.add("printing-only");
@@ -126,6 +148,48 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
             <span>{lang === "kk" ? "Сынып: ________" : "Класс: ________"}</span>
             <span>{lang === "kk" ? "Күні: ________" : "Дата: ________"}</span>
             <span>{lang === "kk" ? "Аты-жөні: ________" : "Фамилия, имя: ________"}</span>
+          </div>
+
+          {/* v2.1 — QR pseudonym: anonymous sheet code, scannable by the teacher phone */}
+          <div className="flex items-start justify-end gap-3">
+            <div className="text-right text-xs text-ink-soft">
+              <p className="font-bold flex items-center gap-1 justify-end">
+                <QrCode className="h-4 w-4" aria-hidden />
+                {lang === "kk" ? "Бүркеншік код (QR)" : "Псевдоним (QR)"}
+              </p>
+              <p>
+                {lang === "kk"
+                  ? "Атың парақта ғана — QR серверге аты жібермейді."
+                  : "Имя только на листе — QR не отправляет имя на сервер."}
+              </p>
+              <p className="mt-1 flex items-center gap-1 justify-end no-print">
+                {lang === "kk" ? "Парақ №:" : "Лист №:"}
+                <button
+                  className="h-8 w-8 rounded-md border-2 border-ink bg-card btn-hard font-code"
+                  onClick={() => setSheetNo(Math.max(1, sheetNo - 1))}
+                  aria-label={lang === "kk" ? "Алдыңғы парақ нөмірі" : "Предыдущий номер листа"}
+                >
+                  −
+                </button>
+                <span className="font-code font-bold w-6 inline-block">{sheetNo}</span>
+                <button
+                  className="h-8 w-8 rounded-md border-2 border-ink bg-card btn-hard font-code"
+                  onClick={() => setSheetNo(Math.min(40, sheetNo + 1))}
+                  aria-label={lang === "kk" ? "Келесі парақ нөмірі" : "Следующий номер листа"}
+                >
+                  +
+                </button>
+              </p>
+            </div>
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={lang === "kk" ? "Парақтың QR коды" : "QR-код листа"}
+                className="w-24 h-24 border-2 border-ink rounded-md bg-white p-1"
+              />
+            ) : (
+              <div className="w-24 h-24 border-2 border-dashed border-ink rounded-md" aria-hidden />
+            )}
           </div>
 
           <h2 className="font-bold text-xl text-center">{pack.title[lang]}</h2>

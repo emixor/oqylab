@@ -31,13 +31,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  Award,
   BookOpen,
   BookMarked,
   Brain,
   GraduationCap,
+  HeartHandshake,
   HelpCircle,
   Home,
   Layers,
+  MapPin,
   Monitor,
   Moon,
   MoreHorizontal,
@@ -45,6 +48,7 @@ import {
   Plane,
   PlaneLanding,
   ScrollText,
+  Sparkles,
   Sun,
   UserRound,
   Users,
@@ -54,6 +58,7 @@ import {
 import sizeData from "@/data/size.json";
 import { APP_VERSION } from "@/lib/oqylab/version";
 import { useOfflineReady, useOnline } from "./shared/useOfflineReady";
+import { AirplaneToggle, ProfileSlots } from "./shared/ShellExtras";
 import { ReadingTab } from "./reading/ReadingTab";
 import { TeacherTab } from "./teacher/TeacherTab";
 import { PitchTab } from "./pitch/PitchTab";
@@ -62,6 +67,11 @@ import { QuizzesTab } from "./quizzes/QuizzesTab";
 import { TutorTab } from "./tutor/TutorTab";
 import { NameLabTab } from "./namelab/NameLabTab";
 import { InstallTab } from "./install/InstallTab";
+import { HallTab } from "./hall/HallTab";
+import { FamilyTab } from "./family/FamilyTab";
+import { GamesTab } from "./games/GamesTab";
+import { DistrictTab } from "./district/DistrictTab";
+import { JuryTab } from "./jury/JuryTab";
 
 export type TabId =
   | "reading"
@@ -71,7 +81,12 @@ export type TabId =
   | "teacher"
   | "namelab"
   | "install"
-  | "pitch";
+  | "pitch"
+  | "hall"
+  | "family"
+  | "games"
+  | "district"
+  | "jury";
 
 const TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; primary?: boolean }> = [
   { id: "reading", icon: BookOpen, primary: true },
@@ -79,9 +94,14 @@ const TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>
   { id: "quizzes", icon: Layers, primary: true },
   { id: "tutor", icon: Brain, primary: true },
   { id: "teacher", icon: GraduationCap, primary: true },
+  { id: "hall", icon: Monitor },
+  { id: "games", icon: Sparkles },
+  { id: "family", icon: HeartHandshake },
+  { id: "district", icon: MapPin },
   { id: "namelab", icon: BookMarked },
   { id: "install", icon: HelpCircle },
   { id: "pitch", icon: Presentation, primary: true },
+  { id: "jury", icon: Award },
 ];
 
 function tabLabel(id: TabId, lang: Lang): string {
@@ -315,6 +335,16 @@ export function OqyLabApp() {
         return <InstallTab />;
       case "pitch":
         return <PitchTab />;
+      case "hall":
+        return <HallTab />;
+      case "family":
+        return <FamilyTab />;
+      case "games":
+        return <GamesTab />;
+      case "district":
+        return <DistrictTab />;
+      case "jury":
+        return <JuryTab />;
     }
   }, [tab]);
 
@@ -363,8 +393,17 @@ export function OqyLabApp() {
               </span>
             </button>
             <span className="hand-note text-base hidden lg:inline ml-2">{d.tagline}</span>
-            <div className="ml-auto flex items-center gap-2">
+            {/* v2.1 — the product manifesto (kk/ru), visible on every screen */}
+            <span
+              className="hidden md:block ml-1 text-[11px] font-semibold text-ink-faint max-w-[220px] leading-tight"
+              lang="kk"
+            >
+              {d.manifesto.kk}
+            </span>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-w-full">
               {offlinePill}
+              <AirplaneToggle lang={lang} />
+              <ProfileSlots lang={lang} />
               <ProfileMenu lang={lang} onSwitch={resetProfile} />
               <button
                 onClick={() => setLang(lang === "kk" ? "ru" : "kk")}

@@ -13,7 +13,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Block, Lang, Pack } from "@/lib/oqylab/schema";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Volume2, Square } from "lucide-react";
+import { Volume2, Square, BookOpen, X } from "lucide-react";
+import { smartSentence, SMART_STRINGS, type SmartLevel } from "@/lib/oqylab/smartread";
+import { findGloss, GLOSSARY_STRINGS, type GlossEntry } from "@/lib/oqylab/glossary";
+import { useOqyX } from "@/lib/oqylab/xstore";
 
 export interface TextReaderProps {
   pack: Pack;
@@ -24,6 +27,10 @@ export interface TextReaderProps {
   correctIds?: string[] | null; // green after proven
   wrongIds?: string[] | null; // red after wrong evidence check
   disabled?: boolean;
+  /** v2.1 — SmartRead complexity (1 basic / 2 standard / 3 advanced); default 2 */
+  smartLevel?: SmartLevel;
+  /** v2.1 — dictionary mode: tappable words inside prose sentences */
+  dictMode?: boolean;
 }
 
 function unitState(
@@ -47,7 +54,7 @@ const stateClasses: Record<string, string> = {
   wrong: "bg-coral/15 border-b-2 border-coral line-through decoration-coral/60 cursor-pointer",
 };
 
-export function TextReader({ pack, lang, selected, onToggle, revealEvidence, correctIds, wrongIds, disabled }: TextReaderProps) {
+export function TextReader({ pack, lang, selected, onToggle, revealEvidence, correctIds, wrongIds, disabled, smartLevel = 2, dictMode = false }: TextReaderProps) {
   const reveal = useMemo(() => new Set(revealEvidence ?? []), [revealEvidence]);
   const correct = useMemo(() => new Set(correctIds ?? []), [correctIds]);
   const wrong = useMemo(() => new Set(wrongIds ?? []), [wrongIds]);
@@ -82,6 +89,8 @@ export function TextReader({ pack, lang, selected, onToggle, revealEvidence, cor
           reveal={reveal}
           correct={correct}
           wrong={wrong}
+          smartLevel={smartLevel}
+          dictMode={dictMode}
         />
       ))}
     </div>
@@ -96,6 +105,8 @@ function BlockView({
   reveal,
   correct,
   wrong,
+  smartLevel,
+  dictMode,
 }: {
   block: Block;
   lang: Lang;
@@ -110,6 +121,8 @@ function BlockView({
   reveal: Set<string>;
   correct: Set<string>;
   wrong: Set<string>;
+  smartLevel: SmartLevel;
+  dictMode: boolean;
 }) {
   if (block.type === "prose") {
     return (
@@ -121,13 +134,20 @@ function BlockView({
           <p className="text-read">
             {block.sentences.map((s, i) => {
               const st = unitState(s.sid, selected, reveal, correct, wrong);
+              const raw = s.text[lang];
+              const text =
+                smartLevel === 1 ? smartSentence(raw, lang, 1) : raw;
               return (
                 <span key={s.sid}>
                   <span
                     {...toggleProps(s.sid)}
                     className={`transition-colors ${st ? stateClasses[st] : "cursor-pointer hover:bg-marker-soft/60 rounded-sm"} px-0.5`}
                   >
-                    {s.text[lang]}
+                    {dictMode ? (
+                      <WordsWithGloss text={text} lang={lang} />
+                    ) : (
+                      text
+                    )}
                   </span>
                   {i < block.sentences.length - 1 ? " " : ""}
                 </span>
@@ -252,6 +272,70 @@ function BlockView({
         </div>
       </div>
     </figure>
+  );
+}
+
+// ---------- v2.1: dictionary words inside a sentence ----------
+
+function WordsWithGloss({ text, lang }: { text: string; lang: Lang }) {
+  const tapWord = useOqyX((s) => s.tapWord);
+  const [gloss, setGloss] = useState<{ word: string; entry: GlossEntry } | null>(null);
+  const parts = text.split(/(\s+)/);
+  return (
+    <>
+      {parts.map((w, i) =>
+        /[\p{L}]/u.test(w) ? (
+          <span
+            key={i}
+            className="cursor-help underline decoration-dotted decoration-ink-faint underline-offset-4 hover:bg-marker-soft rounded-sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              const found = findGloss(w);
+              tapWord(w, lang);
+              if (found) setGloss({ word: w, entry: found });
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                const found = findGloss(w);
+                tapWord(w, lang);
+                if (found) setGloss({ word: w, entry: found });
+              }
+            }}
+          >
+            {w}
+          </span>
+        ) : (
+          <span key={i}>{w}</span>
+        )
+      )}
+      {gloss && (
+        <span
+          className="block mt-2 rounded-lg border-2 border-ink bg-paper-deep p-3 text-sm"
+          role="note"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <span className="flex items-center gap-2 font-bold">
+            <BookOpen className="h-4 w-4" aria-hidden />
+            {gloss.entry[lang].word}
+            <button
+              className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md border-2 border-ink bg-card btn-hard"
+              onClick={() => setGloss(null)}
+              aria-label={GLOSSARY_STRINGS[lang].close}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </span>
+          <span className="mt-1 block">{gloss.entry[lang].gloss}</span>
+          <span className="mt-1 block italic text-ink-soft">
+            {GLOSSARY_STRINGS[lang].example}: {gloss.entry[lang].example}
+          </span>
+        </span>
+      )}
+    </>
   );
 }
 

@@ -41,6 +41,10 @@ import {
   X,
 } from "lucide-react";
 import { TextReader, ReadAloud } from "./TextReader";
+import { SMART_STRINGS } from "@/lib/oqylab/smartread";
+import { GLOSSARY_STRINGS } from "@/lib/oqylab/glossary";
+import { useOqyX } from "@/lib/oqylab/xstore";
+import { buildProofCard, PROOF_STRINGS } from "@/lib/oqylab/proofcard";
 import { QuestionRunner, type QDoneResult } from "./QuestionRunner";
 import { QRShare } from "../shared/QRShare";
 import { OfflineDemo } from "./OfflineDemo";
@@ -99,6 +103,12 @@ export function ReadingTab() {
   const [paperPack, setPaperPack] = useState<Pack | null>(null);
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
+  // v2.1 — proof card dialog
+  const [proofOpen, setProofOpen] = useState(false);
+  // v2.1 — offline reading aids: SmartRead level (persisted) + tap dictionary
+  const smartLevel = useOqyX((s) => s.smartLevel);
+  const setSmart = useOqyX((s) => s.setSmart);
+  const [dictMode, setDictMode] = useState(false);
   // ?class=ABC-123 deep link (W10): prefill the join dialog once
   const deepClass =
     typeof window !== "undefined"
@@ -271,6 +281,35 @@ export function ReadingTab() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
 
+    // v2.1 — proof card from the first PROVEN answer (evidenceOk === 2)
+    const provenAttempt = textAttempts.find(
+      (a) => a.evidenceOk === 2 && pack?.questions.find((q) => q.id === a.questionId)
+    );
+    const provenQuestion = provenAttempt
+      ? pack?.questions.find((q) => q.id === provenAttempt.questionId)
+      : undefined;
+    const proofCardData =
+      pack && provenQuestion && provenAttempt
+        ? buildProofCard(
+            pack,
+            provenQuestion,
+            provenQuestion.acceptedEvidenceSets?.[0] ?? [],
+            profile?.identity ?? "student"
+          )
+        : null;
+    const addProofCard = useOqyX.getState().addProofCard;
+    const openProofCard = () => {
+      if (proofCardData && provenQuestion) {
+        addProofCard({
+          packId: result.packId,
+          questionId: provenQuestion.id,
+          evidenceSids: proofCardData.lines.map((l) => l.sid),
+          createdTs: Date.now(),
+        });
+      }
+      setProofOpen(true);
+    };
+
     return (
       <div className="space-y-4 pb-8">
         <div className="text-center space-y-2 pt-2">
@@ -406,7 +445,62 @@ export function ReadingTab() {
             <QrCode className="h-4 w-4 mr-2" aria-hidden />
             {d.reading.shareProgress}
           </Button>
+          {proofCardData && (
+            <Button variant="outline" className="btn-hard bg-card min-h-12" onClick={openProofCard}>
+              <FileText className="h-4 w-4 mr-2" aria-hidden />
+              {PROOF_STRINGS[lang].title}
+            </Button>
+          )}
         </div>
+
+        {/* v2.1 — proof card: only the evidence the student proved */}
+        <Dialog open={proofOpen} onOpenChange={setProofOpen}>
+          <DialogContent className="max-w-md print-root">
+            <DialogHeader>
+              <DialogTitle>{proofCardData?.title[lang]}</DialogTitle>
+              <DialogDescription>{PROOF_STRINGS[lang].subtitle}</DialogDescription>
+            </DialogHeader>
+            {proofCardData && (
+              <div className="print-page rounded-lg border-2 border-ink bg-card p-4 space-y-3">
+                {proofCardData.lines.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    {PROOF_STRINGS[lang].empty}
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {proofCardData.lines.map((l) => (
+                      <li
+                        key={l.sid}
+                        className="text-read rounded-md bg-marker-soft/50 border-l-4 border-amber-ink px-3 py-2"
+                      >
+                        {l.text[lang]}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="hand-note text-lg text-center pt-1">{proofCardData.footer[lang]}</p>
+                <p className="font-code text-xs text-muted-foreground text-center">
+                  {proofCardData.tag} · {proofCardData.date}
+                </p>
+              </div>
+            )}
+            <DialogFooter className="flex-row gap-2 no-print">
+              <Button
+                variant="outline"
+                className="btn-hard bg-card flex-1 min-h-11"
+                onClick={() => setProofOpen(false)}
+              >
+                {PROOF_STRINGS[lang].close}
+              </Button>
+              <Button
+                className="btn-hard bg-primary text-primary-foreground flex-1 min-h-11"
+                onClick={() => window.print()}
+              >
+                {PROOF_STRINGS[lang].print}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <QRShare
           d={d}
@@ -474,6 +568,39 @@ export function ReadingTab() {
           />
         </div>
 
+        {/* v2.1 — SmartRead slider + tap dictionary (offline aids) */}
+        <div className="flex flex-wrap items-center gap-1.5 no-print">
+          <span className="text-xs font-semibold text-ink-soft mr-1">
+            {SMART_STRINGS[lang].title}:
+          </span>
+          {([1, 2, 3] as const).map((lvl) => (
+            <button
+              key={lvl}
+              onClick={() => setSmart(lvl)}
+              aria-pressed={smartLevel === lvl}
+              className={`btn-hard rounded-lg px-3 min-h-11 text-sm font-semibold border-2 border-ink ${
+                smartLevel === lvl ? "bg-primary text-primary-foreground" : "bg-card"
+              }`}
+            >
+              {lvl === 1
+                ? SMART_STRINGS[lang].basic
+                : lvl === 2
+                  ? SMART_STRINGS[lang].standard
+                  : SMART_STRINGS[lang].advanced}
+            </button>
+          ))}
+          <button
+            onClick={() => setDictMode(!dictMode)}
+            aria-pressed={dictMode}
+            className={`btn-hard rounded-lg px-3 min-h-11 text-sm font-semibold border-2 border-ink ml-auto flex items-center gap-1.5 ${
+              dictMode ? "bg-secondary" : "bg-card"
+            }`}
+          >
+            <BookOpen className="h-4 w-4" aria-hidden />
+            {GLOSSARY_STRINGS[lang].title}
+          </button>
+        </div>
+
         <TextReader
           pack={activePack}
           lang={lang}
@@ -481,6 +608,8 @@ export function ReadingTab() {
           onToggle={toggleUnit}
           revealEvidence={reveal}
           disabled={session.phase === "done"}
+          smartLevel={smartLevel}
+          dictMode={dictMode}
         />
 
         <div className="md:sticky md:bottom-4 z-10">

@@ -6,6 +6,8 @@
 // useOfflineReady); the SW state row reports the actual
 // controller; the size number comes from the build measurement
 // (src/data/size.json) and shows "—" until measured.
+// v2.1: USB-courier — export/import progress as a file for the
+// schools that are offline for weeks (флешка-курьер).
 // ============================================================
 
 import { useEffect, useState } from "react";
@@ -15,6 +17,14 @@ import { useOqyLab } from "@/lib/oqylab/store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import sizeData from "@/data/size.json";
 import { useOfflineReady, useOnline } from "../shared/useOfflineReady";
+import {
+  exportUsb,
+  importUsb,
+  mergeUsb,
+  USB_STRINGS,
+} from "@/lib/oqylab/usbsync";
+import type { UsbPayload } from "@/lib/oqylab/usbsync";
+import { HardDriveDownload, HardDriveUpload } from "lucide-react";
 import {
   Monitor,
   PackageCheck,
@@ -27,10 +37,39 @@ import {
 
 export function InstallTab() {
   const profile = useOqyLab((s) => s.profile);
+  const theta = useOqyLab((s) => s.theta);
+  const attempts = useOqyLab((s) => s.attempts);
+  const diagnosticBefore = useOqyLab((s) => s.diagnosticBefore);
+  const diagnosticAfter = useOqyLab((s) => s.diagnosticAfter);
   const lang: Lang = profile?.lang ?? "kk";
   const d = t(lang);
   const online = useOnline();
   const offlineState = useOfflineReady();
+  const [usbMsg, setUsbMsg] = useState("");
+
+  const USBExport = () =>
+    exportUsb({
+      tag: profile?.identity ?? "student",
+      profile: profile
+        ? {
+            name: profile.name,
+            grade: profile.grade,
+            lang: profile.lang,
+            identity: profile.identity,
+          }
+        : null,
+      theta,
+      attempts: attempts.map((a) => ({
+        id: a.id,
+        textId: a.textId,
+        questionId: a.questionId,
+        skill: a.skill,
+        score: a.score,
+        ts: a.ts,
+        outcome: a.outcome,
+      })),
+      diagnostics: { before: diagnosticBefore, after: diagnosticAfter },
+    });
 
   const [swState, setSwState] = useState<"checking" | "active" | "none">("checking");
   useEffect(() => {
@@ -187,6 +226,81 @@ export function InstallTab() {
             )}
           </span>
           <span className="text-xs text-muted-foreground">{d.install.sizeNote}</span>
+        </CardContent>
+      </Card>
+
+      {/* v2.1 — USB courier: progress on a flash drive */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <HardDriveDownload className="h-4 w-4 text-primary" aria-hidden />{" "}
+            {USB_STRINGS[lang].title}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">{USB_STRINGS[lang].subtitle}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => {
+                const s = USBExport();
+                if (!s) return;
+                const blob = new Blob([s], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `oqylab-${profile?.identity ?? "student"}.oqy.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                setUsbMsg(USB_STRINGS[lang].copied);
+              }}
+              className="btn-hard rounded-lg px-4 min-h-11 font-semibold bg-primary text-primary-foreground flex items-center gap-1.5"
+            >
+              <HardDriveDownload className="h-4 w-4" aria-hidden /> {USB_STRINGS[lang].export}
+            </button>
+            <label className="btn-hard rounded-lg px-4 min-h-11 font-semibold bg-card flex items-center gap-1.5 cursor-pointer">
+              <HardDriveUpload className="h-4 w-4" aria-hidden /> {USB_STRINGS[lang].import}
+              <input
+                type="file"
+                accept=".json,.oqy"
+                className="sr-only"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  try {
+                    const text = await f.text();
+                    const res = importUsb(text);
+                    if (!res.ok) {
+                      setUsbMsg(
+                        res.error === "BAD_CRC"
+                          ? USB_STRINGS[lang].badCrc
+                          : res.error === "BAD_VERSION"
+                            ? USB_STRINGS[lang].badVersion
+                            : USB_STRINGS[lang].badFormat
+                      );
+                      return;
+                    }
+                    const merged = mergeUsb(
+                      { theta: theta, attempts: attempts },
+                      res.payload as UsbPayload
+                    );
+                    setUsbMsg(
+                      `${USB_STRINGS[lang].merged}: ${merged.attempts.length}` +
+                        (merged.conflicts > 0
+                          ? ` · ${USB_STRINGS[lang].conflicts}: ${merged.conflicts}`
+                          : "")
+                    );
+                  } catch {
+                    setUsbMsg(USB_STRINGS[lang].badFormat);
+                  }
+                }}
+              />
+            </label>
+          </div>
+          {usbMsg && (
+            <p className="text-sm font-semibold text-success font-code" aria-live="polite">
+              {usbMsg}
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>

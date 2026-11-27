@@ -57,6 +57,8 @@ import { ScanPanel, type ScannedLearner } from "./ScanPanel";
 import { ClassPanel } from "./ClassPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { StudioPanel } from "./StudioPanel";
+import { OmrPanel } from "./OmrPanel";
+import { PairsPanel } from "./PairsPanel";
 
 // ---------- uniform learner pipeline ----------
 
@@ -580,6 +582,12 @@ export function TeacherTab() {
 
       {/* insights */}
       <InsightsPanel lang={lang} learners={learners} allAttempts={allAttempts} />
+
+      {/* v2.1 — OMR paper grading station (deterministic, no neural net) */}
+      <OmrPanel />
+
+      {/* v2.1 — KomekPeer complementary pairs from the demo class */}
+      <PairsPanel />
 
       {/* AI Studio v2 */}
       <StudioPanel lang={lang} />

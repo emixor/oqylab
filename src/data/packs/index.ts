@@ -20,6 +20,17 @@ import { aportApples } from "./aport-apples";
 import { winterRoads } from "./winter-roads";
 import { diagnosticBefore } from "./diagnostic-before";
 import { diagnosticAfter } from "./diagnostic-after";
+// v2.1 additions — mandatory Órleu-Hack plots (stove/CO safety, water
+// shutdown, heating bill, akimat fair, Esil essay, phone-ban letter)
+// + math-in-text pair (shop change, weekly coal).
+import { stoveCo } from "./stove-co";
+import { waterShutdown } from "./water-shutdown";
+import { heatingBill } from "./heating-bill";
+import { akimatFair } from "./akimat-fair";
+import { esilRiver } from "./esil-river";
+import { phoneBanLetter } from "./phone-ban-letter";
+import { shopChange } from "./shop-change";
+import { coalWeek } from "./coal-week";
 
 const RAW_PACKS: unknown[] = [
   aralSea,
@@ -36,6 +47,14 @@ const RAW_PACKS: unknown[] = [
   winterRoads,
   diagnosticBefore,
   diagnosticAfter,
+  stoveCo,
+  waterShutdown,
+  heatingBill,
+  akimatFair,
+  esilRiver,
+  phoneBanLetter,
+  shopChange,
+  coalWeek,
 ];
 
 /** Raw candidates before validation — scripts/validate-packs.ts re-runs
