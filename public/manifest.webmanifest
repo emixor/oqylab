@@ -1,0 +1,18 @@
+{
+  "name": "Түсін — функциональная грамотность",
+  "short_name": "Түсін",
+  "description": "ИИ, который не читает за тебя — а учит понимать. Бумага, проектор, офлайн.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#0e5f58",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

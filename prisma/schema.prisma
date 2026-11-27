@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// District view (B2G demo): anonymised schools × three skills. NEVER children.
+model SchoolStat {
+  id           Int    @id @default(autoincrement())
+  schoolName   String
+  region       String
+  kind         String // city-ib | city | village
+  skillFind    Float  @default(0)
+  skillInfer   Float  @default(0)
+  skillEvaluate Float @default(0)
+}
