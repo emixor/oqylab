@@ -1,0 +1,380 @@
+{
+ "beats": [
+  {
+   "id": "b01_hook",
+   "narr": 12.82,
+   "D_target": 13.47,
+   "frames": 404,
+   "dur": 13.466666666666667,
+   "pad_dur": 13.466667,
+   "wav": "audio/b01_hook.wav",
+   "images": [
+    "pitch_s01"
+   ],
+   "img_frames": [
+    404
+   ]
+  },
+  {
+   "id": "b02_problem",
+   "narr": 15.74,
+   "D_target": 16.39,
+   "frames": 492,
+   "dur": 16.4,
+   "pad_dur": 16.4,
+   "wav": "audio/b02_problem.wav",
+   "images": [
+    "pitch_s02"
+   ],
+   "img_frames": [
+    492
+   ]
+  },
+  {
+   "id": "b03_solution",
+   "narr": 14.64,
+   "D_target": 15.290000000000001,
+   "frames": 459,
+   "dur": 15.3,
+   "pad_dur": 15.3,
+   "wav": "audio/b03_solution.wav",
+   "images": [
+    "pitch_s04"
+   ],
+   "img_frames": [
+    459
+   ]
+  },
+  {
+   "id": "b04_demo_student",
+   "narr": 14.06,
+   "D_target": 14.71,
+   "frames": 441,
+   "dur": 14.7,
+   "pad_dur": 14.7,
+   "wav": "audio/b04_demo_student.wav",
+   "images": [
+    "demo01_evidence",
+    "demo02_answer",
+    "demo03_wrong",
+    "demo04_hint",
+    "demo05_prove",
+    "demo06_stamp"
+   ],
+   "img_frames": [
+    74,
+    74,
+    74,
+    73,
+    73,
+    73
+   ]
+  },
+  {
+   "id": "b05_wifi_off",
+   "narr": 15.41,
+   "D_target": 16.06,
+   "frames": 482,
+   "dur": 16.066666666666666,
+   "pad_dur": 16.066667,
+   "wav": "audio/b05_wifi_off.wav",
+   "images": [
+    "offline_airplane",
+    "pitch_s07"
+   ],
+   "img_frames": [
+    241,
+    241
+   ]
+  },
+  {
+   "id": "b06_demo_teacher",
+   "narr": 8.71,
+   "D_target": 9.360000000000001,
+   "frames": 281,
+   "dur": 9.366666666666667,
+   "pad_dur": 9.366667,
+   "wav": "audio/b06_demo_teacher.wav",
+   "images": [
+    "teacher_class",
+    "teacher_plan"
+   ],
+   "img_frames": [
+    141,
+    140
+   ]
+  },
+  {
+   "id": "b07_features",
+   "narr": 12.91,
+   "D_target": 13.56,
+   "frames": 407,
+   "dur": 13.566666666666666,
+   "pad_dur": 13.566667,
+   "wav": "audio/b07_features.wav",
+   "images": [
+    "feat_hall",
+    "feat_clubs",
+    "feat_quizzes",
+    "feat_tutor",
+    "feat_family",
+    "feat_district",
+    "feat_games"
+   ],
+   "img_frames": [
+    59,
+    58,
+    58,
+    58,
+    58,
+    58,
+    58
+   ]
+  },
+  {
+   "id": "b08_tech",
+   "narr": 23.04,
+   "D_target": 23.689999999999998,
+   "frames": 711,
+   "dur": 23.7,
+   "pad_dur": 23.7,
+   "wav": "audio/b08_tech.wav",
+   "images": [
+    "pitch_s08",
+    "pitch_s09"
+   ],
+   "img_frames": [
+    356,
+    355
+   ]
+  },
+  {
+   "id": "b09_team",
+   "narr": 12.41,
+   "D_target": 13.06,
+   "frames": 392,
+   "dur": 13.066666666666666,
+   "pad_dur": 13.066667,
+   "wav": "audio/b09_team.wav",
+   "images": [
+    "pitch_s10"
+   ],
+   "img_frames": [
+    392
+   ]
+  },
+  {
+   "id": "b10_final",
+   "narr": 10.25,
+   "D_target": 12.05,
+   "frames": 362,
+   "dur": 12.066666666666666,
+   "pad_dur": 12.066667,
+   "wav": "audio/b10_final.wav",
+   "images": [
+    "final_qr"
+   ],
+   "img_frames": [
+    362
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "idx": 0,
+   "beat": "b01_hook",
+   "image": "shots/pitch_s01.png",
+   "frames": 404,
+   "dur": 13.466666666666667,
+   "zoom": "in"
+  },
+  {
+   "idx": 1,
+   "beat": "b02_problem",
+   "image": "shots/pitch_s02.png",
+   "frames": 492,
+   "dur": 16.4,
+   "zoom": "out"
+  },
+  {
+   "idx": 2,
+   "beat": "b03_solution",
+   "image": "shots/pitch_s04.png",
+   "frames": 459,
+   "dur": 15.3,
+   "zoom": "in"
+  },
+  {
+   "idx": 3,
+   "beat": "b04_demo_student",
+   "image": "shots/demo01_evidence.png",
+   "frames": 74,
+   "dur": 2.466666666666667,
+   "zoom": "out"
+  },
+  {
+   "idx": 4,
+   "beat": "b04_demo_student",
+   "image": "shots/demo02_answer.png",
+   "frames": 74,
+   "dur": 2.466666666666667,
+   "zoom": "in"
+  },
+  {
+   "idx": 5,
+   "beat": "b04_demo_student",
+   "image": "shots/demo03_wrong.png",
+   "frames": 74,
+   "dur": 2.466666666666667,
+   "zoom": "out"
+  },
+  {
+   "idx": 6,
+   "beat": "b04_demo_student",
+   "image": "shots/demo04_hint.png",
+   "frames": 73,
+   "dur": 2.433333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 7,
+   "beat": "b04_demo_student",
+   "image": "shots/demo05_prove.png",
+   "frames": 73,
+   "dur": 2.433333333333333,
+   "zoom": "out"
+  },
+  {
+   "idx": 8,
+   "beat": "b04_demo_student",
+   "image": "shots/demo06_stamp.png",
+   "frames": 73,
+   "dur": 2.433333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 9,
+   "beat": "b05_wifi_off",
+   "image": "shots/offline_airplane.png",
+   "frames": 241,
+   "dur": 8.033333333333333,
+   "zoom": "out"
+  },
+  {
+   "idx": 10,
+   "beat": "b05_wifi_off",
+   "image": "shots/pitch_s07.png",
+   "frames": 241,
+   "dur": 8.033333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 11,
+   "beat": "b06_demo_teacher",
+   "image": "shots/teacher_class.png",
+   "frames": 141,
+   "dur": 4.7,
+   "zoom": "out"
+  },
+  {
+   "idx": 12,
+   "beat": "b06_demo_teacher",
+   "image": "shots/teacher_plan.png",
+   "frames": 140,
+   "dur": 4.666666666666667,
+   "zoom": "in"
+  },
+  {
+   "idx": 13,
+   "beat": "b07_features",
+   "image": "shots/feat_hall.png",
+   "frames": 59,
+   "dur": 1.9666666666666666,
+   "zoom": "out"
+  },
+  {
+   "idx": 14,
+   "beat": "b07_features",
+   "image": "shots/feat_clubs.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 15,
+   "beat": "b07_features",
+   "image": "shots/feat_quizzes.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "out"
+  },
+  {
+   "idx": 16,
+   "beat": "b07_features",
+   "image": "shots/feat_tutor.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 17,
+   "beat": "b07_features",
+   "image": "shots/feat_family.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "out"
+  },
+  {
+   "idx": 18,
+   "beat": "b07_features",
+   "image": "shots/feat_district.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "in"
+  },
+  {
+   "idx": 19,
+   "beat": "b07_features",
+   "image": "shots/feat_games.png",
+   "frames": 58,
+   "dur": 1.9333333333333333,
+   "zoom": "out"
+  },
+  {
+   "idx": 20,
+   "beat": "b08_tech",
+   "image": "shots/pitch_s08.png",
+   "frames": 356,
+   "dur": 11.866666666666667,
+   "zoom": "in"
+  },
+  {
+   "idx": 21,
+   "beat": "b08_tech",
+   "image": "shots/pitch_s09.png",
+   "frames": 355,
+   "dur": 11.833333333333334,
+   "zoom": "out"
+  },
+  {
+   "idx": 22,
+   "beat": "b09_team",
+   "image": "shots/pitch_s10.png",
+   "frames": 392,
+   "dur": 13.066666666666666,
+   "zoom": "in"
+  },
+  {
+   "idx": 23,
+   "beat": "b10_final",
+   "image": "shots/final_qr.png",
+   "frames": 362,
+   "dur": 12.066666666666666,
+   "zoom": "out"
+  }
+ ],
+ "total_frames": 4431,
+ "total_dur": 147.7,
+ "vfade_out_st": 146.9,
+ "afade_out_st": 147.1
+}

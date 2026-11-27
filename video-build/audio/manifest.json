@@ -1,0 +1,65 @@
+{
+  "beats": [
+    {
+      "id": "b01_hook",
+      "mp3": "audio/b01_hook.mp3",
+      "wav": "audio/b01_hook.wav",
+      "duration": 12.816
+    },
+    {
+      "id": "b02_problem",
+      "mp3": "audio/b02_problem.mp3",
+      "wav": "audio/b02_problem.wav",
+      "duration": 15.744
+    },
+    {
+      "id": "b03_solution",
+      "mp3": "audio/b03_solution.mp3",
+      "wav": "audio/b03_solution.wav",
+      "duration": 14.64
+    },
+    {
+      "id": "b04_demo_student",
+      "mp3": "audio/b04_demo_student.mp3",
+      "wav": "audio/b04_demo_student.wav",
+      "duration": 14.064
+    },
+    {
+      "id": "b05_wifi_off",
+      "mp3": "audio/b05_wifi_off.mp3",
+      "wav": "audio/b05_wifi_off.wav",
+      "duration": 15.408
+    },
+    {
+      "id": "b06_demo_teacher",
+      "mp3": "audio/b06_demo_teacher.mp3",
+      "wav": "audio/b06_demo_teacher.wav",
+      "duration": 8.712
+    },
+    {
+      "id": "b07_features",
+      "mp3": "audio/b07_features.mp3",
+      "wav": "audio/b07_features.wav",
+      "duration": 12.912
+    },
+    {
+      "id": "b08_tech",
+      "mp3": "audio/b08_tech.mp3",
+      "wav": "audio/b08_tech.wav",
+      "duration": 23.04
+    },
+    {
+      "id": "b09_team",
+      "mp3": "audio/b09_team.mp3",
+      "wav": "audio/b09_team.wav",
+      "duration": 12.408
+    },
+    {
+      "id": "b10_final",
+      "mp3": "audio/b10_final.mp3",
+      "wav": "audio/b10_final.wav",
+      "duration": 10.248
+    }
+  ],
+  "total_speech_sec": 139.992
+}

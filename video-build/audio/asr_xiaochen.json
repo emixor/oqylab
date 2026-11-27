@@ -1,0 +1,14 @@
+{
+  "created": 1795812670,
+  "id": "20261128045109b8277e7415e1494d",
+  "request_id": "20261128045109b8277e7415e1494d",
+  "text": "In Taman, Tamak in Mac Tanac Tanac.",
+  "usage": {
+    "completion_tokens": 14,
+    "prompt_tokens": 160,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 174
+  }
+}

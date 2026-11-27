@@ -1,0 +1,14 @@
+{
+  "created": 1795812703,
+  "id": "20261128045143c5a12027d3624008",
+  "request_id": "20261128045143c5a12027d3624008",
+  "text": "Hello world, this is a simple English test of the speech system.",
+  "usage": {
+    "completion_tokens": 15,
+    "prompt_tokens": 129,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "total_tokens": 144
+  }
+}
