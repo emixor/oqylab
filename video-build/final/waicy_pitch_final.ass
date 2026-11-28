@@ -1,0 +1,74 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,46,&H00FFFFFF,&H00FFFFFF,&H8A000000,&H96000000,-1,0,0,0,100,100,0,0,4,4,1.4,2,150,150,40,1
+Style: CapKK,DejaVu Sans,42,&H00FFE9C8,&H00FFFFFF,&H8A000000,&H96000000,-1,0,0,0,100,100,0,0,4,3.6,1.3,2,150,150,86,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.48,0:00:03.60,Cap,,0,0,0,,{\fad(130,120)}prove it first then answer team the
+Dialogue: 0,0:00:03.44,0:00:06.08,Cap,,0,0,0,,{\fad(130,120)}valkyries for waisi twenty twenty six
+Dialogue: 0,0:00:06.89,0:00:10.09,Cap,,0,0,0,,{\fad(130,120)}The problem In PISA twenty twenty five
+Dialogue: 0,0:00:09.93,0:00:12.09,Cap,,0,0,0,,{\fad(130,120)}only thirty six percent of fifteen year
+Dialogue: 0,0:00:11.93,0:00:14.01,Cap,,0,0,0,,{\fad(130,120)}olds in Kazakhstan reached the baseline
+Dialogue: 0,0:00:13.85,0:00:17.61,Cap,,0,0,0,,{\fad(130,120)}level in reading below the OECD average
+Dialogue: 0,0:00:17.85,0:00:19.69,Cap,,0,0,0,,{\fad(130,120)}And as of early twenty twenty four
+Dialogue: 0,0:00:19.98,0:00:22.06,Cap,,0,0,0,,{\fad(130,120)}roughly a third of the country's schools
+Dialogue: 0,0:00:21.90,0:00:24.94,Cap,,0,0,0,,{\fad(130,120)}still had no high speed internet A
+Dialogue: 0,0:00:24.78,0:00:26.94,Cap,,0,0,0,,{\fad(130,120)}normal test cannot tell understood from
+Dialogue: 0,0:00:26.78,0:00:27.34,Cap,,0,0,0,,{\fad(130,120)}guessed
+Dialogue: 0,0:00:28.09,0:00:30.97,Cap,,0,0,0,,{\fad(130,120)}why is it unsolved paper tests cannot
+Dialogue: 0,0:00:30.81,0:00:33.61,Cap,,0,0,0,,{\fad(130,120)}see the difference online courses need the
+Dialogue: 0,0:00:33.45,0:00:36.33,Cap,,0,0,0,,{\fad(130,120)}network and a plain ai chatbot simply
+Dialogue: 0,0:00:36.17,0:00:37.45,Cap,,0,0,0,,{\fad(130,120)}hands over the answer
+Dialogue: 0,0:00:38.37,0:00:41.73,Cap,,0,0,0,,{\fad(130,120)}Our solution the evidence machine Mark the
+Dialogue: 0,0:00:41.57,0:00:45.33,Cap,,0,0,0,,{\fad(130,120)}proof give the answer explain why No
+Dialogue: 0,0:00:45.17,0:00:48.45,Cap,,0,0,0,,{\fad(130,120)}proof no credit A wrong answer locks
+Dialogue: 0,0:00:48.29,0:00:50.21,Cap,,0,0,0,,{\fad(130,120)}the option and starts a prove cycle
+Dialogue: 0,0:00:50.05,0:00:50.69,Cap,,0,0,0,,{\fad(130,120)}instead
+Dialogue: 0,0:00:51.30,0:00:53.54,Cap,,0,0,0,,{\fad(130,120)}This is the real app The student
+Dialogue: 0,0:00:53.38,0:00:57.78,Cap,,0,0,0,,{\fad(130,120)}path evidence answer trap hint ladder
+Dialogue: 0,0:00:57.62,0:00:59.86,Cap,,0,0,0,,{\fad(130,120)}proof and the proved stamp
+Dialogue: 0,0:01:00.55,0:01:03.27,Cap,,0,0,0,,{\fad(130,120)}the teacher cockpicked a heat map by
+Dialogue: 0,0:01:03.11,0:01:06.31,Cap,,0,0,0,,{\fad(130,120)}skill confident misconceptions trap
+Dialogue: 0,0:01:06.15,0:01:10.07,Cap,,0,0,0,,{\fad(130,120)}ranking and printable sheets a i drafts
+Dialogue: 0,0:01:09.91,0:01:12.55,Cap,,0,0,0,,{\fad(130,120)}new texts a teacher must approve them
+Dialogue: 0,0:01:13.31,0:01:16.11,Cap,,0,0,0,,{\fad(130,120)}Offline by design Sixty nine kilobytes
+Dialogue: 0,0:01:15.95,0:01:18.67,Cap,,0,0,0,,{\fad(130,120)}gzipped Airplane mode on the lesson
+Dialogue: 0,0:01:18.51,0:01:19.63,Cap,,0,0,0,,{\fad(130,120)}continues
+Dialogue: 0,0:01:20.09,0:01:23.13,Cap,,0,0,0,,{\fad(130,120)}How the A I works Language models
+Dialogue: 0,0:01:22.97,0:01:26.57,Cap,,0,0,0,,{\fad(130,120)}run server side Socratic hints teacher
+Dialogue: 0,0:01:26.41,0:01:29.21,Cap,,0,0,0,,{\fad(130,120)}drafts a blind quality solver and an
+Dialogue: 0,0:01:29.05,0:01:31.29,Cap,,0,0,0,,{\fad(130,120)}agentic tutor that searches the web
+Dialogue: 0,0:01:31.13,0:01:33.37,Cap,,0,0,0,,{\fad(130,120)}connects to services and can drive the
+Dialogue: 0,0:01:33.21,0:01:35.95,Cap,,0,0,0,,{\fad(130,120)}app itself A leak stop filter blocks
+Dialogue: 0,0:01:35.79,0:01:38.83,Cap,,0,0,0,,{\fad(130,120)}any hint that contains the answer Cloud
+Dialogue: 0,0:01:38.75,0:01:41.87,Cap,,0,0,0,,{\fad(130,120)}first then local runtimes like Ollama then
+Dialogue: 0,0:01:41.71,0:01:42.27,Cap,,0,0,0,,{\fad(130,120)}offline
+Dialogue: 0,0:01:42.82,0:01:44.82,Cap,,0,0,0,,{\fad(130,120)}banks a fallback chain that never breaks
+Dialogue: 0,0:01:44.66,0:01:47.70,Cap,,0,0,0,,{\fad(130,120)}a lesson In our ablation a plain
+Dialogue: 0,0:01:47.54,0:01:49.54,Cap,,0,0,0,,{\fad(130,120)}chatbot revealed the answer in nine of
+Dialogue: 0,0:01:49.38,0:01:52.42,Cap,,0,0,0,,{\fad(130,120)}twelve cases Through the OqyLab gate zero
+Dialogue: 0,0:01:53.26,0:01:56.46,Cap,,0,0,0,,{\fad(130,120)}measured honestly five hundred simulated
+Dialogue: 0,0:01:56.30,0:01:58.78,Cap,,0,0,0,,{\fad(130,120)}students our engine is two point six
+Dialogue: 0,0:01:58.62,0:02:00.46,Cap,,0,0,0,,{\fad(130,120)}times more accurate than plain answer
+Dialogue: 0,0:02:00.30,0:02:03.18,Cap,,0,0,0,,{\fad(130,120)}scoring and it does not inflate mastered
+Dialogue: 0,0:02:03.34,0:02:05.66,Cap,,0,0,0,,{\fad(130,120)}zero leaks across all texts and languages
+Dialogue: 0,0:02:06.38,0:02:08.45,Cap,,0,0,0,,{\fad(130,120)}thirty six of thirty six jailbreak prompts
+Dialogue: 0,0:02:08.29,0:02:12.14,Cap,,0,0,0,,{\fad(130,120)}refused children are pseudonymous no names
+Dialogue: 0,0:02:11.98,0:02:14.14,Cap,,0,0,0,,{\fad(130,120)}ever go to the ai these are
+Dialogue: 0,0:02:13.98,0:02:17.50,Cap,,0,0,0,,{\fad(130,120)}simulations labeled as such no pilot has
+Dialogue: 0,0:02:17.33,0:02:18.06,Cap,,0,0,0,,{\fad(130,120)}been run yet
+Dialogue: 0,0:02:18.63,0:02:22.71,Cap,,0,0,0,,{\fad(130,120)}Team The Valkyries Emir Bakhtbek from
+Dialogue: 0,0:02:22.55,0:02:26.31,Cap,,0,0,0,,{\fad(130,120)}Shymkent captain and coder Alikhan
+Dialogue: 0,0:02:26.15,0:02:29.35,Cap,,0,0,0,,{\fad(130,120)}Dalikhan and Mardan Myrzakhmet from Astana
+Dialogue: 0,0:02:29.43,0:02:33.67,Cap,,0,0,0,,{\fad(130,120)}coders and designers Next a consent based
+Dialogue: 0,0:02:33.51,0:02:36.31,Cap,,0,0,0,,{\fad(130,120)}school pilot We do not read for
+Dialogue: 0,0:02:36.15,0:02:39.19,Cap,,0,0,0,,{\fad(130,120)}the student we teach them to understand
+Dialogue: 0,0:02:39.51,0:02:40.15,Cap,,0,0,0,,{\fad(130,120)}Thank you

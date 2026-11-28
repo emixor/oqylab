@@ -100,4 +100,13 @@ export const TREE_STRINGS: Record<Lang, Record<string, string>> = {
     locked: "ещё закрыто",
     grow: "растёт с каждой доказанной мыслью",
   },
+  en: {
+    title: "Skill tree",
+    subtitle: "skills grow on one tree",
+    stage: "stage",
+    of: "of",
+    fruitDone: "tasks solved",
+    locked: "still locked",
+    grow: "grows with every proven thought",
+  },
 };

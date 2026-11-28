@@ -66,7 +66,7 @@ describe("W9 — anonymous identity", () => {
     for (let i = 0; i < 50; i++) {
       const id = generateIdentity();
       const [animal, suffix] = id.split("-");
-      expect(ANIMALS).toContain(animal);
+      expect(ANIMALS as readonly string[]).toContain(animal);
       expect(suffix.length).toBe(4);
       for (const ch of suffix) expect(TYPO_SAFE).toContain(ch);
     }

@@ -167,6 +167,7 @@ const DEMO_PACK: Pack = {
 const THIN_PACK: Pack = {
   id: "thin",
   version: 2,
+  rural: false,
   title: bi("Жұқа пакет", "Тонкий пакет"),
   blocks: [
     {
@@ -780,7 +781,7 @@ describe("airplane — network guard", () => {
 
   test("armed guard blocks fetch, counts requests and bytes, restores", async () => {
     const g = globalThis as unknown as { window?: unknown };
-    const original = async (): Promise<Response> => new Response("{}");
+    const original = (async (): Promise<Response> => new Response("{}")) as unknown as typeof fetch;
     g.window = { fetch: original };
     const w = () => (globalThis as unknown as { window: { fetch: typeof fetch } }).window;
     try {
@@ -813,7 +814,7 @@ describe("airplane — network guard", () => {
 
   test("nested creates nest safely: only the outermost wraps", async () => {
     const g = globalThis as unknown as { window?: unknown };
-    const original = async (): Promise<Response> => new Response("{}");
+    const original = (async (): Promise<Response> => new Response("{}")) as unknown as typeof fetch;
     g.window = { fetch: original };
     const w = () => (globalThis as unknown as { window: { fetch: typeof fetch } }).window;
     try {

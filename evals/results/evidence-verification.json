@@ -1,0 +1,55 @@
+{
+  "eval": "evidence-verification",
+  "question": "Does the engine correctly decide whether a quoted text span supports the answer?",
+  "groundTruth": "acceptedEvidenceSets labelled by the team in all packs (team-labelled)",
+  "method": "selection accepted iff it equals an accepted set (order-insensitive), same logic as the app; negatives are distractor spans (wrong sentences/cells)",
+  "n": 1077,
+  "overall": {
+    "n": 1077,
+    "tp": 525,
+    "fp": 0,
+    "tn": 552,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "accuracy": 1
+  },
+  "perLang": {
+    "kk": {
+      "n": 359,
+      "tp": 175,
+      "fp": 0,
+      "tn": 184,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1
+    },
+    "ru": {
+      "n": 359,
+      "tp": 175,
+      "fp": 0,
+      "tn": 184,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1
+    },
+    "en": {
+      "n": 359,
+      "tp": 175,
+      "fp": 0,
+      "tn": 184,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1
+    }
+  },
+  "note": "This measures the deterministic matcher against team labels — NOT student behaviour and NOT an LLM judge. Language fairness: per-language numbers must be identical because verification is language-independent (ids, not text).",
+  "generatedBy": "bun run evals/run-evidence-verification.ts"
+}

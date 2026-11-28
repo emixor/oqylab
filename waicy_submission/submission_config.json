@@ -1,0 +1,23 @@
+{
+  "_comment": "Fill these fields before submitting. Nothing here may be invented by the agent — PLACEHOLDER values must be replaced by the team. CATEGORY drives folder/file names (Elementary|Middle|High). Rebuild scripts read this file.",
+  "track": "Main",
+  "CATEGORY": "High",
+  "project_name": "OqyLab",
+  "team": {
+    "name": "PLACEHOLDER_TEAM_NAME",
+    "members": [
+      { "name": "PLACEHOLDER_MEMBER_1", "role": "PLACEHOLDER", "location": "PLACEHOLDER" },
+      { "name": "PLACEHOLDER_MEMBER_2", "role": "PLACEHOLDER", "location": "PLACEHOLDER" },
+      { "name": "PLACEHOLDER_MEMBER_3", "role": "PLACEHOLDER", "location": "PLACEHOLDER" }
+    ],
+    "school": "PLACEHOLDER_SCHOOL",
+    "grade": "PLACEHOLDER_GRADE",
+    "coach": "PLACEHOLDER_COACH_OR_EMPTY"
+  },
+  "links": {
+    "demo": "PLACEHOLDER_PUBLIC_DEMO_URL",
+    "github": "PLACEHOLDER_GITHUB_URL"
+  },
+  "deadline": "2026-11-29 17:00 ET (2026-11-30 03:00 Astana)",
+  "notes": "All numbers shown in UI/slides/videos must exist in research/CLAIMS_LEDGER.md with a reproduction command."
+}

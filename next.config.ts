@@ -9,6 +9,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Baseline security headers for every response (QA: additive,
+        // camera stays allowed same-origin for the QR scanner).
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+        ],
+      },
+      {
         // The service worker must always be revalidated — a stale SW
         // pins an old shell forever (W7 hash discipline).
         source: "/sw.js",

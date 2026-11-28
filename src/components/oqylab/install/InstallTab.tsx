@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import sizeData from "@/data/size.json";
@@ -103,9 +103,7 @@ export function InstallTab() {
       <span className="inline-flex items-center gap-2 rounded-lg bg-coral text-destructive-foreground border-2 border-ink px-4 py-2.5 font-bold text-lg">
         <Plane className="h-6 w-6" aria-hidden />
         {offlineState === "unsupported"
-          ? lang === "kk"
-            ? "Браузер қолдамайды"
-            : "Браузер не поддерживает"
+          ? tri(lang, "Браузер қолдамайды", "Браузер не поддерживает", "Browser not supported")
           : offlineState === "checking"
             ? d.common.loading
             : d.offlineNotReady}
@@ -129,9 +127,7 @@ export function InstallTab() {
           <Smartphone className="h-6 w-6 text-primary" aria-hidden /> {d.install.title}
         </h2>
         <p className="hand-note text-base mt-1">
-          {lang === "kk"
-            ? "бір рет орнат — желісіз жұмыс істейді"
-            : "установи один раз — работает без сети"}
+          {tri(lang, "бір рет орнат — желісіз жұмыс істейді", "установи один раз — работает без сети", "install once — works without a network")}
         </p>
       </div>
 
@@ -189,12 +185,8 @@ export function InstallTab() {
               {swState === "checking"
                 ? "…"
                 : swState === "active"
-                  ? lang === "kk"
-                    ? "белсенді"
-                    : "активен"
-                  : lang === "kk"
-                    ? "жоқ"
-                    : "нет"}
+                  ? tri(lang, "белсенді", "активен", "active")
+                  : tri(lang, "жоқ", "нет", "none")}
             </span>
             <span className="font-code text-xs text-muted-foreground">
               navigator.serviceWorker.controller{" "}
@@ -205,7 +197,7 @@ export function InstallTab() {
               className="btn-hard rounded-lg px-4 min-h-11 font-semibold bg-card flex items-center gap-1.5 ml-auto"
             >
               <RefreshCcw className="h-4 w-4" aria-hidden />
-              {lang === "kk" ? "Бетті жаңарту" : "Обновить страницу"}
+              {tri(lang, "Бетті жаңарту", "Обновить страницу", "Refresh page")}
             </button>
           </div>
         </CardContent>

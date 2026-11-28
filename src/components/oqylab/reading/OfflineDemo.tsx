@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { packById } from "@/data/packs";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang, Outcome } from "@/lib/oqylab/schema";
+import { tri, type Lang, type Outcome } from "@/lib/oqylab/schema";
 import { useOqyLab, type QSession } from "@/lib/oqylab/store";
 import { shuffleDeterministic } from "@/lib/oqylab/engine";
 import { Button } from "@/components/ui/button";
@@ -76,28 +76,28 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
   // scripted steps
   const steps: Array<{ cap: string; run: () => void }> = [
     {
-      cap:
-        lang === "kk"
-          ? "1) Оқушы дәлел іздейді… (1960 жылы туралы сөйлем — тұзақ!)"
-          : "1) Ученик ищет доказательство… (предложение про 1960 год — ловушка!)",
+      cap: tri(lang,
+          "1) Оқушы дәлел іздейді… (1960 жылы туралы сөйлем — тұзақ!)",
+          "1) Ученик ищет доказательство… (предложение про 1960 год — ловушка!)",
+          "1) The student looks for evidence… (the sentence about 1960 — a trap!)"),
       run: () => patch({ selected: [...SCRIPT.firstEvidence] }),
     },
     {
-      cap: lang === "kk" ? "2) Жауапқа өтеді" : "2) Переходит к ответу",
+      cap: tri(lang, "2) Жауапқа өтеді", "2) Переходит к ответу", "2) Moves on to the answer"),
       run: () => patch({ phase: "answer" }),
     },
     {
-      cap:
-        lang === "kk"
-          ? "3) Қате нұсқа таңдалды (тұзақ: жақын деталь)"
-          : "3) Выбран неверный вариант (ловушка: близкая деталь)",
+      cap: tri(lang,
+          "3) Қате нұсқа таңдалды (тұзақ: жақын деталь)",
+          "3) Выбран неверный вариант (ловушка: близкая деталь)",
+          "3) The wrong option is picked (trap: near detail)"),
       run: () => distractor && patch({ answer: distractor.id, confidence: 3 }),
     },
     {
-      cap:
-        lang === "kk"
-          ? "4) Тексеру: жауап қате → тұзақ түсіндірмесі + жолдама ашылады, нұсқа өшеді (жауап ашылмайды!)"
-          : "4) Проверка: ответ неверен → объяснение ловушки + подсказка, вариант отключается (ответ не раскрывается!)",
+      cap: tri(lang,
+          "4) Тексеру: жауап қате → тұзақ түсіндірмесі + жолдама ашылады, нұсқа өшеді (жауап ашылмайды!)",
+          "4) Проверка: ответ неверен → объяснение ловушки + подсказка, вариант отключается (ответ не раскрывается!)",
+          "4) Check: the answer is wrong → the trap is explained + a hint unlocks, the option locks (the answer is never revealed!)"),
       run: () => {
         if (!distractor) return;
         // mimic doCheck: found_wrong path
@@ -115,14 +115,14 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
       },
     },
     {
-      cap: lang === "kk" ? "5) Дұрыс нұсқа таңдалды" : "5) Выбран верный вариант",
+      cap: tri(lang, "5) Дұрыс нұсқа таңдалды", "5) Выбран верный вариант", "5) The correct option is picked"),
       run: () => correctOpt && patch({ answer: correctOpt.id, confidence: 2 }),
     },
     {
-      cap:
-        lang === "kk"
-          ? "6) Тексеру: жауап дұрыс, бірақ дәлел жоқ → «Енді нақты үзіндіні тап»"
-          : "6) Проверка: ответ верен, но доказательства нет → «Теперь найди точный фрагмент»",
+      cap: tri(lang,
+          "6) Тексеру: жауап дұрыс, бірақ дәлел жоқ → «Енді нақты үзіндіні тап»",
+          "6) Проверка: ответ верен, но доказательства нет → «Теперь найди точный фрагмент»",
+          "6) Check: the answer is right but there is no proof → “Now find the exact fragment”"),
       run: () =>
         patch({
           firstCheck: { answerCorrect: true, evidenceOk: 1, diagnosis: "guessed" },
@@ -130,21 +130,21 @@ export function OfflineDemo({ onClose }: { onClose: () => void }) {
         }),
     },
     {
-      cap:
-        lang === "kk"
-          ? "7) Дәлел таңдалды — 4-сөйлем (бөгет жылы)"
-          : "7) Найдено доказательство — 4-е предложение (год плотины)",
+      cap: tri(lang,
+          "7) Дәлел таңдалды — 4-сөйлем (бөгет жылы)",
+          "7) Найдено доказательство — 4-е предложение (год плотины)",
+          "7) Evidence selected — sentence 4 (the dam year)"),
       run: () => patch({ selected: [...SCRIPT.goodEvidence] }),
     },
     {
-      cap: lang === "kk" ? "8) «Енді дәлелденді!» → себеп сұрағы" : "8) «Теперь доказано!» → вопрос-причина",
+      cap: tri(lang, "8) «Енді дәлелденді!» → себеп сұрағы", "8) «Теперь доказано!» → вопрос-причина", "8) “Now it is proved!” → the reason question"),
       run: () => patch({ phase: "reason", evidenceProvenFinal: true }),
     },
     {
-      cap:
-        lang === "kk"
-          ? "9) Себеп дұрыс → ДӘЛЕЛДЕНДІ мөрі. Модель: дәлелсіз дұрыс жауап 25% несие алды"
-          : "9) Причина верна → штамп ДОКАЗАНО. Модель: верный ответ без доказательства получил 25% кредита",
+      cap: tri(lang,
+          "9) Себеп дұрыс → ДӘЛЕЛДЕНДІ мөрі. Модель: дәлелсіз дұрыс жауап 25% несие алды",
+          "9) Причина верна → штамп ДОКАЗАНО. Модель: верный ответ без доказательства получил 25% кредита",
+          "9) The reason is right → the PROVED stamp. Model: a correct answer without proof earned 25% credit"),
       run: () => patch({ phase: "done", outcome: "full" }),
     },
   ];

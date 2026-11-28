@@ -8,15 +8,22 @@ import type { Lang } from "./schema";
 
 import trapCardsData from "../../data/trap-cards.json";
 
+export interface TrapPlan {
+  intro: string;
+  steps: string[];
+  close: string;
+}
+
 export interface TrapCard {
   trap: string;
-  title: { kk: string; ru: string };
-  why: { kk: string; ru: string };
+  title: { kk: string; ru: string; en?: string };
+  why: { kk: string; ru: string; en?: string };
   lessonPlan: {
-    kk: { intro: string; steps: string[]; close: string };
-    ru: { intro: string; steps: string[]; close: string };
+    kk: TrapPlan;
+    ru: TrapPlan;
+    en?: TrapPlan;
   };
-  tip: { kk: string; ru: string };
+  tip: { kk: string; ru: string; en?: string };
 }
 
 export const TRAP_CARDS: TrapCard[] = trapCardsData as TrapCard[];
@@ -27,10 +34,17 @@ export function trapCard(trap: string): TrapCard | undefined {
 
 export function trapTitle(trap: string, lang: Lang): string {
   const c = trapCard(trap);
-  return c ? c.title[lang] : trap;
+  return c ? c.title[lang] ?? c.title.ru : trap;
 }
 
 export function trapTip(trap: string, lang: Lang): string {
   const c = trapCard(trap);
-  return c ? c.tip[lang] : "";
+  return c ? c.tip[lang] ?? c.tip.ru : "";
+}
+
+/** Safe lesson-plan accessor: en falls back to ru. */
+export function trapPlan(trap: string, lang: Lang): TrapPlan {
+  const c = trapCard(trap);
+  if (!c) return { intro: "", steps: [], close: "" };
+  return c.lessonPlan[lang] ?? c.lessonPlan.ru;
 }

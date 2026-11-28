@@ -14,7 +14,7 @@
 // fails the build/deploy when stale.
 // ============================================================
 
-const SHELL_VERSION = "oqylab-shell-e7618b98f8a5";
+const SHELL_VERSION = "oqylab-shell-a8ccb354e808";
 // oqylab-packs-v1 — the client-side content bucket (ReadingTab
 // writes class packs there); it SURVIVES shell updates because
 // the activate handler only drops oqylab-shell-* buckets.
@@ -74,7 +74,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // navigations → network-first with a 3s timeout race, cache fallback
+  // navigations → network-first with a 3s timeout race, cache fallback.
+  // Harden (2026-11-28): on timeout WITH a cache hit we still serve
+  // the shell, but on a cache miss we retry the network WITHOUT a
+  // timeout before giving up — a slow first load (e.g. cold server)
+  // must never show the plain-text "offline" 503.
   if (event.request.mode === "navigate" || url.pathname === "/") {
     event.respondWith(
       (async () => {
@@ -85,8 +89,24 @@ self.addEventListener("fetch", (event) => {
           return res;
         } catch {
           const hit = await cache.match("/") || await cache.match(event.request);
-          if (hit) return hit;
-          return new Response("offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+          if (hit) {
+            // serve the cached shell, but refresh it in the background
+            // (no timeout — slow networks are the norm in villages)
+            fetch(event.request)
+              .then((fresh) => {
+                if (fresh && fresh.ok) cache.put("/", fresh.clone());
+              })
+              .catch(() => {});
+            return hit;
+          }
+          // no cached shell: wait for the real network response
+          try {
+            const res2 = await fetch(event.request);
+            if (res2.ok) cache.put("/", res2.clone());
+            return res2;
+          } catch {
+            return new Response("offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+          }
         }
       })()
     );
@@ -107,4 +127,23 @@ self.addEventListener("fetch", (event) => {
       return hit || network;
     })()
   );
+});
+
+// Recovery lever (2026-11-28): the app (or a judge hitting a stale
+// shell) can postMessage({ type: "OQYLAB_PURGE" }) to drop every
+// shell bucket. The packs bucket (oqylab-packs-v1) is PRESERVED —
+// it holds teacher class packs and must survive recovery.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "OQYLAB_PURGE") {
+    event.waitUntil(
+      (async () => {
+        const names = await caches.keys();
+        await Promise.all(
+          names
+            .filter((n) => n.startsWith("oqylab-shell-"))
+            .map((n) => caches.delete(n))
+        );
+      })()
+    );
+  }
 });

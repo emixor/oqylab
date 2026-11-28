@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { useOqyX } from "@/lib/oqylab/xstore";
 import { t, TRAP_NAMES } from "@/lib/oqylab/i18n";
-import type { Bi, Block, Lang, Pack } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Bi, type Block, type Lang, type Pack } from "@/lib/oqylab/schema";
 import { REGULAR_PACKS, packById } from "@/data/packs";
 import { TREE_PARTS, TREE_STRINGS, treeState } from "@/lib/oqylab/skilltree";
 import { BADGES, BADGE_STRINGS, evalBadges, type BadgeInput } from "@/lib/oqylab/badges";
@@ -383,7 +383,7 @@ function BadgesSection({ lang }: { lang: Lang }) {
                 {rec ? (
                   <Badge variant="outline" className="border-success text-success text-[10px]">
                     {bs.earned} ·{" "}
-                    {new Date(rec.earnedAt).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU")}
+                    {new Date(rec.earnedAt).toLocaleDateString(tri(lang, "kk-KZ", "ru-RU", "en-US"))}
                   </Badge>
                 ) : (
                   <p className="text-[10px] text-ink-faint font-code">{bs.locked}</p>
@@ -464,12 +464,12 @@ function MuseumSection({ lang }: { lang: Lang }) {
                 <p className="text-[10px] font-bold uppercase text-ink-faint tracking-wide">
                   {g.museumWhy}
                 </p>
-                <p className="text-sm">{c.why[lang]}</p>
+                <p className="text-sm">{c.why[lang] ?? c.why.ru}</p>
                 <Separator />
                 <p className="text-[10px] font-bold uppercase text-ink-faint tracking-wide">
                   {g.museumTip}
                 </p>
-                <p className="text-sm hand-note">{c.tip[lang]}</p>
+                <p className="text-sm hand-note">{c.tip[lang] ?? c.tip.ru}</p>
               </CardContent>
             </Card>
           ) : (
@@ -800,7 +800,7 @@ function MazeSection({ lang }: { lang: Lang }) {
   if (prog.finished) {
     return (
       <div className="space-y-3">
-        <SectionHeader title={scenario.title[lang]} subtitle={ms.subtitle} />
+        <SectionHeader title={pickBi(scenario.title, lang)} subtitle={ms.subtitle} />
         <Card className="border-2 border-success bg-success/10">
           <CardContent className="p-6 space-y-3 text-center">
             <Trophy className="h-10 w-10 mx-auto text-success" aria-hidden />
@@ -831,7 +831,7 @@ function MazeSection({ lang }: { lang: Lang }) {
   if (!node) {
     return (
       <div className="space-y-3">
-        <SectionHeader title={scenario.title[lang]} subtitle={ms.subtitle} />
+        <SectionHeader title={pickBi(scenario.title, lang)} subtitle={ms.subtitle} />
         <Button
           className="btn-hard bg-primary text-primary-foreground font-bold min-h-11"
           onClick={() => openScenario(scenario.id)}
@@ -846,7 +846,7 @@ function MazeSection({ lang }: { lang: Lang }) {
   // ---------- live node ----------
   return (
     <div className="space-y-3">
-      <SectionHeader title={scenario.title[lang]} subtitle={ms.subtitle} />
+      <SectionHeader title={pickBi(scenario.title, lang)} subtitle={ms.subtitle} />
       <div className="flex items-center gap-1.5 flex-wrap">
         {scenario.nodes.map((n, i) => (
           <span
@@ -1057,7 +1057,7 @@ function DebateSection({ lang }: { lang: Lang }) {
     const out: EvidenceUnit[] = [];
     for (const b of pack.blocks) {
       if (b.type === "prose") {
-        b.sentences.forEach((s) => out.push({ id: s.sid, label: s.text[lang] }));
+        b.sentences.forEach((s) => out.push({ id: s.sid, label: pickBi(s.text, lang) }));
       } else {
         out.push(...dataUnits(b, lang));
       }
@@ -1138,8 +1138,8 @@ function DebateSection({ lang }: { lang: Lang }) {
                 <SelectContent>
                   {debateQs.map((q) => (
                     <SelectItem key={q.id} value={q.id}>
-                      {`${q.id} · ${d.reading.skills[q.skill]} · ${q.prompt[lang].slice(0, 70)}${
-                        q.prompt[lang].length > 70 ? "…" : ""
+                      {`${q.id} · ${d.reading.skills[q.skill]} · ${pickBi(q.prompt, lang).slice(0, 70)}${
+                        pickBi(q.prompt, lang).length > 70 ? "…" : ""
                       }`}
                     </SelectItem>
                   ))}
@@ -1369,7 +1369,7 @@ function RetellSection({ lang }: { lang: Lang }) {
     if (!Ctor) return;
     try {
       const rec = new Ctor();
-      rec.lang = lang === "kk" ? "kk-KZ" : "ru-RU";
+      rec.lang = tri(lang, "kk-KZ", "ru-RU", "en-US");
       rec.interimResults = true;
       rec.continuous = true;
       rec.onresult = (e) => {

@@ -110,7 +110,7 @@ describe("W8 — OL2 multipart deflated attempts", () => {
     };
     const res = assembleOl2(parts);
     expect(res.ok).toBe(false);
-    expect(["CRC_MISMATCH", "BAD_DATA"]).toContain(res.error);
+    expect(["CRC_MISMATCH", "BAD_DATA"]).toContain(res.error ?? "MISSING");
   });
 
   test("each part is independently parseable (header is plain text)", () => {

@@ -16,7 +16,7 @@ import { useOqyLab } from "@/lib/oqylab/store";
 import { useOqyX } from "@/lib/oqylab/xstore";
 import { t } from "@/lib/oqylab/i18n";
 import { SKILL_KEYS } from "@/lib/oqylab/engine";
-import type { Lang, Pack } from "@/lib/oqylab/schema";
+import { pickBi, type Lang, type Pack } from "@/lib/oqylab/schema";
 import {
   CONTRAST_THEATRE,
   JURY_STRINGS,
@@ -167,7 +167,7 @@ export function JuryTab() {
     addJuryRun({
       ts: Date.now(),
       mode: "as-if",
-      headline: r.headline[lang],
+      headline: pickBi(r.headline, lang),
       scores: {
         locate: r.perSkill.locate.correct,
         interpret: r.perSkill.interpret.correct,
@@ -202,7 +202,7 @@ export function JuryTab() {
     addJuryRun({
       ts: Date.now(),
       mode: "challenge",
-      headline: r.headline[lang],
+      headline: pickBi(r.headline, lang),
       scores: { correct: r.correct, total: r.total },
     });
   };

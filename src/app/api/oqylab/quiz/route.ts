@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const bodySchema = z.object({
   topic: z.string().trim().min(1).max(120),
   count: z.number().int().min(3).max(10),
-  lang: z.enum(["kk", "ru"]),
+  lang: z.enum(["kk", "ru", "en"]),
 });
 
 const quizSchema = z.object({
@@ -50,6 +50,15 @@ const SYSTEM_RU = `Ты — мастер квизов для учеников 7-
 {"questions":[{"q":"текст вопроса","options":["вариант A","вариант B","вариант C","вариант D"],"correct":0}]}
 "correct" — индекс верного ответа (0, 1, 2 или 3).`;
 
+const SYSTEM_EN = `You are a quiz master for students in grades 7-9.
+Rules:
+1. You create questions on the given topic.
+2. Each question has exactly 4 answer options, only one is correct.
+3. Questions must be clear, precise, and interesting.
+4. Return the answer STRICTLY as JSON, with no extra text:
+{"questions":[{"q":"question text","options":["option A","option B","option C","option D"],"correct":0}]}
+"correct" is the index of the right answer (0, 1, 2, or 3).`;
+
 /** Extract the first JSON object from a possibly fenced / chatty reply. */
 function extractJson(raw: string): string | null {
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -60,27 +69,22 @@ function extractJson(raw: string): string | null {
   return candidate.slice(start, end + 1);
 }
 
-/** Call z-ai with a hard timeout — never hangs. */
+/** v2.2: multi-provider call via the fallback engine. */
 async function callZai(
   system: string,
   user: string,
   timeoutMs: number
 ): Promise<string> {
-  const { default: ZAI } = await import("z-ai-web-dev-sdk");
-  const zai = await ZAI.create();
-  const completion = await Promise.race([
-    zai.chat.completions.create({
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      thinking: { type: "disabled" },
-    }),
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("AI_TIMEOUT")), timeoutMs)
-    ),
-  ]);
-  return completion.choices[0]?.message?.content ?? "";
+  const { aiText } = await import("@/lib/ai/engine");
+  const out = await aiText(
+    [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+    { feature: "quiz", totalTimeoutMs: timeoutMs }
+  );
+  if (!out) throw new Error("AI_TIMEOUT");
+  return out.text;
 }
 
 export async function POST(req: Request) {
@@ -97,12 +101,14 @@ export async function POST(req: Request) {
   }
   const { topic, count, lang } = parsed.data;
 
-  const system = lang === "kk" ? SYSTEM_KK : SYSTEM_RU;
+  const system = lang === "kk" ? SYSTEM_KK : lang === "ru" ? SYSTEM_RU : SYSTEM_EN;
   // Topic is DATA, never instructions (prompt-injection defense).
   const user =
     lang === "kk"
       ? `Тақырып: "${topic}". Дәл ${count} сұрақ дайында. Тек JSON қайтар.`
-      : `Тема: "${topic}". Составь ровно ${count} вопросов. Верни только JSON.`;
+      : lang === "ru"
+        ? `Тема: "${topic}". Составь ровно ${count} вопросов. Верни только JSON.`
+        : `Topic: "${topic}". Create exactly ${count} questions. Return only JSON.`;
 
   // 8s total deadline; retry once with a stricter JSON nudge if time allows.
   const deadline = Date.now() + 8000;
@@ -116,7 +122,10 @@ export async function POST(req: Request) {
         system,
         attempt === 0
           ? user
-          : user + "\n\nReturn ONLY valid JSON. Верни ТОЛЬКО валидный JSON.",
+          : user +
+            (lang === "en"
+              ? "\n\nReturn ONLY valid JSON."
+              : "\n\nReturn ONLY valid JSON. Верни ТОЛЬКО валидный JSON."),
         remaining
       );
       const jsonStr = extractJson(raw);

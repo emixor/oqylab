@@ -28,5 +28,18 @@ dev.out.log
 /pitch-slide10-hd.png
 /teacher-desktop.png
 
+# Heavy local artifacts (video build pipeline, submission bundles) — not app runtime assets
+/video-build
+/waicy_submission
+/oqylab-demo-video.mp4
+/public/demo
+
+# QA / research docs and eval harness — not needed at build time
+/docs
+/evals
+
 # Prompt / docs not needed at build time
 /paraq-os-prompt.md
+
+# Local agent scripts (dev server bookkeeping)
+/.zscripts

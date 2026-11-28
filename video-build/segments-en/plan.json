@@ -1,0 +1,600 @@
+{
+ "videos": {
+  "demo": {
+   "beats": [
+    {
+     "id": "d01_intro",
+     "narr": 7.32,
+     "D_target": 7.970000000000001,
+     "frames": 239,
+     "dur": 7.966666666666667,
+     "pad_dur": 7.966667,
+     "wav": "audio-en/demo/d01_intro.wav",
+     "images": [
+      "pitch_s01",
+      "app_library"
+     ],
+     "img_frames": [
+      120,
+      119
+     ]
+    },
+    {
+     "id": "d02_library",
+     "narr": 11.856,
+     "D_target": 12.506,
+     "frames": 375,
+     "dur": 12.5,
+     "pad_dur": 12.5,
+     "wav": "audio-en/demo/d02_library.wav",
+     "images": [
+      "app_library"
+     ],
+     "img_frames": [
+      375
+     ]
+    },
+    {
+     "id": "d03_evidence",
+     "narr": 7.704,
+     "D_target": 8.354,
+     "frames": 251,
+     "dur": 8.366666666666667,
+     "pad_dur": 8.366667,
+     "wav": "audio-en/demo/d03_evidence.wav",
+     "images": [
+      "app_reading"
+     ],
+     "img_frames": [
+      251
+     ]
+    },
+    {
+     "id": "d04_answer",
+     "narr": 6.072,
+     "D_target": 6.722,
+     "frames": 202,
+     "dur": 6.733333333333333,
+     "pad_dur": 6.733333,
+     "wav": "audio-en/demo/d04_answer.wav",
+     "images": [
+      "app_answer"
+     ],
+     "img_frames": [
+      202
+     ]
+    },
+    {
+     "id": "d05_wrong",
+     "narr": 11.76,
+     "D_target": 12.41,
+     "frames": 372,
+     "dur": 12.4,
+     "pad_dur": 12.4,
+     "wav": "audio-en/demo/d05_wrong.wav",
+     "images": [
+      "app_wrong_trap"
+     ],
+     "img_frames": [
+      372
+     ]
+    },
+    {
+     "id": "d06_hints",
+     "narr": 10.8,
+     "D_target": 11.450000000000001,
+     "frames": 344,
+     "dur": 11.466666666666667,
+     "pad_dur": 11.466667,
+     "wav": "audio-en/demo/d06_hints.wav",
+     "images": [
+      "app_hint_ladder"
+     ],
+     "img_frames": [
+      344
+     ]
+    },
+    {
+     "id": "d07_prove",
+     "narr": 7.944,
+     "D_target": 8.594,
+     "frames": 258,
+     "dur": 8.6,
+     "pad_dur": 8.6,
+     "wav": "audio-en/demo/d07_prove.wav",
+     "images": [
+      "app_prove"
+     ],
+     "img_frames": [
+      258
+     ]
+    },
+    {
+     "id": "d08_offline",
+     "narr": 12.696,
+     "D_target": 13.346,
+     "frames": 400,
+     "dur": 13.333333333333334,
+     "pad_dur": 13.333333,
+     "wav": "audio-en/demo/d08_offline.wav",
+     "images": [
+      "app_airplane"
+     ],
+     "img_frames": [
+      400
+     ]
+    },
+    {
+     "id": "d09_teacher",
+     "narr": 15.024,
+     "D_target": 15.674,
+     "frames": 470,
+     "dur": 15.666666666666666,
+     "pad_dur": 15.666667,
+     "wav": "audio-en/demo/d09_teacher.wav",
+     "images": [
+      "app_teacher",
+      "app_judge_tour"
+     ],
+     "img_frames": [
+      235,
+      235
+     ]
+    },
+    {
+     "id": "d10_close",
+     "narr": 5.952,
+     "D_target": 6.602,
+     "frames": 198,
+     "dur": 6.6,
+     "pad_dur": 6.6,
+     "wav": "audio-en/demo/d10_close.wav",
+     "images": [
+      "pitch_s01"
+     ],
+     "img_frames": [
+      198
+     ]
+    },
+    {
+     "id": "d11_kk",
+     "narr": 4.512,
+     "D_target": 5.162,
+     "frames": 155,
+     "dur": 5.166666666666667,
+     "pad_dur": 5.166667,
+     "wav": "audio-en/demo/d11_kk.wav",
+     "images": [
+      "pitch_s01"
+     ],
+     "img_frames": [
+      155
+     ]
+    },
+    {
+     "id": "d12_end",
+     "narr": 4.968,
+     "D_target": 6.568,
+     "frames": 197,
+     "dur": 6.566666666666666,
+     "pad_dur": 6.566667,
+     "wav": "audio-en/demo/d12_end.wav",
+     "images": [
+      "pitch_s10"
+     ],
+     "img_frames": [
+      197
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "idx": 0,
+     "beat": "d01_intro",
+     "image": "shots-en/pitch_s01.png",
+     "frames": 120,
+     "dur": 4.0,
+     "zoom": "in"
+    },
+    {
+     "idx": 1,
+     "beat": "d01_intro",
+     "image": "shots-en/app_library.png",
+     "frames": 119,
+     "dur": 3.966666666666667,
+     "zoom": "out"
+    },
+    {
+     "idx": 2,
+     "beat": "d02_library",
+     "image": "shots-en/app_library.png",
+     "frames": 375,
+     "dur": 12.5,
+     "zoom": "in"
+    },
+    {
+     "idx": 3,
+     "beat": "d03_evidence",
+     "image": "shots-en/app_reading.png",
+     "frames": 251,
+     "dur": 8.366666666666667,
+     "zoom": "out"
+    },
+    {
+     "idx": 4,
+     "beat": "d04_answer",
+     "image": "shots-en/app_answer.png",
+     "frames": 202,
+     "dur": 6.733333333333333,
+     "zoom": "in"
+    },
+    {
+     "idx": 5,
+     "beat": "d05_wrong",
+     "image": "shots-en/app_wrong_trap.png",
+     "frames": 372,
+     "dur": 12.4,
+     "zoom": "out"
+    },
+    {
+     "idx": 6,
+     "beat": "d06_hints",
+     "image": "shots-en/app_hint_ladder.png",
+     "frames": 344,
+     "dur": 11.466666666666667,
+     "zoom": "in"
+    },
+    {
+     "idx": 7,
+     "beat": "d07_prove",
+     "image": "shots-en/app_prove.png",
+     "frames": 258,
+     "dur": 8.6,
+     "zoom": "out"
+    },
+    {
+     "idx": 8,
+     "beat": "d08_offline",
+     "image": "shots-en/app_airplane.png",
+     "frames": 400,
+     "dur": 13.333333333333334,
+     "zoom": "in"
+    },
+    {
+     "idx": 9,
+     "beat": "d09_teacher",
+     "image": "shots-en/app_teacher.png",
+     "frames": 235,
+     "dur": 7.833333333333333,
+     "zoom": "out"
+    },
+    {
+     "idx": 10,
+     "beat": "d09_teacher",
+     "image": "shots-en/app_judge_tour.png",
+     "frames": 235,
+     "dur": 7.833333333333333,
+     "zoom": "in"
+    },
+    {
+     "idx": 11,
+     "beat": "d10_close",
+     "image": "shots-en/pitch_s01.png",
+     "frames": 198,
+     "dur": 6.6,
+     "zoom": "out"
+    },
+    {
+     "idx": 12,
+     "beat": "d11_kk",
+     "image": "shots-en/pitch_s01.png",
+     "frames": 155,
+     "dur": 5.166666666666667,
+     "zoom": "in"
+    },
+    {
+     "idx": 13,
+     "beat": "d12_end",
+     "image": "shots-en/pitch_s10.png",
+     "frames": 197,
+     "dur": 6.566666666666666,
+     "zoom": "out"
+    }
+   ],
+   "total_frames": 3461,
+   "total_dur": 115.36666666666666,
+   "vfade_out_st": 114.566667,
+   "afade_out_st": 114.766667
+  },
+  "pitch": {
+   "beats": [
+    {
+     "id": "p01_title",
+     "narr": 8.496,
+     "D_target": 9.146,
+     "frames": 274,
+     "dur": 9.133333333333333,
+     "pad_dur": 9.133333,
+     "wav": "audio-en/pitch/p01_title.wav",
+     "images": [
+      "pitch_s01"
+     ],
+     "img_frames": [
+      274
+     ]
+    },
+    {
+     "id": "p02_problem",
+     "narr": 20.04,
+     "D_target": 20.689999999999998,
+     "frames": 621,
+     "dur": 20.7,
+     "pad_dur": 20.7,
+     "wav": "audio-en/pitch/p02_problem.wav",
+     "images": [
+      "pitch_s02"
+     ],
+     "img_frames": [
+      621
+     ]
+    },
+    {
+     "id": "p03_gap",
+     "narr": 10.92,
+     "D_target": 11.57,
+     "frames": 347,
+     "dur": 11.566666666666666,
+     "pad_dur": 11.566667,
+     "wav": "audio-en/pitch/p03_gap.wav",
+     "images": [
+      "pitch_s03"
+     ],
+     "img_frames": [
+      347
+     ]
+    },
+    {
+     "id": "p04_solution",
+     "narr": 12.84,
+     "D_target": 13.49,
+     "frames": 405,
+     "dur": 13.5,
+     "pad_dur": 13.5,
+     "wav": "audio-en/pitch/p04_solution.wav",
+     "images": [
+      "pitch_s04"
+     ],
+     "img_frames": [
+      405
+     ]
+    },
+    {
+     "id": "p05_student",
+     "narr": 7.872,
+     "D_target": 8.522,
+     "frames": 256,
+     "dur": 8.533333333333333,
+     "pad_dur": 8.533333,
+     "wav": "audio-en/pitch/p05_student.wav",
+     "images": [
+      "pitch_s05",
+      "app_wrong_trap",
+      "app_hint_ladder"
+     ],
+     "img_frames": [
+      86,
+      85,
+      85
+     ]
+    },
+    {
+     "id": "p06_teacher",
+     "narr": 10.344,
+     "D_target": 10.994,
+     "frames": 330,
+     "dur": 11.0,
+     "pad_dur": 11.0,
+     "wav": "audio-en/pitch/p06_teacher.wav",
+     "images": [
+      "pitch_s06",
+      "app_teacher"
+     ],
+     "img_frames": [
+      165,
+      165
+     ]
+    },
+    {
+     "id": "p07_offline",
+     "narr": 7.704,
+     "D_target": 8.354,
+     "frames": 251,
+     "dur": 8.366666666666667,
+     "pad_dur": 8.366667,
+     "wav": "audio-en/pitch/p07_offline.wav",
+     "images": [
+      "pitch_s07",
+      "app_airplane"
+     ],
+     "img_frames": [
+      126,
+      125
+     ]
+    },
+    {
+     "id": "p08_ai",
+     "narr": 20.04,
+     "D_target": 20.689999999999998,
+     "frames": 621,
+     "dur": 20.7,
+     "pad_dur": 20.7,
+     "wav": "audio-en/pitch/p08_ai.wav",
+     "images": [
+      "pitch_s08",
+      "waicy_underhood"
+     ],
+     "img_frames": [
+      311,
+      310
+     ]
+    },
+    {
+     "id": "p09_evidence",
+     "narr": 26.808,
+     "D_target": 27.458,
+     "frames": 824,
+     "dur": 27.466666666666665,
+     "pad_dur": 27.466667,
+     "wav": "audio-en/pitch/p09_evidence.wav",
+     "images": [
+      "pitch_s09"
+     ],
+     "img_frames": [
+      824
+     ]
+    },
+    {
+     "id": "p10_team",
+     "narr": 18.744,
+     "D_target": 20.344,
+     "frames": 610,
+     "dur": 20.333333333333332,
+     "pad_dur": 20.333333,
+     "wav": "audio-en/pitch/p10_team.wav",
+     "images": [
+      "pitch_s10"
+     ],
+     "img_frames": [
+      610
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "idx": 0,
+     "beat": "p01_title",
+     "image": "shots-en/pitch_s01.png",
+     "frames": 274,
+     "dur": 9.133333333333333,
+     "zoom": "in"
+    },
+    {
+     "idx": 1,
+     "beat": "p02_problem",
+     "image": "shots-en/pitch_s02.png",
+     "frames": 621,
+     "dur": 20.7,
+     "zoom": "out"
+    },
+    {
+     "idx": 2,
+     "beat": "p03_gap",
+     "image": "shots-en/pitch_s03.png",
+     "frames": 347,
+     "dur": 11.566666666666666,
+     "zoom": "in"
+    },
+    {
+     "idx": 3,
+     "beat": "p04_solution",
+     "image": "shots-en/pitch_s04.png",
+     "frames": 405,
+     "dur": 13.5,
+     "zoom": "out"
+    },
+    {
+     "idx": 4,
+     "beat": "p05_student",
+     "image": "shots-en/pitch_s05.png",
+     "frames": 86,
+     "dur": 2.8666666666666667,
+     "zoom": "in"
+    },
+    {
+     "idx": 5,
+     "beat": "p05_student",
+     "image": "shots-en/app_wrong_trap.png",
+     "frames": 85,
+     "dur": 2.8333333333333335,
+     "zoom": "out"
+    },
+    {
+     "idx": 6,
+     "beat": "p05_student",
+     "image": "shots-en/app_hint_ladder.png",
+     "frames": 85,
+     "dur": 2.8333333333333335,
+     "zoom": "in"
+    },
+    {
+     "idx": 7,
+     "beat": "p06_teacher",
+     "image": "shots-en/pitch_s06.png",
+     "frames": 165,
+     "dur": 5.5,
+     "zoom": "out"
+    },
+    {
+     "idx": 8,
+     "beat": "p06_teacher",
+     "image": "shots-en/app_teacher.png",
+     "frames": 165,
+     "dur": 5.5,
+     "zoom": "in"
+    },
+    {
+     "idx": 9,
+     "beat": "p07_offline",
+     "image": "shots-en/pitch_s07.png",
+     "frames": 126,
+     "dur": 4.2,
+     "zoom": "out"
+    },
+    {
+     "idx": 10,
+     "beat": "p07_offline",
+     "image": "shots-en/app_airplane.png",
+     "frames": 125,
+     "dur": 4.166666666666667,
+     "zoom": "in"
+    },
+    {
+     "idx": 11,
+     "beat": "p08_ai",
+     "image": "shots-en/pitch_s08.png",
+     "frames": 311,
+     "dur": 10.366666666666667,
+     "zoom": "out"
+    },
+    {
+     "idx": 12,
+     "beat": "p08_ai",
+     "image": "shots-en/waicy_underhood.png",
+     "frames": 310,
+     "dur": 10.333333333333334,
+     "zoom": "in"
+    },
+    {
+     "idx": 13,
+     "beat": "p09_evidence",
+     "image": "shots-en/pitch_s09.png",
+     "frames": 824,
+     "dur": 27.466666666666665,
+     "zoom": "out"
+    },
+    {
+     "idx": 14,
+     "beat": "p10_team",
+     "image": "shots-en/pitch_s10.png",
+     "frames": 610,
+     "dur": 20.333333333333332,
+     "zoom": "in"
+    }
+   ],
+   "total_frames": 4539,
+   "total_dur": 151.3,
+   "vfade_out_st": 150.5,
+   "afade_out_st": 150.7
+  }
+ }
+}

@@ -591,4 +591,11 @@ export const GLOSSARY_STRINGS: Record<Lang, Record<string, string>> = {
     example: "Пример",
     close: "Закрыть",
   },
+  en: {
+    title: "Offline dictionary",
+    subtitle: "tap a word — translation and example",
+    notFound: "This word is not in the dictionary",
+    example: "Example",
+    close: "Close",
+  },
 };

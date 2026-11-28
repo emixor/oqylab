@@ -10,7 +10,7 @@
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Block, Lang, Pack } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Block, type Lang, type Pack } from "@/lib/oqylab/schema";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Volume2, Square, BookOpen, X } from "lucide-react";
@@ -128,13 +128,13 @@ function BlockView({
     return (
       <div className="relative">
         {block.title && (
-          <h3 className="text-read font-bold mb-2">{block.title[lang]}</h3>
+          <h3 className="text-read font-bold mb-2">{pickBi(block.title, lang)}</h3>
         )}
         <div className="ruled-paper ruled-margin relative pl-6 md:pl-10 pr-2 py-2 rounded-md">
           <p className="text-read">
             {block.sentences.map((s, i) => {
               const st = unitState(s.sid, selected, reveal, correct, wrong);
-              const raw = s.text[lang];
+              const raw = pickBi(s.text, lang);
               const text =
                 smartLevel === 1 ? smartSentence(raw, lang, 1) : raw;
               return (
@@ -374,7 +374,7 @@ export function ReadAloud({ pack, lang, labelPlay, labelStop }: { pack: Pack; la
   const play = () => {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "kk" ? "kk-KZ" : "ru-RU";
+    u.lang = tri(lang, "kk-KZ", "ru-RU", "en-US");
     u.rate = 0.95;
     u.onend = () => setSpeaking(false);
     u.onerror = () => setSpeaking(false);

@@ -12,7 +12,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import {
   assembleOl2,
   parseOl2Part,
@@ -144,9 +144,12 @@ export function ScanPanel({
       const Detector = (window as unknown as { BarcodeDetector?: new (opts?: { formats?: string[] }) => { detect: (src: CanvasImageSource) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
       if (!Detector) {
         setStatus(
-          lang === "kk"
-            ? "Браузер BarcodeDetector-ті қолдамайды — фотоны жүктеу немесе қолмен кодты қолданыңыз."
-            : "Браузер не поддерживает BarcodeDetector — используйте фото или ручной ввод."
+          tri(
+            lang,
+            "Браузер BarcodeDetector-ті қолдамайды — фотоны жүктеу немесе қолмен кодты қолданыңыз.",
+            "Браузер не поддерживает BarcodeDetector — используйте фото или ручной ввод.",
+            "Your browser does not support BarcodeDetector — use photo upload or manual entry."
+          )
         );
         return;
       }
@@ -169,9 +172,12 @@ export function ScanPanel({
       }, 300);
     } catch {
       setStatus(
-        lang === "kk"
-          ? "Камера ашылмады (рұқсат жоқ немесе қауіпсіздік). Фотоны жүктеу немесе қолмен енгізуді қолданыңыз."
-          : "Камера недоступна (нет разрешения или безопасности). Используйте фото или ручной ввод."
+        tri(
+          lang,
+          "Камера ашылмады (рұқсат жоқ немесе қауіпсіздік). Фотоны жүктеу немесе қолмен енгізуді қолданыңыз.",
+          "Камера недоступна (нет разрешения или безопасности). Используйте фото или ручной ввод.",
+          "Camera unavailable (no permission or blocked by security settings). Use photo upload or manual entry."
+        )
       );
       setScanning(false);
     }

@@ -18,91 +18,101 @@ export interface BadgeDef {
 export const BADGES: BadgeDef[] = [
   {
     id: "proof_first",
-    name: { kk: "Бірінші дәлел", ru: "Первое доказательство" },
+    name: { kk: "Бірінші дәлел", ru: "Первое доказательство", en: "First proof" },
     desc: {
       kk: "Бір тапсырманы дәлелмен толық шештің.",
       ru: "Первое задание решено полностью, с доказательством.",
+      en: "First task solved completely, with evidence.",
     },
     icon: "ShieldCheck",
   },
   {
     id: "ladder_climber",
-    name: { kk: "Баспалдақ шебері", ru: "Мастер лестницы" },
+    name: { kk: "Баспалдақ шебері", ru: "Мастер лестницы", en: "Ladder master" },
     desc: {
       kk: "Үш рет дұрыс жауап — әрқайсысында бір тұсқа болған.",
       ru: "Три верных ответа, каждый после подсказки.",
+      en: "Three correct answers, each one after a hint.",
     },
     icon: "TrendingUp",
   },
   {
     id: "trap_slayer",
-    name: { kk: "Қақпан аңшысы", ru: "Охотник на ловушки" },
+    name: { kk: "Қақпан аңшысы", ru: "Охотник на ловушки", en: "Trap hunter" },
     desc: {
       kk: "Бес түрлі қақпанды еңсердің.",
       ru: "Пять разных ловушек побеждено.",
+      en: "Five different traps defeated.",
     },
     icon: "Crosshair",
   },
   {
     id: "streak_7",
-    name: { kk: "7 күндік желе", ru: "Серия 7 дней" },
+    name: { kk: "7 күндік желе", ru: "Серия 7 дней", en: "7-day streak" },
     desc: {
       kk: "Қатарынан жеті күн жаттықтың.",
       ru: "Семь дней тренировок подряд.",
+      en: "Seven days of practice in a row.",
     },
     icon: "Flame",
   },
   {
     id: "evidence_master",
-    name: { kk: "Дәлел шебері", ru: "Мастер доказательств" },
+    name: { kk: "Дәлел шебері", ru: "Мастер доказательств", en: "Evidence master" },
     desc: {
       kk: "Он рет дәлелді дұрыс көрсеттің.",
       ru: "Десять раз верно показал доказательство.",
+      en: "Showed the right evidence ten times.",
     },
     icon: "BookCheck",
   },
   {
     id: "maze_walker",
-    name: { kk: "Лабиринт жүргіншісі", ru: "Прошедший лабиринт" },
+    name: { kk: "Лабиринт жүргіншісі", ru: "Прошедший лабиринт", en: "Maze walker" },
     desc: {
       kk: "Екі оқу лабиринтіне де сәтті шықтың.",
       ru: "Вышел из обоих лабиринтов чтения.",
+      en: "Made it through both reading mazes.",
     },
     icon: "Map",
   },
   {
     id: "word_explorer",
-    name: { kk: "Сөз саяхатшысы", ru: "Исследователь слов" },
+    name: { kk: "Сөз саяхатшысы", ru: "Исследователь слов", en: "Word explorer" },
     desc: {
       kk: "Сөздікте жиырма сөзді аштың.",
       ru: "Открыл двадцать слов в словаре.",
+      en: "Opened twenty words in the dictionary.",
     },
     icon: "BookMarked",
   },
   {
     id: "first_debate",
-    name: { kk: "Бірінші жеңіс", ru: "Первая победа в споре" },
+    name: { kk: "Бірінші жеңіс", ru: "Первая победа в споре", en: "First debate win" },
     desc: {
       kk: "Пікірталасты дәлелмен жеңдің.",
       ru: "Выиграл диспут доказательством.",
+      en: "Won a debate with evidence.",
     },
     icon: "MessageSquare",
   },
   {
     id: "reteller",
-    name: { kk: "Қайта айту шебері", ru: "Рассказчик" },
+    name: { kk: "Қайта айту шебері", ru: "Рассказчик", en: "The storyteller" },
     desc: {
       kk: "Қайта айтуың мәтін фактына сүйенді.",
       ru: "Пересказ опёрся на факт из текста.",
+      en: "The retelling was anchored to a fact from the text.",
     },
     icon: "Mic",
   },
   {
     id: "diagnostic_done",
-    name: { kk: "Диагностика аяқталды", ru: "Диагностика пройдена" },
+    name: { kk: "Диагностика аяқталды", ru: "Диагностика пройдена", en: "Diagnostics complete" },
     desc: {
       kk: "Бастапқы және соңғы диагностикасын да толтырдың.",
       ru: "Прошёл и начальную, и итоговую диагностику.",
+      en: "Completed both the initial and the final diagnostic.",
     },
     icon: "ClipboardCheck",
   },
@@ -193,5 +203,12 @@ export const BADGE_STRINGS: Record<Lang, Record<string, string>> = {
     earned: "получен",
     locked: "ещё закрыт",
     of: "из",
+  },
+  en: {
+    title: "Badges",
+    subtitle: "progress is not a race",
+    earned: "earned",
+    locked: "still locked",
+    of: "of",
   },
 };

@@ -11,7 +11,7 @@ import { createHash } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 
 // precache inputs: the PUBLIC files the SW precaches plus the
 // version stamp (the "/" HTML is server-rendered and covered by

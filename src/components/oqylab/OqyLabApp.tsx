@@ -59,6 +59,7 @@ import sizeData from "@/data/size.json";
 import { APP_VERSION } from "@/lib/oqylab/version";
 import { useOfflineReady, useOnline } from "./shared/useOfflineReady";
 import { AirplaneToggle, ProfileSlots } from "./shared/ShellExtras";
+import { useUiStore } from "@/lib/oqylab/uistore";
 import { ReadingTab } from "./reading/ReadingTab";
 import { TeacherTab } from "./teacher/TeacherTab";
 import { PitchTab } from "./pitch/PitchTab";
@@ -72,6 +73,12 @@ import { FamilyTab } from "./family/FamilyTab";
 import { GamesTab } from "./games/GamesTab";
 import { DistrictTab } from "./district/DistrictTab";
 import { JuryTab } from "./jury/JuryTab";
+// WAICY 2026 judge additions (additive; only rendered in WAICY mode)
+import { JudgeQuickTour } from "./waicy/JudgeQuickTour";
+import { UnderHoodTab } from "./waicy/UnderHoodTab";
+import { EthicsTab } from "./waicy/EthicsTab";
+import { WAICY_STRINGS } from "@/lib/oqylab/waicy";
+import { Compass, Cpu, Scale } from "lucide-react";
 
 export type TabId =
   | "reading"
@@ -86,7 +93,10 @@ export type TabId =
   | "family"
   | "games"
   | "district"
-  | "jury";
+  | "jury"
+  // WAICY-only tabs (never shown in Órleu mode)
+  | "underhood"
+  | "ethics";
 
 const TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>; primary?: boolean }> = [
   { id: "reading", icon: BookOpen, primary: true },
@@ -104,7 +114,15 @@ const TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }>
   { id: "jury", icon: Award },
 ];
 
+// WAICY-only tabs are appended at runtime when judge mode is on.
+const WAICY_TABS: Array<{ id: TabId; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: "underhood", icon: Cpu },
+  { id: "ethics", icon: Scale },
+];
+
 function tabLabel(id: TabId, lang: Lang): string {
+  if (id === "underhood") return WAICY_STRINGS[lang].underhoodTab;
+  if (id === "ethics") return WAICY_STRINGS[lang].ethicsTab;
   return t(lang).tabs[id];
 }
 
@@ -162,18 +180,18 @@ function Onboarding({ open }: { open: boolean }) {
           </div>
           <div>
             <span className="text-sm font-medium">{d.onboarding.langQ}</span>
-            <div className="mt-1 flex gap-2" role="radiogroup" aria-label={d.onboarding.langQ}>
-              {(["kk", "ru"] as Lang[]).map((l) => (
+            <div className="mt-1 flex gap-2 flex-wrap" role="radiogroup" aria-label={d.onboarding.langQ}>
+              {(["kk", "ru", "en"] as Lang[]).map((l) => (
                 <button
                   key={l}
                   role="radio"
                   aria-checked={lang === l}
                   onClick={() => setLang(l)}
-                  className={`btn-hard rounded-lg px-5 py-2.5 min-h-11 font-semibold ${
+                  className={`btn-hard rounded-lg px-4 py-2.5 min-h-11 font-semibold ${
                     lang === l ? "bg-primary text-primary-foreground" : "bg-card"
                   }`}
                 >
-                  {l === "kk" ? "Қазақша" : "Русский"}
+                  {l === "kk" ? "Қазақша" : l === "ru" ? "Русский" : "English"}
                 </button>
               ))}
             </div>
@@ -199,7 +217,7 @@ function Onboarding({ open }: { open: boolean }) {
 
 // ---------- theme cycle ----------
 
-function ThemeCycle() {
+function ThemeCycle({ lang }: { lang: Lang }) {
   const { theme, setTheme } = useTheme();
   // mounted without setState-in-effect (SSR-safe hydration)
   const mounted = useSyncExternalStore(
@@ -212,7 +230,8 @@ function ThemeCycle() {
     else if (theme === "light") setTheme("dark");
     else setTheme("system");
   };
-  const label = !mounted ? "" : theme === "system" ? t("kk").themeAuto : theme === "light" ? t("kk").themeLight : t("kk").themeDark;
+  const d = t(lang);
+  const label = !mounted ? "" : theme === "system" ? d.themeAuto : theme === "light" ? d.themeLight : d.themeDark;
   return (
     <button
       onClick={next}
@@ -303,19 +322,84 @@ export function OqyLabApp() {
   const profile = useOqyLab((s) => s.profile);
   const setLang = useOqyLab((s) => s.setLang);
   const resetProfile = useOqyLab((s) => s.resetProfile);
-  const [tab, setTab] = useState<TabId>("reading");
+  const waicy = useOqyLab((s) => s.waicy);
+  const setWaicy = useOqyLab((s) => s.setWaicy);
+  // v2.2: tab/tour state lives in the UI store so the AGENT can drive it
+  const tab = useUiStore((s) => s.tab);
+  const setTab = useUiStore((s) => s.setTab);
+  const tourOpen = useUiStore((s) => s.judgeTourOpen);
+  const setTourOpen = useUiStore((s) => s.setJudgeTourOpen);
+  const themeCycleTick = useUiStore((s) => s.themeCycleTick);
+  const scrollTopTick = useUiStore((s) => s.scrollTopTick);
+  const { theme, setTheme } = useTheme();
   const online = useOnline();
   const offlineState = useOfflineReady();
 
   const lang: Lang = profile?.lang ?? "kk";
   const d = t(lang);
+  // WAICY judge mode: activated by ?event=waicy (persisted) or by the
+  // English language choice. Órleu mode (kk/ru without the flag) is untouched.
+  const waicyMode = waicy || lang === "en";
 
-  // SW registration (harmless if missing; hardened in Task 9)
+  // SW registration — PRODUCTION ONLY (offline-first for rural schools).
+  // In dev, Turbopack recompiles can take longer than the SW's 3-second
+  // navigation timeout, so a registered SW would serve a STALE cached
+  // shell referencing dead chunks → a broken page ("site not working").
+  // Dev self-heal: unregister any SW left over from a previous session
+  // and drop the stale shell buckets, so every dev load is fresh.
+  // The offline DEMO (airplane mode / ?demo=offline replay) is a
+  // fetch-guard simulation and does not need the real SW — production
+  // deploys keep the full offline-first behavior untouched.
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
+      return;
+    if (process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
+      return;
     }
+    (async () => {
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+        if (typeof caches !== "undefined") {
+          const names = await caches.keys();
+          await Promise.all(
+            names
+              .filter((n) => n.startsWith("oqylab-shell-"))
+              .map((n) => caches.delete(n))
+          );
+        }
+      } catch {
+        /* best-effort dev recovery */
+      }
+    })();
   }, []);
+
+  // ?event=waicy → turn on judge mode for this browser (persisted)
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("event") === "waicy") {
+        setWaicy(true);
+        url.searchParams.delete("event");
+        window.history.replaceState({}, "", url.pathname + (url.search || ""));
+      }
+    } catch {
+      /* static export / non-browser: ignore */
+    }
+  }, [setWaicy]);
+
+  // v2.2 — agent-driven theme cycle + scroll-to-top (UI store ticks)
+  useEffect(() => {
+    if (themeCycleTick === 0) return;
+    if (theme === "system") setTheme("light");
+    else if (theme === "light") setTheme("dark");
+    else setTheme("system");
+  }, [themeCycleTick, theme, setTheme]);
+  useEffect(() => {
+    if (scrollTopTick === 0) return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [scrollTopTick]);
 
   const body = useMemo(() => {
     switch (tab) {
@@ -345,6 +429,10 @@ export function OqyLabApp() {
         return <DistrictTab />;
       case "jury":
         return <JuryTab />;
+      case "underhood":
+        return <UnderHoodTab />;
+      case "ethics":
+        return <EthicsTab />;
     }
   }, [tab]);
 
@@ -353,7 +441,7 @@ export function OqyLabApp() {
       <div className="min-h-screen flex flex-col">
         <Onboarding open />
         <footer className="mt-auto py-4 text-center text-xs text-muted-foreground no-print">
-          {d.footer.case}
+          {waicyMode ? d.footer.waicy : d.footer.case}
         </footer>
       </div>
     );
@@ -401,6 +489,17 @@ export function OqyLabApp() {
               {d.manifesto.kk}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-w-full">
+              {/* WAICY judge quick tour — one click, 60 seconds (judge mode only) */}
+              {waicyMode && (
+                <button
+                  onClick={() => setTourOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-11 px-3.5 rounded-lg border-2 border-ink bg-primary text-primary-foreground btn-hard font-bold text-sm whitespace-nowrap"
+                  aria-label={WAICY_STRINGS[lang].judgeTour}
+                >
+                  <Compass className="h-4 w-4" aria-hidden />
+                  <span className="hidden sm:inline">{WAICY_STRINGS[lang].judgeTour}</span>
+                </button>
+              )}
               {/* prominent Pitch button — visible on every screen (sm+; mobile has the bottom nav) */}
               <button
                 onClick={() => setTab("pitch")}
@@ -420,19 +519,20 @@ export function OqyLabApp() {
               <ProfileSlots lang={lang} />
               <ProfileMenu lang={lang} onSwitch={resetProfile} />
               <button
-                onClick={() => setLang(lang === "kk" ? "ru" : "kk")}
+                onClick={() => setLang(lang === "kk" ? "ru" : lang === "ru" ? "en" : "kk")}
                 className="h-11 px-3 rounded-lg border-2 border-ink bg-card btn-hard font-semibold text-sm"
                 aria-label={d.langToggle}
+                title={d.langToggle}
               >
-                {lang === "kk" ? "RU" : "KK"}
+                {lang === "kk" ? "RU" : lang === "ru" ? "EN" : "KK"}
               </button>
-              <ThemeCycle />
+              <ThemeCycle lang={lang} />
             </div>
           </div>
 
           {/* desktop tab bar */}
           <nav className="hidden md:flex gap-1 pb-2 overflow-x-auto oqy-scroll" aria-label="tabs">
-            {TABS.map(({ id, icon: Icon }) => (
+            {(waicyMode ? [...TABS, ...WAICY_TABS] : TABS).map(({ id, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
@@ -456,6 +556,9 @@ export function OqyLabApp() {
         {body}
       </main>
 
+      {/* WAICY judge tour dialog */}
+      {waicyMode && <JudgeQuickTour open={tourOpen} onOpenChange={setTourOpen} />}
+
       {/* footer — sticky to bottom, honest numbers */}
       <footer className="mt-auto border-t-2 border-ink bg-card no-print">
         <div className="mx-auto max-w-5xl px-3 md:px-6 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -469,7 +572,9 @@ export function OqyLabApp() {
                 {sizeData.gzipKb} KB gzip · {d.footer.measured}
               </span>
             )}
-            <span className="hidden sm:inline">{d.footer.case}</span>
+            <span className="hidden sm:inline">
+              {waicyMode ? d.footer.waicy : d.footer.case}
+            </span>
           </span>
         </div>
       </footer>
@@ -512,7 +617,7 @@ export function OqyLabApp() {
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuLabel>{d.more}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {TABS.filter((x) => !x.primary).map(({ id, icon: Icon }) => (
+              {(waicyMode ? [...TABS.filter((x) => !x.primary), ...WAICY_TABS] : TABS.filter((x) => !x.primary)).map(({ id, icon: Icon }) => (
                 <DropdownMenuItem key={id} onClick={() => setTab(id)}>
                   <Icon className="h-4 w-4 mr-2" aria-hidden /> {tabLabel(id, lang)}
                 </DropdownMenuItem>

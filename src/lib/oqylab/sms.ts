@@ -1,4 +1,4 @@
-import type { Bi, Lang } from "./schema";
+import { pickBi, type Bi, type Lang } from "./schema";
 
 // ============================================================
 // OqyLab «SMS-Ойлан» — the button-phone lane. A student whose
@@ -18,6 +18,7 @@ const SLICE_LIMIT = 150;
 const ANSWER_SUFFIX: Record<Lang, string> = {
   kk: " Жауап: 1A түрінде жібер.",
   ru: " Ответ: 1A.",
+  en: " Answer: 1A.",
 };
 
 // Third message placeholder — the reply comes back here.
@@ -84,8 +85,8 @@ export function smsDailyCard(
   text: string,
   lang: Lang
 ): string[] {
-  const [, questionMsg, tail] = buildSmsCard(text, q.prompt[lang], lang);
-  const title = pack.title[lang].trim();
+  const [, questionMsg, tail] = buildSmsCard(text, pickBi(q.prompt, lang), lang);
+  const title = pickBi(pack.title, lang).trim();
   const body = smsSlice(text);
   const head = title ? `${title}: ${body}` : body;
   return [fitSms(head), questionMsg, tail];
@@ -171,5 +172,18 @@ export const SMS_STRINGS: Record<Lang, Record<string, string>> = {
     copied: "Скопировано",
     wrongFormat: "формат: 1A",
     demo: "симулятор — реальный шлюз после хакатона",
+  },
+  en: {
+    title: "SMS-Oylan",
+    subtitle: "for button phones — no internet needed",
+    pickPack: "Choose a text",
+    send: "SMS received",
+    reply: "Reply",
+    replyPh: "1A 2B",
+    hintSms: "Hint SMS",
+    copy: "Copy",
+    copied: "Copied",
+    wrongFormat: "format: 1A",
+    demo: "simulator — the real gateway comes after the hackathon",
   },
 };

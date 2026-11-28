@@ -171,4 +171,12 @@ export const AIRPLANE_STRINGS: Record<Lang, Record<string, string>> = {
     bytes: "байт заблокировано",
     hint: "проверка: приложение живёт без сети",
   },
+  en: {
+    title: "Airplane mode",
+    on: "Airplane mode: network blocked",
+    off: "Network allowed",
+    blocked: "requests blocked",
+    bytes: "bytes blocked",
+    hint: "the check: the app runs without a network",
+  },
 };

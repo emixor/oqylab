@@ -175,6 +175,28 @@ const SCENARIO_QUESTIONS: Record<Lang, Record<string, string[]>> = {
       "«Какое доказательство?»",
     ],
   },
+  en: {
+    locate: [
+      "“Where is this written in the text?”",
+      "“In which exact sentence?”",
+      "“Where did you get that from?”",
+    ],
+    interpret: [
+      "“Why do you think so?”",
+      "“Which words in the text point to this?”",
+      "“What does this sentence mean?”",
+    ],
+    evaluate: [
+      "“Is it a fact or an opinion?”",
+      "“Can the author be trusted?”",
+      "“Who says this, and why?”",
+    ],
+    default: [
+      "“Where is this written in the text?”",
+      "“Why do you think so?”",
+      "“What is the evidence?”",
+    ],
+  },
 };
 
 /**
@@ -230,5 +252,19 @@ export const PAIR_STRINGS: Record<Lang, Record<string, string>> = {
     weak: "слабый",
     ask: "задай вопрос",
     neverTell: "не говори ответ",
+  },
+  en: {
+    title: "Komek pairs",
+    subtitle: "strong with facts + weak with facts",
+    form: "Form pairs",
+    pairCard: "Pair card",
+    scenarioTitle: "The stronger partner's plan",
+    minutes5: "5 minutes",
+    nobody: "no students",
+    leftover: "works with the teacher",
+    strong: "strong",
+    weak: "weak",
+    ask: "ask a question",
+    neverTell: "never tell the answer",
   },
 };

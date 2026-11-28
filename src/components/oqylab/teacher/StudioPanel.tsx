@@ -14,7 +14,7 @@
 
 import { useRef, useState } from "react";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang, Pack } from "@/lib/oqylab/schema";
+import { tri, type Lang, type Pack } from "@/lib/oqylab/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -107,7 +107,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
       }
     } catch (e) {
       if ((e as Error).name === "AbortError") {
-        setPublishStatus(lang === "kk" ? "Генерация тоқтатылды" : "Генерация отменена");
+        setPublishStatus(tri(lang, "Генерация тоқтатылды", "Генерация отменена", "Generation cancelled"));
       } else {
         setState({ draft: null, tier: "ok", issues: ["AI_TIMEOUT"], elapsedMs: Date.now() - t0 });
       }
@@ -126,7 +126,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
       setValue(text.slice(0, 4000));
       setPublishStatus(null);
     } catch {
-      setPublishStatus(lang === "kk" ? "Файл оқылмады" : "Файл не прочитан");
+      setPublishStatus(tri(lang, "Файл оқылмады", "Файл не прочитан", "Could not read the file"));
     }
   };
 
@@ -160,9 +160,12 @@ export function StudioPanel({ lang }: { lang: Lang }) {
       const next = [state.draft, ...existing].slice(0, 30);
       localStorage.setItem("oqylab-studio-drafts", JSON.stringify(next));
       setPublishStatus(
-        lang === "kk"
-          ? "Сақталды (жұмыс үстіндегі жобалар, 30-ға дейін)"
-          : "Сохранено (черновики, до 30)"
+        tri(
+          lang,
+          "Сақталды (жұмыс үстіндегі жобалар, 30-ға дейін)",
+          "Сохранено (черновики, до 30)",
+          "Saved (drafts, up to 30)"
+        )
       );
     } catch {
       setPublishStatus("localStorage: error");
@@ -180,9 +183,12 @@ export function StudioPanel({ lang }: { lang: Lang }) {
     const classCode = localStorage.getItem("oqylab-teacher-class");
     if (!classCode) {
       setPublishStatus(
-        lang === "kk"
-          ? "Алдымен «Шақыру» панелінде сынып құрыңыз"
-          : "Сначала создайте класс в панели «Приглашение»"
+        tri(
+          lang,
+          "Алдымен «Шақыру» панелінде сынып құрыңыз",
+          "Сначала создайте класс в панели «Приглашение»",
+          "First create a class in the «Invite» panel"
+        )
       );
       return;
     }
@@ -204,15 +210,18 @@ export function StudioPanel({ lang }: { lang: Lang }) {
       const json = await res.json();
       if (json.ok) {
         setPublishStatus(
-          lang === "kk"
-            ? `Жарияланды: ${classCode} · «ИИ жасады · мұғалім тексерді»`
-            : `Опубликовано: ${classCode} · «ИИ сгенерировал · учитель проверил»`
+          tri(
+            lang,
+            `Жарияланды: ${classCode} · «ИИ жасады · мұғалім тексерді»`,
+            `Опубликовано: ${classCode} · «ИИ сгенерировал · учитель проверил»`,
+            `Published: ${classCode} · «AI-generated · teacher-checked»`
+          )
         );
       } else {
         setPublishStatus(`${json.error ?? "error"} ${json.issues ? json.issues.join(" | ") : ""}`);
       }
     } catch {
-      setPublishStatus(lang === "kk" ? "Желі жоқ" : "Нет сети");
+      setPublishStatus(tri(lang, "Желі жоқ", "Нет сети", "No network"));
     } finally {
       setBusy(false);
     }
@@ -238,7 +247,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
             className={`btn-hard min-h-11 ${mode === "topic" ? "bg-secondary text-secondary-foreground" : "bg-card"}`}
             onClick={() => setMode("topic")}
           >
-            {lang === "kk" ? "Тақырып" : "Тема"}
+            {tri(lang, "Тақырып", "Тема", "Topic")}
           </Button>
           <Button
             size="sm"
@@ -247,7 +256,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
             className={`btn-hard min-h-11 ${mode === "text" ? "bg-secondary text-secondary-foreground" : "bg-card"}`}
             onClick={() => setMode("text")}
           >
-            {lang === "kk" ? "Мәтін қою" : "Вставить текст"}
+            {tri(lang, "Мәтін қою", "Вставить текст", "Paste text")}
           </Button>
           <Button
             size="sm"
@@ -275,7 +284,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
           <Input
             value={value}
             onChange={(e) => setValue(e.target.value.slice(0, 120))}
-            placeholder={lang === "kk" ? "мысалы: Арал, сақтар, автобус кестесі…" : "например: Арал, саки, расписание автобуса…"}
+            placeholder={tri(lang, "мысалы: Арал, сақтар, автобус кестесі…", "например: Арал, саки, расписание автобуса…", "e.g. Aral, the Saka, a bus timetable…")}
             className="bg-card min-h-11"
             aria-label={d.quizzes.topic}
           />
@@ -284,7 +293,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
             <Textarea
               value={value}
               onChange={(e) => setValue(e.target.value.slice(0, 4000))}
-              placeholder={lang === "kk" ? "Мәтінді қойыңыз (≤4000 таңба)…" : "Вставьте текст (≤4000 символов)…"}
+              placeholder={tri(lang, "Мәтінді қойыңыз (≤4000 таңба)…", "Вставьте текст (≤4000 символов)…", "Paste your text (≤4000 characters)…")}
               className="bg-card min-h-24"
               aria-label="text"
             />
@@ -301,7 +310,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
             disabled={busy || !value.trim()}
           >
             {busy ? <Ban className="h-4 w-4 mr-1.5" aria-hidden /> : <Play className="h-4 w-4 mr-1.5" aria-hidden />}
-            {busy ? (lang === "kk" ? "Тоқтату" : "Отменить") : d.quizzes.generate.replace(" (ИИ)", "")}
+            {busy ? tri(lang, "Тоқтату", "Отменить", "Cancel") : d.quizzes.generate.replace(" (ИИ)", "")}
           </Button>
           {busy && (
             <span className="text-sm text-muted-foreground flex items-center gap-1 font-code">
@@ -335,8 +344,8 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                 {state.tier === "ok"
                   ? d.common.done
                   : state.tier === "quality"
-                    ? lang === "kk" ? "сапа мәселелері — сақтау блокталған" : "проблемы качества — сохранение заблокировано"
-                    : lang === "kk" ? "сілтемелерді түзету қажет" : "нужно исправить ссылки"}
+                    ? tri(lang, "сапа мәселелері — сақтау блокталған", "проблемы качества — сохранение заблокировано", "quality issues — saving is blocked")
+                    : tri(lang, "сілтемелерді түзету қажет", "нужно исправить ссылки", "references need fixing")}
               </Badge>
               {state.elapsedMs != null && (
                 <span className="text-xs text-ink-faint font-code">
@@ -431,7 +440,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                                     ...x,
                                     hints: x.hints.map((hh, i) =>
                                       i === hi ? { ...hh, [lang]: e.target.value } : hh
-                                    ),
+                                    ) as typeof x.hints,
                                   })) }
                                 : s
                             )
@@ -448,7 +457,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                     <div className="rounded-md border border-dashed border-border p-2 space-y-1.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[10px] font-bold uppercase text-ink-soft">
-                          {lang === "kk" ? "Дәлел жиындары" : "Наборы доказательств"}:
+                          {tri(lang, "Дәлел жиындары", "Наборы доказательств", "Evidence sets")}:
                         </span>
                         {sets.map((_, si) => (
                           <button
@@ -459,7 +468,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                             }`}
                             aria-label={`set-${si + 1}`}
                           >
-                            {lang === "kk" ? "Жиын" : "Набор"} {si + 1}
+                            {tri(lang, "Жиын", "Набор", "Set")} {si + 1}
                           </button>
                         ))}
                         <button
@@ -548,7 +557,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
             {state.issues.length > 0 && (
               <div className="rounded-lg border-2 border-amber-ink bg-marker-soft/40 p-3">
                 <p className="text-xs font-bold uppercase text-amber-ink mb-1">
-                  {lang === "kk" ? "Мәселелер" : "Проблемы"}
+                  {tri(lang, "Мәселелер", "Проблемы", "Issues")}
                 </p>
                 <ul className="list-disc pl-4 text-xs space-y-0.5 font-code">
                   {state.issues.map((iss, i) => (
@@ -577,7 +586,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                 disabled={blockSave}
               >
                 <Save className="h-4 w-4 mr-1.5" aria-hidden />
-                {lang === "kk" ? "Жобаны сақтау" : "Сохранить черновик"}
+                {tri(lang, "Жобаны сақтау", "Сохранить черновик", "Save draft")}
               </Button>
               <Button
                 size="sm"
@@ -608,7 +617,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                   {gate.solved
                     ? `${d.teacher.blindSolveOk}: ${gate.match}/${gate.total}`
                     : gate.total === 0
-                      ? (lang === "kk" ? "ИИ қолжетімсіз — жоба шығарылмайды (жобада, дәлелсіз)" : "ИИ недоступен — публикация без проверки (черновик, без подтверждения)")
+                      ? tri(lang, "ИИ қолжетімсіз — жоба шығарылмайды (жобада, дәлелсіз)", "ИИ недоступен — публикация без проверки (черновик, без подтверждения)", "AI unavailable — published without verification (draft, unverified)")
                       : `${d.teacher.blindSolveFail}: ${gate.match}/${gate.total}`}
                 </AlertTitle>
                 {gate.mismatches.length > 0 && (
@@ -616,7 +625,7 @@ export function StudioPanel({ lang }: { lang: Lang }) {
                     <ul className="font-code text-xs mt-1">
                       {gate.mismatches.map((m, i) => (
                         <li key={i}>
-                          q({m.qid}): {lang === "kk" ? "күтілді" : "ожидалось"} {m.expected} → {m.got}
+                          q({m.qid}): {tri(lang, "күтілді", "ожидалось", "expected")} {m.expected} → {m.got}
                         </li>
                       ))}
                     </ul>
@@ -631,9 +640,12 @@ export function StudioPanel({ lang }: { lang: Lang }) {
               </p>
             )}
             <p className="text-xs text-muted-foreground border-l-4 border-secondary pl-3">
-              {lang === "kk"
-                ? "Жариялау мұғалімнің сынып панелінде жүреді (сынып коды арқылы). Жарияланғаннан кейін оқушылар бұл мәтінді «ИИ жасады · мұғалім тексерді» белгісімен көреді."
-                : "Публикация выполняется в панели класса учителя (по коду класса). После публикации ученики видят текст с бейджем «ИИ сгенерировал · учитель проверил»."}
+              {tri(
+                lang,
+                "Жариялау мұғалімнің сынып панелінде жүреді (сынып коды арқылы). Жарияланғаннан кейін оқушылар бұл мәтінді «ИИ жасады · мұғалім тексерді» белгісімен көреді.",
+                "Публикация выполняется в панели класса учителя (по коду класса). После публикации ученики видят текст с бейджем «ИИ сгенерировал · учитель проверил».",
+                "Publishing happens in the teacher's class panel (via the class code). After publishing, students see the text with the «AI-generated · teacher-checked» badge."
+              )}
             </p>
           </div>
         )}

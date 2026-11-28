@@ -37,6 +37,15 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "video-build",
+    "tool-results",
+    "upload",
+    "waicy_submission",
+    "examples",
+    "skills",
+    "tests",
+    "evals",
+    "scripts"
   ]
 }

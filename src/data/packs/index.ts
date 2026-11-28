@@ -72,6 +72,67 @@ function validate(raw: unknown): { pack: Pack | null; error?: string } {
   };
 }
 
+// ============================================================
+// WAICY 2026: English overlays. src/data/packs/en.json maps
+// "<packId>#<path.to.field>" -> English string for every Bi
+// field (machine-translated by scripts/translate-packs-en.ts,
+// committed as data). Any field without an overlay falls back
+// to the Russian text so a pack can never lose content; the
+// coverage counters below keep that honest.
+// ============================================================
+import enOverlays from "./en.json";
+
+export const EN_STATS = { translated: 0, fallback: 0 };
+
+function applyEnglish(pack: Pack): Pack {
+  const prefix = `${pack.id}#`;
+  const overlay = (path: string): string | undefined => {
+    const hit = (enOverlays as Record<string, string>)[prefix + path];
+    return typeof hit === "string" && hit.length > 0 ? hit : undefined;
+  };
+  const visit = (node: unknown, path: string): unknown => {
+    if (Array.isArray(node)) return node.map((v, i) => visit(v, `${path}.${i}`));
+    if (node && typeof node === "object") {
+      const o = node as Record<string, unknown>;
+      // the node ITSELF is a Bi object (e.g. a hint rung that is a direct
+      // array element): keys in en.json address it by its own path
+      if (typeof o.kk === "string" && typeof o.ru === "string") {
+        const hit = overlay(path);
+        if (hit) {
+          EN_STATS.translated++;
+          return { ...o, en: hit };
+        }
+        EN_STATS.fallback++;
+        return { ...o, en: o.ru as string };
+      }
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(o)) {
+        if (
+          typeof v === "object" && v !== null &&
+          typeof (v as Record<string, unknown>).kk === "string" &&
+          typeof (v as Record<string, unknown>).ru === "string"
+        ) {
+          const bi = v as Record<string, unknown>;
+          const hit = overlay(`${path}.${k}`);
+          if (hit) {
+            EN_STATS.translated++;
+            out[k] = { ...bi, en: hit };
+          } else {
+            // honest fallback: EN shows the Russian source rather than nothing
+            EN_STATS.fallback++;
+            out[k] = { ...bi, en: bi.ru as string };
+          }
+          continue;
+        }
+        out[k] = visit(v, `${path}.${k}`);
+      }
+      return out;
+    }
+    return node;
+  };
+  return visit(pack, "") as Pack;
+}
+
 export const PACKS: Pack[] = RAW_PACKS.map(validate)
   .map((r) => {
     if (!r.pack && r.error && typeof console !== "undefined") {
@@ -79,7 +140,8 @@ export const PACKS: Pack[] = RAW_PACKS.map(validate)
     }
     return r.pack;
   })
-  .filter((p): p is Pack => p !== null);
+  .filter((p): p is Pack => p !== null)
+  .map(applyEnglish);
 
 export function packById(id: string): Pack | undefined {
   return PACKS.find((p) => p.id === id);

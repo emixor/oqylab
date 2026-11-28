@@ -1,0 +1,644 @@
+     1→"use client";
+     2→
+     3→// ============================================================
+     4→// StudioPanel — AI Studio v2 (W6): topic OR paste text (≤4000
+     5→// chars, live counter) OR .txt upload → editable draft (title,
+     6→// prompts, options, HINTS, EVIDENCE SETS with multi-set tabs) →
+     7→// 3-tier failure model (structure: no draft; references: editable
+     8→// + error list; quality: issues listed, save blocked) →
+     9→// blind-solve gate (a real mismatch BLOCKS publish; AI-unavailable
+    10→// passes honestly with null provenance) → publish to class with
+    11→// the badge «ИИ сгенерировал · учитель проверил». Real cancel +
+    12→// elapsed time; generation abandoned server-side on disconnect.
+    13→// ============================================================
+    14→
+    15→import { useRef, useState } from "react";
+    16→import { t } from "@/lib/oqylab/i18n";
+    17→import type { Lang, Pack } from "@/lib/oqylab/schema";
+    18→import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+    19→import { Button } from "@/components/ui/button";
+    20→import { Textarea } from "@/components/ui/textarea";
+    21→import { Input } from "@/components/ui/input";
+    22→import { Badge } from "@/components/ui/badge";
+    23→import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+    24→import {
+    25→  Ban,
+    26→  CheckCircle2,
+    27→  Clock,
+    28→  FileUp,
+    29→  Play,
+    30→  Plus,
+    31→  Save,
+    32→  Sparkles,
+    33→  Trash2,
+    34→  XCircle,
+    35→} from "lucide-react";
+    36→
+    37→type Tier = "ok" | "quality" | "references";
+    38→
+    39→interface StudioState {
+    40→  draft: Pack | null;
+    41→  tier: Tier;
+    42→  issues: string[];
+    43→  elapsedMs: number | null;
+    44→}
+    45→
+    46→/** All evidence unit ids of a pack (prose sids, table rids, list iids, chart bids). */
+    47→function unitIds(pack: Pack): string[] {
+    48→  const ids: string[] = [];
+    49→  for (const b of pack.blocks) {
+    50→    if (b.type === "prose") b.sentences.forEach((s) => ids.push(s.sid));
+    51→    else if (b.type === "table") b.rows.forEach((r) => ids.push(r.rid));
+    52→    else if (b.type === "list") b.items.forEach((i) => ids.push(i.iid));
+    53→    else b.bars.forEach((g) => ids.push(g.bid));
+    54→  }
+    55→  return ids;
+    56→}
+    57→
+    58→/** Immutable update of one question in the draft. */
+    59→function mapQuestion(
+    60→  draft: Pack,
+    61→  qid: string,
+    62→  fn: (q: Pack["questions"][number]) => Pack["questions"][number]
+    63→): Pack {
+    64→  return { ...draft, questions: draft.questions.map((x) => (x.id === qid ? fn(x) : x)) };
+    65→}
+    66→
+    67→export function StudioPanel({ lang }: { lang: Lang }) {
+    68→  const d = t(lang);
+    69→  const [mode, setMode] = useState<"topic" | "text">("topic");
+    70→  const [value, setValue] = useState("");
+    71→  const [busy, setBusy] = useState(false);
+    72→  const [elapsed, setElapsed] = useState(0);
+    73→  const [state, setState] = useState<StudioState>({ draft: null, tier: "ok", issues: [], elapsedMs: null });
+    74→  const [gate, setGate] = useState<null | { solved: boolean; match: number; total: number; mismatches: Array<{ qid: string; expected: string; got: string }> }>(null);
+    75→  const [publishStatus, setPublishStatus] = useState<string | null>(null);
+    76→  const [evTab, setEvTab] = useState<Record<string, number>>({});
+    77→  const abortRef = useRef<AbortController | null>(null);
+    78→  const txtRef = useRef<HTMLInputElement | null>(null);
+    79→
+    80→  const generate = async () => {
+    81→    if (!value.trim() || busy) return;
+    82→    setBusy(true);
+    83→    setElapsed(0);
+    84→    setGate(null);
+    85→    setPublishStatus(null);
+    86→    const t0 = Date.now();
+    87→    const timer = setInterval(() => setElapsed(Date.now() - t0), 500);
+    88→    const ctrl = new AbortController();
+    89→    abortRef.current = ctrl;
+    90→    try {
+    91→      const res = await fetch("/api/oqylab/generate", {
+    92→        method: "POST",
+    93→        headers: { "Content-Type": "application/json" },
+    94→        body: JSON.stringify({ mode, value, lang }),
+    95→        signal: ctrl.signal,
+    96→      });
+    97→      const json = await res.json();
+    98→      if (json.ok && json.data?.draft) {
+    99→        setState({
+   100→          draft: json.data.draft as Pack,
+   101→          tier: json.data.tier as Tier,
+   102→          issues: json.data.issues ?? [],
+   103→          elapsedMs: Date.now() - t0,
+   104→        });
+   105→      } else {
+   106→        setState({ draft: null, tier: "ok", issues: [json.error ?? "AI_NOT_CONFIGURED"], elapsedMs: Date.now() - t0 });
+   107→      }
+   108→    } catch (e) {
+   109→      if ((e as Error).name === "AbortError") {
+   110→        setPublishStatus(lang === "kk" ? "Генерация тоқтатылды" : "Генерация отменена");
+   111→      } else {
+   112→        setState({ draft: null, tier: "ok", issues: ["AI_TIMEOUT"], elapsedMs: Date.now() - t0 });
+   113→      }
+   114→    } finally {
+   115→      clearInterval(timer);
+   116→      setBusy(false);
+   117→      abortRef.current = null;
+   118→    }
+   119→  };
+   120→
+   121→  // .txt upload → paste-text mode (client-side read, ≤4000 chars)
+   122→  const onTxt = async (file: File) => {
+   123→    try {
+   124→      const text = await file.text();
+   125→      setMode("text");
+   126→      setValue(text.slice(0, 4000));
+   127→      setPublishStatus(null);
+   128→    } catch {
+   129→      setPublishStatus(lang === "kk" ? "Файл оқылмады" : "Файл не прочитан");
+   130→    }
+   131→  };
+   132→
+   133→  const runBlindSolve = async () => {
+   134→    if (!state.draft) return;
+   135→    setGate(null);
+   136→    try {
+   137→      const res = await fetch("/api/oqylab/blind-solve", {
+   138→        method: "POST",
+   139→        headers: { "Content-Type": "application/json" },
+   140→        body: JSON.stringify({ pack: state.draft, lang }),
+   141→      });
+   142→      const json = await res.json();
+   143→      if (json.ok) {
+   144→        setGate({
+   145→          solved: json.data.solved === true,
+   146→          match: json.data.match ?? 0,
+   147→          total: json.data.total ?? 0,
+   148→          mismatches: json.data.mismatches ?? [],
+   149→        });
+   150→      }
+   151→    } catch {
+   152→      setGate({ solved: false, match: 0, total: 0, mismatches: [] });
+   153→    }
+   154→  };
+   155→
+   156→  const saveDraft = () => {
+   157→    if (!state.draft) return;
+   158→    try {
+   159→      const existing = JSON.parse(localStorage.getItem("oqylab-studio-drafts") ?? "[]") as Pack[];
+   160→      const next = [state.draft, ...existing].slice(0, 30);
+   161→      localStorage.setItem("oqylab-studio-drafts", JSON.stringify(next));
+   162→      setPublishStatus(
+   163→        lang === "kk"
+   164→          ? "Сақталды (жұмыс үстіндегі жобалар, 30-ға дейін)"
+   165→          : "Сохранено (черновики, до 30)"
+   166→      );
+   167→    } catch {
+   168→      setPublishStatus("localStorage: error");
+   169→    }
+   170→  };
+   171→
+   172→  // The publish gate (W3): a REAL blind-solve mismatch blocks publish.
+   173→  // AI unavailable (total===0) → allowed, honestly unverified.
+   174→  const gateFailed = gate !== null && !gate.solved && gate.total > 0;
+   175→
+   176→  // publish the (teacher-approved) draft to the active class —
+   177→  // the pack JSON is stored server-side, students get the badge
+   178→  const publishToClass = async () => {
+   179→    if (!state.draft || gateFailed) return;
+   180→    const classCode = localStorage.getItem("oqylab-teacher-class");
+   181→    if (!classCode) {
+   182→      setPublishStatus(
+   183→        lang === "kk"
+   184→          ? "Алдымен «Шақыру» панелінде сынып құрыңыз"
+   185→          : "Сначала создайте класс в панели «Приглашение»"
+   186→      );
+   187→      return;
+   188→    }
+   189→    setBusy(true);
+   190→    try {
+   191→      const packId = `studio-${Date.now().toString(36)}`;
+   192→      const res = await fetch("/api/oqylab/packs", {
+   193→        method: "POST",
+   194→        headers: { "Content-Type": "application/json" },
+   195→        body: JSON.stringify({
+   196→          classCode,
+   197→          packId,
+   198→          pack: { ...state.draft, id: packId },
+   199→          blindSolve: gate
+   200→            ? { solved: gate.solved, match: gate.match, total: gate.total }
+   201→            : null,
+   202→        }),
+   203→      });
+   204→      const json = await res.json();
+   205→      if (json.ok) {
+   206→        setPublishStatus(
+   207→          lang === "kk"
+   208→            ? `Жарияланды: ${classCode} · «ИИ жасады · мұғалім тексерді»`
+   209→            : `Опубликовано: ${classCode} · «ИИ сгенерировал · учитель проверил»`
+   210→        );
+   211→      } else {
+   212→        setPublishStatus(`${json.error ?? "error"} ${json.issues ? json.issues.join(" | ") : ""}`);
+   213→      }
+   214→    } catch {
+   215→      setPublishStatus(lang === "kk" ? "Желі жоқ" : "Нет сети");
+   216→    } finally {
+   217→      setBusy(false);
+   218→    }
+   219→  };
+   220→
+   221→  const blockSave = state.tier === "quality";
+   222→  const canPublish = state.draft && !blockSave && !gateFailed;
+   223→  const ids = state.draft ? unitIds(state.draft) : [];
+   224→
+   225→  return (
+   226→    <Card>
+   227→      <CardHeader className="pb-2">
+   228→        <CardTitle className="text-base flex items-center gap-2">
+   229→          <Sparkles className="h-4 w-4 text-plum" aria-hidden /> {d.teacher.studioTitle}
+   230→        </CardTitle>
+   231→      </CardHeader>
+   232→      <CardContent className="space-y-3">
+   233→        <div className="flex gap-2 flex-wrap" role="tablist">
+   234→          <Button
+   235→            size="sm"
+   236→            role="tab"
+   237→            aria-selected={mode === "topic"}
+   238→            className={`btn-hard min-h-11 ${mode === "topic" ? "bg-secondary text-secondary-foreground" : "bg-card"}`}
+   239→            onClick={() => setMode("topic")}
+   240→          >
+   241→            {lang === "kk" ? "Тақырып" : "Тема"}
+   242→          </Button>
+   243→          <Button
+   244→            size="sm"
+   245→            role="tab"
+   246→            aria-selected={mode === "text"}
+   247→            className={`btn-hard min-h-11 ${mode === "text" ? "bg-secondary text-secondary-foreground" : "bg-card"}`}
+   248→            onClick={() => setMode("text")}
+   249→          >
+   250→            {lang === "kk" ? "Мәтін қою" : "Вставить текст"}
+   251→          </Button>
+   252→          <Button
+   253→            size="sm"
+   254→            variant="outline"
+   255→            className="btn-hard bg-card min-h-11"
+   256→            onClick={() => txtRef.current?.click()}
+   257→            aria-label=".txt"
+   258→          >
+   259→            <FileUp className="h-4 w-4 mr-1.5" aria-hidden /> .txt
+   260→          </Button>
+   261→          <input
+   262→            ref={txtRef}
+   263→            type="file"
+   264→            accept=".txt,text/plain"
+   265→            className="sr-only"
+   266→            onChange={(e) => {
+   267→              const f = e.target.files?.[0];
+   268→              if (f) onTxt(f);
+   269→              e.target.value = "";
+   270→            }}
+   271→          />
+   272→        </div>
+   273→
+   274→        {mode === "topic" ? (
+   275→          <Input
+   276→            value={value}
+   277→            onChange={(e) => setValue(e.target.value.slice(0, 120))}
+   278→            placeholder={lang === "kk" ? "мысалы: Арал, сақтар, автобус кестесі…" : "например: Арал, саки, расписание автобуса…"}
+   279→            className="bg-card min-h-11"
+   280→            aria-label={d.quizzes.topic}
+   281→          />
+   282→        ) : (
+   283→          <div>
+   284→            <Textarea
+   285→              value={value}
+   286→              onChange={(e) => setValue(e.target.value.slice(0, 4000))}
+   287→              placeholder={lang === "kk" ? "Мәтінді қойыңыз (≤4000 таңба)…" : "Вставьте текст (≤4000 символов)…"}
+   288→              className="bg-card min-h-24"
+   289→              aria-label="text"
+   290→            />
+   291→            <p className={`text-xs font-code mt-1 ${value.length > 3800 ? "text-coral font-bold" : "text-ink-faint"}`}>
+   292→              {value.length}/4000
+   293→            </p>
+   294→          </div>
+   295→        )}
+   296→
+   297→        <div className="flex flex-wrap gap-2 items-center">
+   298→          <Button
+   299→            className="btn-hard bg-primary text-primary-foreground font-bold min-h-11"
+   300→            onClick={generate}
+   301→            disabled={busy || !value.trim()}
+   302→          >
+   303→            {busy ? <Ban className="h-4 w-4 mr-1.5" aria-hidden /> : <Play className="h-4 w-4 mr-1.5" aria-hidden />}
+   304→            {busy ? (lang === "kk" ? "Тоқтату" : "Отменить") : d.quizzes.generate.replace(" (ИИ)", "")}
+   305→          </Button>
+   306→          {busy && (
+   307→            <span className="text-sm text-muted-foreground flex items-center gap-1 font-code">
+   308→              <Clock className="h-3.5 w-3.5" aria-hidden /> {(elapsed / 1000).toFixed(1)}s
+   309→            </span>
+   310→          )}
+   311→        </div>
+   312→
+   313→        {/* error taxonomy */}
+   314→        {!state.draft && state.issues.length > 0 && (
+   315→          <Alert className="border-2 border-coral bg-coral/10">
+   316→            <XCircle className="h-4 w-4 text-coral" aria-hidden />
+   317→            <AlertTitle className="font-bold">{d.common.error}</AlertTitle>
+   318→            <AlertDescription className="font-code text-xs">{state.issues.join(" | ")}</AlertDescription>
+   319→          </Alert>
+   320→        )}
+   321→
+   322→        {/* draft */}
+   323→        {state.draft && (
+   324→          <div className="space-y-3">
+   325→            <div className="flex flex-wrap items-center gap-2">
+   326→              <Badge
+   327→                className={
+   328→                  state.tier === "ok"
+   329→                    ? "bg-success text-white"
+   330→                    : state.tier === "quality"
+   331→                      ? "bg-amber-ink text-white"
+   332→                      : "bg-plum text-white"
+   333→                }
+   334→              >
+   335→                {state.tier === "ok"
+   336→                  ? d.common.done
+   337→                  : state.tier === "quality"
+   338→                    ? lang === "kk" ? "сапа мәселелері — сақтау блокталған" : "проблемы качества — сохранение заблокировано"
+   339→                    : lang === "kk" ? "сілтемелерді түзету қажет" : "нужно исправить ссылки"}
+   340→              </Badge>
+   341→              {state.elapsedMs != null && (
+   342→                <span className="text-xs text-ink-faint font-code">
+   343→                  {(state.elapsedMs / 1000).toFixed(1)}s
+   344→                </span>
+   345→              )}
+   346→              <Badge variant="outline" className="border-plum text-plum">
+   347→                {d.common.aiGenerated}
+   348→              </Badge>
+   349→            </div>
+   350→
+   351→            {/* editable title */}
+   352→            <Input
+   353→              value={state.draft.title[lang]}
+   354→              onChange={(e) =>
+   355→                setState((s) =>
+   356→                  s.draft
+   357→                    ? { ...s, draft: { ...s.draft, title: { ...s.draft.title, [lang]: e.target.value } } }
+   358→                    : s
+   359→                )
+   360→              }
+   361→              className="bg-card font-bold min-h-11"
+   362→              aria-label="title"
+   363→            />
+   364→
+   365→            {/* editable questions */}
+   366→            <div className="space-y-2 max-h-72 overflow-y-auto oqy-scroll pr-1">
+   367→              {state.draft.questions.map((q, qi) => {
+   368→                const sets = q.acceptedEvidenceSets ?? [];
+   369→                const tab = evTab[q.id] ?? 0;
+   370→                const activeSet = sets[Math.min(tab, Math.max(0, sets.length - 1))] ?? [];
+   371→                return (
+   372→                <div key={q.id} className="rounded-lg border-2 border-border p-2.5 space-y-1.5">
+   373→                  <div className="flex items-center gap-2 text-xs text-ink-faint font-code">
+   374→                    <span>{q.id}</span>
+   375→                    <span>{q.skill}</span>
+   376→                    <span>{q.kind}</span>
+   377→                    <span>L{q.level}</span>
+   378→                  </div>
+   379→                  <Input
+   380→                    value={q.prompt[lang]}
+   381→                    onChange={(e) =>
+   382→                      setState((s) =>
+   383→                        s.draft
+   384→                          ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+   385→                              ...x, prompt: { ...x.prompt, [lang]: e.target.value },
+   386→                            })) }
+   387→                          : s
+   388→                      )
+   389→                    }
+   390→                    className="bg-card min-h-11 text-sm"
+   391→                    aria-label={`q${qi + 1}`}
+   392→                  />
+   393→                  {q.options?.map((o) => (
+   394→                    <div key={o.id} className="flex items-center gap-1.5">
+   395→                      <span className={`text-xs font-code w-10 ${o.id === q.correct ? "text-success font-bold" : "text-ink-faint"}`}>
+   396→                        {o.id === q.correct ? "✓" : o.id}
+   397→                      </span>
+   398→                      <Input
+   399→                        value={o.text[lang]}
+   400→                        onChange={(e) =>
+   401→                          setState((s) =>
+   402→                            s.draft
+   403→                              ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+   404→                                  ...x,
+   405→                                  options: x.options?.map((oo) =>
+   406→                                    oo.id === o.id ? { ...oo, text: { ...oo.text, [lang]: e.target.value } } : oo
+   407→                                  ),
+   408→                                })) }
+   409→                              : s
+   410→                          )
+   411→                        }
+   412→                        className="bg-card h-9 min-h-9 text-xs"
+   413→                        aria-label={o.id}
+   414→                      />
+   415→                    </div>
+   416→                  ))}
+   417→
+   418→                  {/* editable hints (3) */}
+   419→                  <div className="space-y-1">
+   420→                    {q.hints.map((h, hi) => (
+   421→                      <div key={hi} className="flex items-center gap-1.5">
+   422→                        <span className="text-[10px] font-code text-amber-ink w-12 shrink-0">
+   423→                          {d.reading.hintStep} {hi + 1}
+   424→                        </span>
+   425→                        <Input
+   426→                          value={h[lang]}
+   427→                          onChange={(e) =>
+   428→                            setState((s) =>
+   429→                              s.draft
+   430→                                ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+   431→                                    ...x,
+   432→                                    hints: x.hints.map((hh, i) =>
+   433→                                      i === hi ? { ...hh, [lang]: e.target.value } : hh
+   434→                                    ),
+   435→                                  })) }
+   436→                                : s
+   437→                            )
+   438→                          }
+   439→                          className="bg-card h-8 min-h-8 text-xs"
+   440→                          aria-label={`hint-${q.id}-${hi}`}
+   441→                        />
+   442→                      </div>
+   443→                    ))}
+   444→                  </div>
+   445→
+   446→                  {/* editable evidence sets with multi-set tabs */}
+   447→                  {q.kind !== "open" && (
+   448→                    <div className="rounded-md border border-dashed border-border p-2 space-y-1.5">
+   449→                      <div className="flex items-center gap-1.5 flex-wrap">
+   450→                        <span className="text-[10px] font-bold uppercase text-ink-soft">
+   451→                          {lang === "kk" ? "Дәлел жиындары" : "Наборы доказательств"}:
+   452→                        </span>
+   453→                        {sets.map((_, si) => (
+   454→                          <button
+   455→                            key={si}
+   456→                            onClick={() => setEvTab((m) => ({ ...m, [q.id]: si }))}
+   457→                            className={`px-2 py-0.5 rounded text-[10px] font-code border ${
+   458→                              si === tab ? "border-ink bg-secondary text-secondary-foreground font-bold" : "border-border text-ink-faint"
+   459→                            }`}
+   460→                            aria-label={`set-${si + 1}`}
+   461→                          >
+   462→                            {lang === "kk" ? "Жиын" : "Набор"} {si + 1}
+   463→                          </button>
+   464→                        ))}
+   465→                        <button
+   466→                          onClick={() =>
+   467→                            setState((s) =>
+   468→                              s.draft
+   469→                                ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+   470→                                    ...x,
+   471→                                    acceptedEvidenceSets: [...(x.acceptedEvidenceSets ?? []), []],
+   472→                                  })) }
+   473→                                : s
+   474→                            )
+   475→                          }
+   476→                          className="px-1.5 py-0.5 rounded text-[10px] border border-border text-ink-soft"
+   477→                          aria-label="add-set"
+   478→                        >
+   479→                          <Plus className="h-3 w-3 inline" aria-hidden />
+   480→                        </button>
+   481→                        {sets.length > 1 && (
+   482→                          <button
+   483→                            onClick={() =>
+   484→                              setState((s) =>
+   485→                                s.draft
+   486→                                  ? { ...s, draft: mapQuestion(s.draft, q.id, (x) => ({
+   487→                                      ...x,
+   488→                                      acceptedEvidenceSets: (x.acceptedEvidenceSets ?? []).filter(
+   489→                                        (_, i) => i !== tab
+   490→                                      ),
+   491→                                    })) }
+   492→                                  : s
+   493→                              )
+   494→                            }
+   495→                            className="px-1.5 py-0.5 rounded text-[10px] border border-coral text-coral"
+   496→                            aria-label="remove-set"
+   497→                          >
+   498→                            <Trash2 className="h-3 w-3 inline" aria-hidden />
+   499→                          </button>
+   500→                        )}
+   501→                      </div>
+   502→                      <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto oqy-scroll">
+   503→                        {ids.map((sid) => {
+   504→                          const on = activeSet.includes(sid);
+   505→                          return (
+   506→                            <button
+   507→                              key={sid}
+   508→                              onClick={() =>
+   509→                                setState((s) => {
+   510→                                  if (!s.draft) return s;
+   511→                                  const setsNext = (s.draft.questions.find((x) => x.id === q.id)
+   512→                                    ?.acceptedEvidenceSets ?? [[]]).map((st, i) =>
+   513→                                    i === Math.min(tab, sets.length - 1)
+   514→                                      ? on
+   515→                                        ? st.filter((z) => z !== sid)
+   516→                                        : [...st, sid]
+   517→                                      : st
+   518→                                  );
+   519→                                  return {
+   520→                                    ...s,
+   521→                                    draft: mapQuestion(s.draft, q.id, (x) => ({
+   522→                                      ...x,
+   523→                                      acceptedEvidenceSets: setsNext,
+   524→                                    })),
+   525→                                  };
+   526→                                })
+   527→                              }
+   528→                              className={`px-2 py-0.5 rounded text-[11px] font-code border ${
+   529→                                on
+   530→                                  ? "border-success bg-success/20 text-success font-bold"
+   531→                                  : "border-border text-ink-faint"
+   532→                              }`}
+   533→                              aria-pressed={on}
+   534→                            >
+   535→                              {sid}
+   536→                            </button>
+   537→                          );
+   538→                        })}
+   539→                      </div>
+   540→                    </div>
+   541→                  )}
+   542→                </div>
+   543→                );
+   544→              })}
+   545→            </div>
+   546→
+   547→            {/* issues */}
+   548→            {state.issues.length > 0 && (
+   549→              <div className="rounded-lg border-2 border-amber-ink bg-marker-soft/40 p-3">
+   550→                <p className="text-xs font-bold uppercase text-amber-ink mb-1">
+   551→                  {lang === "kk" ? "Мәселелер" : "Проблемы"}
+   552→                </p>
+   553→                <ul className="list-disc pl-4 text-xs space-y-0.5 font-code">
+   554→                  {state.issues.map((iss, i) => (
+   555→                    <li key={i}>{iss}</li>
+   556→                  ))}
+   557→                </ul>
+   558→              </div>
+   559→            )}
+   560→
+   561→            {/* gates + actions */}
+   562→            <div className="flex flex-wrap gap-2">
+   563→              <Button
+   564→                variant="outline"
+   565→                size="sm"
+   566→                className="btn-hard bg-card min-h-11"
+   567→                onClick={runBlindSolve}
+   568→                disabled={busy}
+   569→              >
+   570→                <Sparkles className="h-4 w-4 mr-1.5" aria-hidden /> {d.teacher.blindSolve}
+   571→              </Button>
+   572→              <Button
+   573→                variant="outline"
+   574→                size="sm"
+   575→                className="btn-hard bg-card min-h-11"
+   576→                onClick={saveDraft}
+   577→                disabled={blockSave}
+   578→              >
+   579→                <Save className="h-4 w-4 mr-1.5" aria-hidden />
+   580→                {lang === "kk" ? "Жобаны сақтау" : "Сохранить черновик"}
+   581→              </Button>
+   582→              <Button
+   583→                size="sm"
+   584→                className="btn-hard bg-primary text-primary-foreground font-bold min-h-11"
+   585→                onClick={publishToClass}
+   586→                disabled={!canPublish || busy}
+   587→                title={gateFailed ? d.teacher.blindSolveFail : undefined}
+   588→              >
+   589→                <CheckCircle2 className="h-4 w-4 mr-1.5" aria-hidden />
+   590→                {d.teacher.publishPacks}
+   591→              </Button>
+   592→            </div>
+   593→
+   594→            {gate && (
+   595→              <Alert
+   596→                className={
+   597→                  gate.solved
+   598→                    ? "border-2 border-success bg-success/10"
+   599→                    : "border-2 border-coral bg-coral/10"
+   600→                }
+   601→              >
+   602→                {gate.solved ? (
+   603→                  <CheckCircle2 className="h-4 w-4 text-success" aria-hidden />
+   604→                ) : (
+   605→                  <XCircle className="h-4 w-4 text-coral" aria-hidden />
+   606→                )}
+   607→                <AlertTitle className="text-sm font-bold">
+   608→                  {gate.solved
+   609→                    ? `${d.teacher.blindSolveOk}: ${gate.match}/${gate.total}`
+   610→                    : gate.total === 0
+   611→                      ? (lang === "kk" ? "ИИ қолжетімсіз — жоба шығарылмайды (жобада, дәлелсіз)" : "ИИ недоступен — публикация без проверки (черновик, без подтверждения)")
+   612→                      : `${d.teacher.blindSolveFail}: ${gate.match}/${gate.total}`}
+   613→                </AlertTitle>
+   614→                {gate.mismatches.length > 0 && (
+   615→                  <AlertDescription>
+   616→                    <ul className="font-code text-xs mt-1">
+   617→                      {gate.mismatches.map((m, i) => (
+   618→                        <li key={i}>
+   619→                          q({m.qid}): {lang === "kk" ? "күтілді" : "ожидалось"} {m.expected} → {m.got}
+   620→                        </li>
+   621→                      ))}
+   622→                    </ul>
+   623→                  </AlertDescription>
+   624→                )}
+   625→              </Alert>
+   626→            )}
+   627→
+   628→            {publishStatus && (
+   629→              <p className="text-sm text-secondary font-semibold" role="status">
+   630→                {publishStatus}
+   631→              </p>
+   632→            )}
+   633→            <p className="text-xs text-muted-foreground border-l-4 border-secondary pl-3">
+   634→              {lang === "kk"
+   635→                ? "Жариялау мұғалімнің сынып панелінде жүреді (сынып коды арқылы). Жарияланғаннан кейін оқушылар бұл мәтінді «ИИ жасады · мұғалім тексерді» белгісімен көреді."
+   636→                : "Публикация выполняется в панели класса учителя (по коду класса). После публикации ученики видят текст с бейджем «ИИ сгенерировал · учитель проверил»."}
+   637→            </p>
+   638→          </div>
+   639→        )}
+   640→      </CardContent>
+   641→    </Card>
+   642→  );
+   643→}
+   644→

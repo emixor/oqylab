@@ -128,7 +128,11 @@ interface OqyLabState {
   streakDays: number;
   lastActiveDay: string | null;
   readingLog: Array<{ title: string; minutes: number; ts: number }>;
+  // WAICY 2026 judge mode (?event=waicy): shows WAICY footer, judge tour and
+  // the Under-the-Hood / Ethics tabs. Órleu behaviour is untouched when false.
+  waicy: boolean;
   setProfile: (p: { name: string; grade: number; lang: Lang; identity?: string }) => void;
+  setWaicy: (v: boolean) => void;
   wipeProgress: () => void;
   resetProfile: () => void;
   setLang: (lang: Lang) => void;
@@ -181,6 +185,7 @@ export const useOqyLab = create<OqyLabState>()(
   persist(
     (set, get) => ({
       profile: null,
+      waicy: false,
       theta: { ...INITIAL_THETA },
       traceTotal: 0,
       attempts: [],
@@ -255,6 +260,8 @@ export const useOqyLab = create<OqyLabState>()(
         const p = get().profile;
         if (p) set({ profile: { ...p, lang } });
       },
+
+      setWaicy: (v) => set({ waicy: v }),
 
       setHydrated: () => set({} as Partial<OqyLabState>),
 

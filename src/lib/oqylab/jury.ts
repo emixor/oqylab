@@ -81,6 +81,7 @@ export function asIfPhotographed(): {
     headline: {
       kk: "Табу 5/5 · Бағалау 2/5",
       ru: "Поиск 5/5 · Оценка 2/5",
+      en: "Locate 5/5 · Evaluate 2/5",
     },
     perSkill: {
       locate: { correct: 5, total: 5 },
@@ -156,7 +157,7 @@ export function scoreJudgeChallenge(
   return {
     correct,
     total,
-    headline: { kk: `Жюри: ${correct}/${total}`, ru: `Жюри: ${correct}/${total}` },
+    headline: { kk: `Жюри: ${correct}/${total}`, ru: `Жюри: ${correct}/${total}`, en: `Jury: ${correct}/${total}` },
   };
 }
 
@@ -178,27 +179,33 @@ export const CONTRAST_THEATRE: {
   shortcutIntro: {
     kk: "Обычный ИИ (симуляция)",
     ru: "Обычный ИИ (симуляция)",
+    en: "Ordinary AI (simulation)",
   },
   shortcutSummary: {
     kk: "Мәтін қысқаша: пеш түнге қалды, желдетпе жабық, көміртегі тотығы жиналуы мүмкін.",
     ru: "Кратко: печь оставили на ночь, форточка закрыта, угарный газ может накопиться.",
+    en: "In short: the stove was left on for the night, the vent is closed, carbon monoxide can build up.",
   },
   shortcutAnswer: {
     kk: "Жауап: жарық қауіптірірек — түтін түтіннен емес, бөлмеге өтеді.",
     ru: "Ответ: опаснее трещина, вот почему: дым идёт в комнату, а не в трубу.",
+    en: "Answer: the crack is more dangerous — here is why: the smoke goes into the room, not up the chimney.",
   },
-  ourIntro: { kk: "OqyLab", ru: "OqyLab" },
+  ourIntro: { kk: "OqyLab", ru: "OqyLab", en: "OqyLab" },
   ourQuestion: {
     kk: "Бүгін түнде не қауіптірек? Дәлел сөйлемді тап.",
     ru: "Что опаснее сегодня ночью? Найди предложение-доказательство.",
+    en: "What is more dangerous tonight? Find the proof sentence.",
   },
   ourHint: {
     kk: "1–2 сөйлемді қайта оқы. Жарық туралы не делінген?",
     ru: "Перечитай 1–2 предложения. Что сказано про трещину?",
+    en: "Reread sentences 1–2. What does it say about the crack?",
   },
   label: {
     kk: "симуляция — реальный вызов не выполняется",
     ru: "симуляция — реальный вызов не выполняется",
+    en: "a simulation — the real challenge is not performed",
   },
 };
 
@@ -252,5 +259,28 @@ export const JURY_STRINGS: Record<Lang, Record<string, string>> = {
     verdict: "Вердикт",
     juryScored: "Жюри оценило",
     purge: "фото удалены",
+  },
+  en: {
+    title: "Jury mode",
+    subtitle: "a stage demo in front of the jury",
+    createClass: "Create the class",
+    students32: "32 students",
+    astanaSheet: "Astana sheet: 3 tasks",
+    asIf: "As if photographed",
+    challenge: "Jury challenge card",
+    submit: "Submit",
+    reset: "Reset",
+    theatre: "Contrast theatre",
+    stage: "Stage console",
+    countdown: "5-minute timer",
+    start: "Start",
+    stop: "Stop",
+    reset2: "Reset",
+    airplane: "Airplane mode: 0 bytes",
+    manifesto: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
+    manifestRu: "Мы не читаем за тебя. Мы учим тебя понимать.",
+    verdict: "Verdict",
+    juryScored: "The jury has scored",
+    purge: "photos deleted",
   },
 };

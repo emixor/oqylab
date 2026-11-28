@@ -14,7 +14,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BadgeCheck,
@@ -355,17 +355,29 @@ function lookup(name: string): NameRecord | null {
 // ---------- client-side AI shape validation ----------
 
 const extraSchema = z.object({
-  extra: z.object({ kk: z.string().min(1), ru: z.string().min(1) }),
+  extra: z.object({
+    kk: z.string().min(1),
+    ru: z.string().min(1),
+    en: z.string().min(1).optional(),
+  }),
 });
 
 const fullSchema = z.object({
   record: z.object({
-    meaning: z.object({ kk: z.string().min(1), ru: z.string().min(1) }),
+    meaning: z.object({
+      kk: z.string().min(1),
+      ru: z.string().min(1),
+      en: z.string().min(1).optional(),
+    }),
     famous: z
       .array(
         z.object({
           name: z.string().min(1),
-          who: z.object({ kk: z.string().min(1), ru: z.string().min(1) }),
+          who: z.object({
+            kk: z.string().min(1),
+            ru: z.string().min(1),
+            en: z.string().min(1).optional(),
+          }),
         })
       )
       .min(1)
@@ -406,12 +418,21 @@ async function apiPost<T>(
 
 interface DisplayRecord {
   name: string;
-  meaning: { kk: string; ru: string };
-  famous: Array<{ name: string; who: { kk: string; ru: string } }>;
+  meaning: { kk: string; ru: string; en?: string };
+  famous: Array<{ name: string; who: { kk: string; ru: string; en?: string } }>;
   variants: string[];
   popularity: Popularity | null;
-  nameDay: { kk: string; ru: string } | null;
+  nameDay: { kk: string; ru: string; en?: string } | null;
   source: "bank" | "ai";
+}
+
+/** Pick a localized string with graceful kk/ru fallback for bank records. */
+function pick3(
+  m: { kk: string; ru: string; en?: string },
+  lang: Lang
+): string {
+  if (lang === "en") return m.en || m.ru || m.kk;
+  return m[lang] || m.ru || m.kk;
 }
 
 const POP_BAR: Record<Popularity, { width: string; cls: string }> = {
@@ -421,9 +442,9 @@ const POP_BAR: Record<Popularity, { width: string; cls: string }> = {
 };
 
 const POP_LABEL: Record<Popularity, Record<Lang, string>> = {
-  high: { kk: "өте жоғары", ru: "очень высокая" },
-  mid: { kk: "орташа", ru: "средняя" },
-  low: { kk: "сирек", ru: "редкая" },
+  high: { kk: "өте жоғары", ru: "очень высокая", en: "very high" },
+  mid: { kk: "орташа", ru: "средняя", en: "medium" },
+  low: { kk: "сирек", ru: "редкая", en: "rare" },
 };
 
 // ---------- component ----------
@@ -571,14 +592,15 @@ export function NameLabTab() {
         <Card className="border-2 border-coral/60">
           <CardContent className="py-4">
             <p className="font-bold text-coral">
-              {lang === "kk"
-                ? "Бұл есім офлайн банкте жоқ"
-                : "Этого имени нет в офлайн-банке"}
+              {tri(lang, "Бұл есім офлайн банкте жоқ", "Этого имени нет в офлайн-банке", "This name is not in the offline bank")}
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              {lang === "kk"
-                ? "Желі қолжетімді болғанда ИІ зерттеуі қайталанады. Қазір банкте 16 есім бар — үстіндегі ұсыныстарды байқап көр."
-                : "Когда появится сеть, ИИ-поиск повторится. Сейчас в банке 16 имён — попробуй подсказки выше."}
+              {tri(
+                lang,
+                "Желі қолжетімді болғанда ИІ зерттеуі қайталанады. Қазір банкте 16 есім бар — үстіндегі ұсыныстарды байқап көр.",
+                "Когда появится сеть, ИИ-поиск повторится. Сейчас в банке 16 имён — попробуй подсказки выше.",
+                "When the network is available, the AI search will run again. The bank now has 16 names — try the suggestions above."
+              )}
             </p>
           </CardContent>
         </Card>
@@ -609,7 +631,7 @@ export function NameLabTab() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-read">{record.meaning[lang]}</p>
+                <p className="text-read">{pick3(record.meaning, lang)}</p>
               </CardContent>
             </Card>
 
@@ -638,7 +660,7 @@ export function NameLabTab() {
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    {lang === "kk" ? "Статистика банкте жоқ" : "Статистики нет в банке"}
+                    {tri(lang, "Статистика банкте жоқ", "Статистики нет в банке", "No statistics in the bank")}
                   </p>
                 )}
                 {record.nameDay && (
@@ -646,7 +668,7 @@ export function NameLabTab() {
                     <CalendarDays className="h-4 w-4 mt-0.5 text-plum" aria-hidden />
                     <p className="text-sm">
                       <span className="font-semibold">{d.namelab.day}: </span>
-                      {record.nameDay[lang]}
+                      {pick3(record.nameDay, lang)}
                     </p>
                   </div>
                 )}
@@ -664,7 +686,7 @@ export function NameLabTab() {
                 {record.famous.map((f) => (
                   <div key={f.name} className="rounded-lg border-2 border-border bg-paper-deep p-3">
                     <p className="font-bold text-sm">{f.name}</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">{f.who[lang]}</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">{pick3(f.who, lang)}</p>
                   </div>
                 ))}
               </CardContent>
@@ -691,7 +713,7 @@ export function NameLabTab() {
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    {lang === "kk" ? "Нұсқалары белгісіз" : "Варианты неизвестны"}
+                    {tri(lang, "Нұсқалары белгісіз", "Варианты неизвестны", "Variants unknown")}
                   </p>
                 )}
               </CardContent>
@@ -712,7 +734,7 @@ export function NameLabTab() {
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {d.common.loading}
                   </p>
                 ) : extra ? (
-                  <p className="text-read">{extra[lang]}</p>
+                  <p className="text-read">{pick3(extra, lang)}</p>
                 ) : (
                   <p className="text-sm text-muted-foreground">{d.namelab.fallbackNote}</p>
                 )}

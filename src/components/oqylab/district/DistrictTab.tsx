@@ -18,7 +18,7 @@ import { useOqyLab } from "@/lib/oqylab/store";
 import { useOqyX } from "@/lib/oqylab/xstore";
 import { t } from "@/lib/oqylab/i18n";
 import { SKILL_KEYS } from "@/lib/oqylab/engine";
-import type { Bi, Lang } from "@/lib/oqylab/schema";
+import { pickBi, type Bi, type Lang } from "@/lib/oqylab/schema";
 import {
   DISTRICT_SCHOOLS,
   DISTRICT_STRINGS,
@@ -141,9 +141,9 @@ export function DistrictTab() {
       seedMethodist(
         METHODIST_SEED.map((e) => ({
           packId: e.packId,
-          title: e.title[lang],
+          title: pickBi(e.title, lang),
           status: e.status,
-          note: e.note[lang],
+          note: pickBi(e.note, lang),
         }))
       );
     }

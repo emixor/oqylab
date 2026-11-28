@@ -64,7 +64,7 @@ export function startDebate(pack: Pack, questionId: string): DebateOpening | nul
     norm(s).split(" ").filter((w) => w.length >= 5);
   const numbers = (s: string) =>
     (norm(s).match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
-  const leaksCorrect = (suspect: string, distractorTexts: string[]): boolean => {
+  const leaksCorrect = (suspect: string, distractorTexts: Bi[]): boolean => {
     if (!correctOpt) return false;
     for (const lang of ["kk", "ru"] as const) {
       const distractorWords = new Set(distractorTexts.flatMap((t) => longWords(t[lang])));
@@ -88,6 +88,7 @@ export function startDebate(pack: Pack, questionId: string): DebateOpening | nul
   const claim: Bi = {
     kk: `Жауабыңды дәлелмен қорға: ${q.prompt.kk}`,
     ru: `Защити свой ответ: ${q.prompt.ru}`,
+    en: `Defend your answer: ${q.prompt.en ?? q.prompt.ru}`,
   };
 
   const firstSet = q.acceptedEvidenceSets?.[0];
@@ -105,6 +106,9 @@ export function startDebate(pack: Pack, questionId: string): DebateOpening | nul
       ru: o.why
         ? `А может, ${o.text.ru}? Проверь: ${o.why.ru}`
         : `А может, ${o.text.ru}?`,
+      en: o.why
+        ? `Or maybe, ${o.text.en ?? o.text.ru}? Check: ${o.why.en ?? o.why.ru}`
+        : `Or maybe, ${o.text.en ?? o.text.ru}?`,
     };
     // drop a counter that would (fuzzily) reveal the correct answer
     if (
@@ -123,6 +127,7 @@ export function startDebate(pack: Pack, questionId: string): DebateOpening | nul
         text: {
           kk: "Ал мүмкін, дұрыс жауап басқа? Тексер: мәтіндегі сөйлем-дәлелді өзің тап.",
           ru: "А вдруг верный ответ другой? Проверь: найди предложение-доказательство в тексте сам.",
+          en: "What if the correct answer is different? Check: find the proof sentence in the text yourself.",
         },
         evidenceSid,
         trapId: null,
@@ -131,6 +136,7 @@ export function startDebate(pack: Pack, questionId: string): DebateOpening | nul
         text: {
           kk: "Осы жауап мәтіннен дәлел таба ма? Дәлелсіз жауап — болжам ғана.",
           ru: "Найдёт ли этот ответ подтверждение в тексте? Ответ без доказательства — только догадка.",
+          en: "Will this answer find confirmation in the text? An answer without proof is only a guess.",
         },
         evidenceSid,
         trapId: null,
@@ -166,6 +172,7 @@ export function judgeDefense(
       feedback: {
         kk: "Жауап дұрыс әрі дәлелмен бекітілген — жеңіс!",
         ru: "Ответ верный и подтверждён доказательством из текста — победа!",
+        en: "The answer is correct and confirmed by proof from the text — victory!",
       },
     };
   }
@@ -175,6 +182,7 @@ export function judgeDefense(
       feedback: {
         kk: "Дәлел дұрыс бағытта, бірақ жауап қате — қайта оқы.",
         ru: "Доказательство в верном направлении, но ответ неверен — перечитай.",
+        en: "The proof points the right way, but the answer is wrong — reread the text.",
       },
     };
   }
@@ -183,6 +191,7 @@ export function judgeDefense(
     feedback: {
       kk: "Жауап дұрыс, бірақ дәлел жоқ — мәтінден сөйлем таңда.",
       ru: "Ответ верный, но доказательства нет — выбери предложение из текста.",
+      en: "The answer is correct, but there is no proof — choose a sentence from the text.",
     },
   };
 }
@@ -215,5 +224,18 @@ export const DEBATE_STRINGS: Record<Lang, Record<string, string>> = {
     again: "Спорить снова",
     win: "Доказано!",
     citeHint: "нажми предложение-доказательство в тексте",
+  },
+  en: {
+    title: "Debate",
+    subtitle: "defend your answer with a quote from the text",
+    opponent: "Opponent",
+    you: "You",
+    respond: "Counter",
+    verdict: "Verdict",
+    grounded: "Proven with facts",
+    ungrounded: "Without proof",
+    again: "Debate again",
+    win: "PROVED!",
+    citeHint: "tap the proof sentence in the text",
   },
 };

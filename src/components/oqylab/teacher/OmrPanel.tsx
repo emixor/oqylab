@@ -13,7 +13,7 @@
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { useOqyLab } from "@/lib/oqylab/store";
 import {
   renderSheet,
@@ -422,7 +422,7 @@ export function OmrPanel() {
                 <p className="font-code text-[11px] text-ink-soft">{formatPurge(purges)}</p>
                 <p className="font-code text-[10px] text-ink-faint">
                   {new Date(purges[purges.length - 1].purgedAt).toLocaleTimeString(
-                    lang === "kk" ? "kk-KZ" : "ru-RU"
+                    tri(lang, "kk-KZ", "ru-RU", "en-US")
                   )}
                 </p>
               </div>

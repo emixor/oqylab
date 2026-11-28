@@ -1,0 +1,2 @@
+file '/home/z/my-project/video-build/final/clips_pitch/clip_07_p08_ai_0.mp4'
+file '/home/z/my-project/video-build/final/clips_pitch/clip_07_p08_ai_1.mp4'

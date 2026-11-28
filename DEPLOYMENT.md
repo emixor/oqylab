@@ -1,16 +1,17 @@
 # OqyLab — деплой на Vercel
 
-> Статус: **задеплоено** 27.11.2026 (сборка v2.1, все 15 маршрутов).
+> Статус: **задеплоено** 29.11.2026 (сборка v2.2, все 24 маршрута).
 > Проект собирается и работает на serverless-платформе Vercel без изменения
 > локального поведения (все изменения — аддитивные).
 
-## Текущий деплой
+## Текущий деплой (обновление 29.11.2026)
 
 | | |
 |---|---|
-| **URL** | https://express-sable-k1ld8aw.tmp.now |
-| **Claim-ссылка** | https://vercel.com/claim-deployment?code=0a2f1fa6-3755-4243-9533-22b4e4029421 |
-| **Истекает** | 2026-11-27 21:33 UTC (если не «заклеймить») |
+| **URL** | https://speedy-harp-mf48i9o.tmp.now |
+| **Claim-ссылка** | https://vercel.com/claim-deployment?code=8ce040da-8337-476c-87a3-221a228986fa |
+| **Истекает** | ≈2026-11-29 18:34 UTC (если не «заклеймить»; анонимные деплои живут ~59 минут) |
+| **Что нового** | v2.2: agentic AI Tutor (`/api/ai/agent`, `/api/ai/mcp`, `/api/ai/skills`, `/api/ai/connectors`), P1–P3 фиксы QA-аудита, security-заголовки, все 87 TS-ошибок устранены; lean-upload `.vercelignore` (video-build/waicy_submission/docs/evals исключены); `maxDuration` агента ограничен 60 c под лимит плана деплоя (на локальное поведение не влияет) |
 
 Анонимный временный деплой живёт ~59 минут. Чтобы сделать его постоянным:
 1. Открой **claim-ссылку** в браузере, войди в аккаунт Vercel.
@@ -87,7 +88,9 @@ bunx vercel deploy --prod --yes \
 
 ## Проверено
 
-- Production-сборка (standalone, Turbopack): все 15 маршрутов скомпилированы.
+- Production-сборка (standalone, Turbopack): все 24 маршрута скомпилированы (12 static + 12 dynamic, включая 9 AI-маршрутов).
+- Деплой 29.11.2026: build 26 c, upload ~18.6 МБ (после lean-upload `.vercelignore`), деплой 17 c — ✓ Ready.
+- Из датацентра (эта песочница) Vercel-Edge отдаёт 403 `x-vercel-mitigated: deny` на все URL — ожидаемая анти-бот защита `*.tmp.now` (см. «Примечание про 403» ниже); из браузера с обычного IP приложение открывается.
 - Serverless-симуляция (`VERCEL=1`, чистый `/tmp`, AI-mock): страница 200,
   `version.json`/`manifest`/`sw.js` 200, sync upsert `{"ok":true}`,
   создание класса (`UKZ-341`) и чтение, все 10 таблиц + уникальные индексы

@@ -1,0 +1,239 @@
+1
+00:00:00,480 --> 00:00:03,600
+prove it first then answer team the
+
+2
+00:00:03,440 --> 00:00:06,080
+valkyries for waisi twenty twenty six
+
+3
+00:00:06,893 --> 00:00:10,093
+The problem In PISA twenty twenty five
+
+4
+00:00:09,933 --> 00:00:12,093
+only thirty six percent of fifteen year
+
+5
+00:00:11,933 --> 00:00:14,013
+olds in Kazakhstan reached the baseline
+
+6
+00:00:13,853 --> 00:00:17,613
+level in reading below the OECD average
+
+7
+00:00:17,853 --> 00:00:19,693
+And as of early twenty twenty four
+
+8
+00:00:19,978 --> 00:00:22,058
+roughly a third of the country's schools
+
+9
+00:00:21,898 --> 00:00:24,938
+still had no high speed internet A
+
+10
+00:00:24,778 --> 00:00:26,938
+normal test cannot tell understood from
+
+11
+00:00:26,778 --> 00:00:27,338
+guessed
+
+12
+00:00:28,093 --> 00:00:30,973
+why is it unsolved paper tests cannot
+
+13
+00:00:30,813 --> 00:00:33,613
+see the difference online courses need the
+
+14
+00:00:33,453 --> 00:00:36,333
+network and a plain ai chatbot simply
+
+15
+00:00:36,173 --> 00:00:37,453
+hands over the answer
+
+16
+00:00:38,373 --> 00:00:41,733
+Our solution the evidence machine Mark the
+
+17
+00:00:41,573 --> 00:00:45,333
+proof give the answer explain why No
+
+18
+00:00:45,173 --> 00:00:48,453
+proof no credit A wrong answer locks
+
+19
+00:00:48,293 --> 00:00:50,213
+the option and starts a prove cycle
+
+20
+00:00:50,053 --> 00:00:50,693
+instead
+
+21
+00:00:51,300 --> 00:00:53,540
+This is the real app The student
+
+22
+00:00:53,380 --> 00:00:57,780
+path evidence answer trap hint ladder
+
+23
+00:00:57,620 --> 00:00:59,860
+proof and the proved stamp
+
+24
+00:01:00,547 --> 00:01:03,267
+the teacher cockpicked a heat map by
+
+25
+00:01:03,107 --> 00:01:06,307
+skill confident misconceptions trap
+
+26
+00:01:06,147 --> 00:01:10,067
+ranking and printable sheets a i drafts
+
+27
+00:01:09,907 --> 00:01:12,547
+new texts a teacher must approve them
+
+28
+00:01:13,307 --> 00:01:16,107
+Offline by design Sixty nine kilobytes
+
+29
+00:01:15,947 --> 00:01:18,667
+gzipped Airplane mode on the lesson
+
+30
+00:01:18,507 --> 00:01:19,627
+continues
+
+31
+00:01:20,093 --> 00:01:23,133
+How the A I works Language models
+
+32
+00:01:22,973 --> 00:01:26,573
+run server side Socratic hints teacher
+
+33
+00:01:26,413 --> 00:01:29,213
+drafts a blind quality solver and an
+
+34
+00:01:29,053 --> 00:01:31,293
+agentic tutor that searches the web
+
+35
+00:01:31,133 --> 00:01:33,373
+connects to services and can drive the
+
+36
+00:01:33,213 --> 00:01:35,948
+app itself A leak stop filter blocks
+
+37
+00:01:35,788 --> 00:01:38,828
+any hint that contains the answer Cloud
+
+38
+00:01:38,748 --> 00:01:41,868
+first then local runtimes like Ollama then
+
+39
+00:01:41,708 --> 00:01:42,268
+offline
+
+40
+00:01:42,818 --> 00:01:44,818
+banks a fallback chain that never breaks
+
+41
+00:01:44,658 --> 00:01:47,698
+a lesson In our ablation a plain
+
+42
+00:01:47,538 --> 00:01:49,538
+chatbot revealed the answer in nine of
+
+43
+00:01:49,378 --> 00:01:52,418
+twelve cases Through the OqyLab gate zero
+
+44
+00:01:53,260 --> 00:01:56,460
+measured honestly five hundred simulated
+
+45
+00:01:56,300 --> 00:01:58,780
+students our engine is two point six
+
+46
+00:01:58,620 --> 00:02:00,460
+times more accurate than plain answer
+
+47
+00:02:00,300 --> 00:02:03,180
+scoring and it does not inflate mastered
+
+48
+00:02:03,340 --> 00:02:05,660
+zero leaks across all texts and languages
+
+49
+00:02:06,375 --> 00:02:08,455
+thirty six of thirty six jailbreak prompts
+
+50
+00:02:08,295 --> 00:02:12,135
+refused children are pseudonymous no names
+
+51
+00:02:11,975 --> 00:02:14,135
+ever go to the ai these are
+
+52
+00:02:13,975 --> 00:02:17,495
+simulations labeled as such no pilot has
+
+53
+00:02:17,335 --> 00:02:18,055
+been run yet
+
+54
+00:02:18,633 --> 00:02:22,713
+Team The Valkyries Emir Bakhtbek from
+
+55
+00:02:22,553 --> 00:02:26,313
+Shymkent captain and coder Alikhan
+
+56
+00:02:26,153 --> 00:02:29,353
+Dalikhan and Mardan Myrzakhmet from Astana
+
+57
+00:02:29,428 --> 00:02:33,668
+coders and designers Next a consent based
+
+58
+00:02:33,508 --> 00:02:36,308
+school pilot We do not read for
+
+59
+00:02:36,148 --> 00:02:39,188
+the student we teach them to understand
+
+60
+00:02:39,508 --> 00:02:40,148
+Thank you

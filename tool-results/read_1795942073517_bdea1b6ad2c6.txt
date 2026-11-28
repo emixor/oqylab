@@ -1,0 +1,1089 @@
+     1→"use client";
+     2→
+     3→// ============================================================
+     4→// ReadingTab — library + diagnostics + the session flow.
+     5→// Session resumability: the in-progress question (phase, evidence,
+     6→// hints, wrong options) persists in the store; reload resumes
+     7→// mid-question and never double-counts (store keys on first
+     8→// graded attempt). `?demo=offline` replays a scripted session so
+     9→// the live demo never depends on the network (taza pattern).
+    10→// ============================================================
+    11→
+    12→import { useEffect, useMemo, useRef, useState } from "react";
+    13→import { useOqyLab } from "@/lib/oqylab/store";
+    14→import { t } from "@/lib/oqylab/i18n";
+    15→import type { Lang, Outcome, Pack, Skill } from "@/lib/oqylab/schema";
+    16→import { PACKS, REGULAR_PACKS, DIAGNOSTIC_BEFORE, DIAGNOSTIC_AFTER, recommendPack } from "@/data/packs";
+    17→import { SKILL_KEYS, trapFalls, skillAggregates, isLazySelection } from "@/lib/oqylab/engine";
+    18→import { TRAP_NAMES } from "@/lib/oqylab/i18n";
+    19→import { trapCard } from "@/lib/oqylab/traps";
+    20→import { Button } from "@/components/ui/button";
+    21→import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+    22→import {
+    23→  Dialog,
+    24→  DialogContent,
+    25→  DialogDescription,
+    26→  DialogFooter,
+    27→  DialogHeader,
+    28→  DialogTitle,
+    29→} from "@/components/ui/dialog";
+    30→import { Badge } from "@/components/ui/badge";
+    31→import {
+    32→  BookOpen,
+    33→  ClipboardCheck,
+    34→  Flame,
+    35→  PlayCircle,
+    36→  QrCode,
+    37→  RotateCcw,
+    38→  ShieldQuestion,
+    39→  Sparkles,
+    40→  TrendingUp,
+    41→  X,
+    42→} from "lucide-react";
+    43→import { TextReader, ReadAloud } from "./TextReader";
+    44→import { SMART_STRINGS } from "@/lib/oqylab/smartread";
+    45→import { GLOSSARY_STRINGS } from "@/lib/oqylab/glossary";
+    46→import { useOqyX } from "@/lib/oqylab/xstore";
+    47→import { buildProofCard, PROOF_STRINGS } from "@/lib/oqylab/proofcard";
+    48→import { QuestionRunner, type QDoneResult } from "./QuestionRunner";
+    49→import { QRShare } from "../shared/QRShare";
+    50→import { OfflineDemo } from "./OfflineDemo";
+    51→import { PaperMode } from "./PaperMode";
+    52→import { FileText } from "lucide-react";
+    53→import { useSync } from "../shared/useSync";
+    54→import { Input } from "@/components/ui/input";
+    55→import { CloudUpload, LogIn, RefreshCw } from "lucide-react";
+    56→
+    57→const SKILL_COLORS: Record<Skill, string> = {
+    58→  locate: "text-skill-locate",
+    59→  interpret: "text-skill-interpret",
+    60→  evaluate: "text-skill-evaluate",
+    61→};
+    62→
+    63→export function ReadingTab() {
+    64→  const profile = useOqyLab((s) => s.profile);
+    65→  const theta = useOqyLab((s) => s.theta);
+    66→  const attempts = useOqyLab((s) => s.attempts);
+    67→  const session = useOqyLab((s) => s.session);
+    68→  const traceTotal = useOqyLab((s) => s.traceTotal);
+    69→  const streakDays = useOqyLab((s) => s.streakDays);
+    70→  const sessionTextDone = useOqyLab((s) => s.sessionTextDone);
+    71→  const diagnosticBefore = useOqyLab((s) => s.diagnosticBefore);
+    72→  const diagnosticAfter = useOqyLab((s) => s.diagnosticAfter);
+    73→  const classCode = useOqyLab((s) => s.classCode);
+    74→  const startSession = useOqyLab((s) => s.startSession);
+    75→  const patchSession = useOqyLab((s) => s.patchSession);
+    76→  const clearSession = useOqyLab((s) => s.clearSession);
+    77→  const recordAttempt = useOqyLab((s) => s.recordAttempt);
+    78→  const setDiagnostic = useOqyLab((s) => s.setDiagnostic);
+    79→  const logReading = useOqyLab((s) => s.logReading);
+    80→
+    81→  const lang: Lang = profile?.lang ?? "kk";
+    82→  const d = t(lang);
+    83→
+    84→  const [activePack, setActivePack] = useState<Pack | null>(null);
+    85→  const [result, setResult] = useState<null | {
+    86→    packId: string;
+    87→    outcomes: Outcome[];
+    88→    thetaStart: Record<Skill, number> | undefined;
+    89→    diagnostic?: string;
+    90→  }>(null);
+    91→  // resume is DERIVED from the persisted session (no effect needed):
+    92→  // a live session + no active pack + not dismissed → resume dialog
+    93→  const [resumeDismissed, setResumeDismissed] = useState<string | null>(null);
+    94→  const [qrOpen, setQrOpen] = useState(false);
+    95→  // ?demo=offline deep link — read lazily once
+    96→  const [demoOffline, setDemoOffline] = useState(() =>
+    97→    typeof window !== "undefined"
+    98→      ? new URLSearchParams(window.location.search).get("demo") === "offline"
+    99→      : false
+   100→  );
+   101→  const [passportFor, setPassportFor] = useState<Pack | null>(null);
+   102→  const [lazySheet, setLazySheet] = useState(false);
+   103→  const [paperPack, setPaperPack] = useState<Pack | null>(null);
+   104→  const [joinOpen, setJoinOpen] = useState(false);
+   105→  const [joinCode, setJoinCode] = useState("");
+   106→  // v2.1 — proof card dialog
+   107→  const [proofOpen, setProofOpen] = useState(false);
+   108→  // v2.1 — offline reading aids: SmartRead level (persisted) + tap dictionary
+   109→  const smartLevel = useOqyX((s) => s.smartLevel);
+   110→  const setSmart = useOqyX((s) => s.setSmart);
+   111→  const [dictMode, setDictMode] = useState(false);
+   112→  // ?class=ABC-123 deep link (W10): prefill the join dialog once
+   113→  const deepClass =
+   114→    typeof window !== "undefined"
+   115→      ? (new URLSearchParams(window.location.search).get("class") ?? "").toUpperCase()
+   116→      : "";
+   117→  const deepClassHandled = useRef(false);
+   118→  useEffect(() => {
+   119→    if (deepClassHandled.current) return;
+   120→    if (/^[A-Z]{3}-\d{3}$/.test(deepClass) && !classCode && !joinOpen) {
+   121→      deepClassHandled.current = true;
+   122→      setJoinCode(deepClass);
+   123→      setJoinOpen(true);
+   124→    }
+   125→  }, [deepClass, classCode, joinOpen]);
+   126→  const [classPacks, setClassPacks] = useState<Pack[]>([]);
+   127→  const setClassCode = useOqyLab((s) => s.setClass);
+   128→  const { status: syncStatus, syncNow } = useSync();
+   129→
+   130→  // fetch class-published packs when a class is joined. Network
+   131→  // response is written into the dedicated oqylab-packs-v1 bucket
+   132→  // (survives shell updates); offline reads fall back to the bucket.
+   133→  useEffect(() => {
+   134→    if (!classCode) {
+   135→      setClassPacks([]);
+   136→      return;
+   137→    }
+   138→    let cancelled = false;
+   139→    const url = `/api/oqylab/packs?class=${encodeURIComponent(classCode)}`;
+   140→    (async () => {
+   141→      try {
+   142→        const res = await fetch(url);
+   143→        const json = await res.json();
+   144→        if (!json.ok) throw new Error("bad");
+   145→        if (!cancelled) setClassPacks(json.data.customPacks ?? []);
+   146→        // bucket the response for offline (never the whole /api —
+   147→        // only this dedicated packs cache)
+   148→        if (typeof caches !== "undefined") {
+   149→          try {
+   150→            const bucket = await caches.open("oqylab-packs-v1");
+   151→            await bucket.put(url, new Response(JSON.stringify(json), { headers: { "Content-Type": "application/json" } }));
+   152→          } catch { /* bucket write is best-effort */ }
+   153→        }
+   154→      } catch {
+   155→        try {
+   156→          if (typeof caches !== "undefined") {
+   157→            const bucket = await caches.open("oqylab-packs-v1");
+   158→            const hit = await bucket.match(url);
+   159→            if (hit && !cancelled) {
+   160→              const json = await hit.json();
+   161→              setClassPacks(json.data?.customPacks ?? []);
+   162→            }
+   163→          }
+   164→        } catch { /* offline without bucket → honest: seed bank only */ }
+   165→      }
+   166→    })();
+   167→    return () => {
+   168→      cancelled = true;
+   169→    };
+   170→  }, [classCode]);
+   171→
+   172→  const resumeAsk =
+   173→    !!session &&
+   174→    !activePack &&
+   175→    !result &&
+   176→    session.phase !== "done" &&
+   177→    resumeDismissed !== session.textId &&
+   178→    !!PACKS.find((x) => x.id === session.textId);
+   179→
+   180→  const doneUnits = useMemo(
+   181→    () => new Set(attempts.map((a) => a.textId).concat(sessionTextDone)),
+   182→    [attempts, sessionTextDone]
+   183→  );
+   184→
+   185→  // weakest-skill recommendation + transparency (W2)
+   186→  const rec = useMemo(() => {
+   187→    const aggs = skillAggregates(attempts);
+   188→    const withData = aggs.filter((a) => a.n >= 1);
+   189→    if (withData.length === 0) return null;
+   190→    const weakest = [...withData].sort((a, b) => a.avg - b.avg)[0];
+   191→    const r = recommendPack(weakest.skill, doneUnits);
+   192→    return r ? { ...r, weakest } : null;
+   193→  }, [attempts, doneUnits]);
+   194→
+   195→  // ---------- session flow ----------
+   196→
+   197→  const qIndex = useMemo(() => {
+   198→    if (!activePack || !session || session.textId !== activePack.id) return -1;
+   199→    return activePack.questions.findIndex((q) => q.id === session.questionId);
+   200→  }, [activePack, session]);
+   201→
+   202→  const beginPack = (pack: Pack, diagnostic?: string) => {
+   203→    setActivePack(pack);
+   204→    setResult(null);
+   205→    startSession(pack.id, pack.questions[0].id, diagnostic ? { diagnostic } : undefined);
+   206→  };
+   207→
+   208→  const onRunnerDone = (r: QDoneResult) => {
+   209→    if (!activePack || !session) return;
+   210→    const q = activePack.questions.find((x) => x.id === session.questionId);
+   211→    if (!q) return;
+   212→    recordAttempt({
+   213→      textId: activePack.id,
+   214→      questionId: q.id,
+   215→      skill: q.skill,
+   216→      level: q.level,
+   217→      hints: r.hints,
+   218→      answer: r.answer,
+   219→      outcome: r.outcome,
+   220→      outcomeTheta: r.outcomeTheta,
+   221→      evidenceOk: r.evidenceOk,
+   222→      reasonOk: r.reasonOk,
+   223→      confidence: r.confidence,
+   224→      withHelp: r.withHelp,
+   225→      diagnostic: session.diagnostic,
+   226→      trap: r.trap,
+   227→    });
+   228→  };
+   229→
+   230→  const nextQuestion = () => {
+   231→    if (!activePack || !session) return;
+   232→    const idx = activePack.questions.findIndex((q) => q.id === session.questionId);
+   233→    const next = activePack.questions[idx + 1];
+   234→    if (next) {
+   235→      startSession(activePack.id, next.id, session.diagnostic ? { diagnostic: session.diagnostic } : undefined);
+   236→    } else {
+   237→      // text finished
+   238→      const outcomes = activePack.questions.map(
+   239→        (q) =>
+   240→          attempts.find((a) => a.textId === activePack.id && a.questionId === q.id)?.outcome ??
+   241→          "wrong"
+   242→      );
+   243→      if (session.diagnostic === "before" || session.diagnostic === "after") {
+   244→        const scores: Record<Skill, number> = { locate: 0, interpret: 0, evaluate: 0 };
+   245→        let total = 0;
+   246→        for (const q of activePack.questions) {
+   247→          const a = attempts.find((x) => x.textId === activePack.id && x.questionId === q.id);
+   248→          const sc = a?.outcome === "full" ? 1 : a?.outcome === "almost" ? 0.7 : a?.outcome ? 0.3 : 0;
+   249→          scores[q.skill] = Math.max(scores[q.skill], sc);
+   250→          total += sc;
+   251→        }
+   252→        setDiagnostic(session.diagnostic === "before" ? "before" : "after", {
+   253→          ts: Date.now(),
+   254→          scores,
+   255→          total: Math.round(total * 10) / 10,
+   256→        });
+   257→      } else {
+   258→        logReading(activePack.title[lang], 10);
+   259→      }
+   260→      setResult({
+   261→        packId: activePack.id,
+   262→        outcomes: outcomes as Outcome[],
+   263→        thetaStart: session.thetaStart,
+   264→        diagnostic: session.diagnostic,
+   265→      });
+   266→      clearSession();
+   267→    }
+   268→  };
+   269→
+   270→  // ---------- result screen ----------
+   271→
+   272→  if (result) {
+   273→    const pack = PACKS.find((p) => p.id === result.packId);
+   274→    const fullCount = result.outcomes.filter((o) => o === "full").length;
+   275→    const outcomeProfile = { full: 0, almost: 0, partial_guess: 0, evidence_only: 0, wrong: 0 } as Record<Outcome, number>;
+   276→    result.outcomes.forEach((o) => (outcomeProfile[o] = (outcomeProfile[o] ?? 0) + 1));
+   277→    const textAttempts = attempts.filter((a) => a.textId === result.packId);
+   278→    const traps = trapFalls(textAttempts);
+   279→    const topTraps = Object.entries(traps)
+   280→      .filter(([, n]) => n > 0)
+   281→      .sort((a, b) => b[1] - a[1])
+   282→      .slice(0, 3);
+   283→
+   284→    // v2.1 — proof card from the first PROVEN answer (evidenceOk === 2)
+   285→    const provenAttempt = textAttempts.find(
+   286→      (a) => a.evidenceOk === 2 && pack?.questions.find((q) => q.id === a.questionId)
+   287→    );
+   288→    const provenQuestion = provenAttempt
+   289→      ? pack?.questions.find((q) => q.id === provenAttempt.questionId)
+   290→      : undefined;
+   291→    const proofCardData =
+   292→      pack && provenQuestion && provenAttempt
+   293→        ? buildProofCard(
+   294→            pack,
+   295→            provenQuestion,
+   296→            provenQuestion.acceptedEvidenceSets?.[0] ?? [],
+   297→            profile?.identity ?? "student"
+   298→          )
+   299→        : null;
+   300→    const addProofCard = useOqyX.getState().addProofCard;
+   301→    const openProofCard = () => {
+   302→      if (proofCardData && provenQuestion) {
+   303→        addProofCard({
+   304→          packId: result.packId,
+   305→          questionId: provenQuestion.id,
+   306→          evidenceSids: proofCardData.lines.map((l) => l.sid),
+   307→          createdTs: Date.now(),
+   308→        });
+   309→      }
+   310→      setProofOpen(true);
+   311→    };
+   312→
+   313→    return (
+   314→      <div className="space-y-4 pb-8">
+   315→        <div className="text-center space-y-2 pt-2">
+   316→          {fullCount > 0 && (
+   317→            <span className="stamp-proved" aria-label={d.reading.stampProved}>
+   318→              {d.reading.stampProved}
+   319→            </span>
+   320→          )}
+   321→          <h2 className="font-bold text-2xl">{d.reading.resultTitle}</h2>
+   322→          <p className="text-sm text-muted-foreground">{pack?.title[lang]}</p>
+   323→        </div>
+   324→
+   325→        {/* per-skill deltas */}
+   326→        <Card>
+   327→          <CardHeader className="pb-2">
+   328→            <CardTitle className="text-base flex items-center gap-2">
+   329→              <TrendingUp className="h-4 w-4" aria-hidden /> {d.reading.perSkill}
+   330→            </CardTitle>
+   331→          </CardHeader>
+   332→          <CardContent className="space-y-3">
+   333→            {SKILL_KEYS.map((s) => {
+   334→              const start = result.thetaStart?.[s] ?? theta[s];
+   335→              const delta = Math.round((theta[s] - start) * 100) / 100;
+   336→              return (
+   337→                <div key={s} className="flex items-center gap-3">
+   338→                  <span className={`text-sm font-semibold w-36 shrink-0 ${SKILL_COLORS[s]}`}>
+   339→                    {d.reading.skills[s]}
+   340→                  </span>
+   341→                  <div className="flex-1 h-3 rounded-full bg-paper-deep overflow-hidden" aria-hidden>
+   342→                    <div
+   343→                      className="h-full bg-skill-locate rounded-full transition-all"
+   344→                      style={{
+   345→                        width: `${((theta[s] - 1) / 5) * 100}%`,
+   346→                        background: "var(--skill-" + s + ")",
+   347→                      }}
+   348→                    />
+   349→                  </div>
+   350→                  <span className="font-code text-sm w-20 text-right">
+   351→                    θ {theta[s].toFixed(1)}
+   352→                    {delta > 0 && <span className="text-success"> +{delta.toFixed(1)}</span>}
+   353→                    {delta < 0 && <span className="text-coral"> {delta.toFixed(1)}</span>}
+   354→                  </span>
+   355→                </div>
+   356→              );
+   357→            })}
+   358→          </CardContent>
+   359→        </Card>
+   360→
+   361→        {/* outcome profile */}
+   362→        <Card>
+   363→          <CardHeader className="pb-2">
+   364→            <CardTitle className="text-base">{d.reading.diagnoseProfile}</CardTitle>
+   365→          </CardHeader>
+   366→          <CardContent className="space-y-2">
+   367→            {(["full", "almost", "partial_guess", "evidence_only", "wrong"] as Outcome[]).map((o) => (
+   368→              <div key={o} className="flex items-center gap-2">
+   369→                <span className="text-xs w-40 shrink-0">
+   370→                  {o === "full"
+   371→                    ? d.reading.outcomeFull
+   372→                    : o === "almost"
+   373→                      ? d.reading.outcomeAlmost
+   374→                      : o === "partial_guess"
+   375→                        ? d.reading.outcomePartialGuess
+   376→                        : o === "evidence_only"
+   377→                          ? d.reading.outcomeEvidenceOnly
+   378→                          : d.reading.outcomeWrong}
+   379→                </span>
+   380→                <div className="flex-1 h-2.5 rounded-full bg-paper-deep overflow-hidden" aria-hidden>
+   381→                  <div
+   382→                    className={`h-full rounded-full ${o === "full" ? "bg-success" : o === "wrong" ? "bg-coral" : "bg-amber-ink"}`}
+   383→                    style={{ width: `${(outcomeProfile[o] / Math.max(1, result.outcomes.length)) * 100}%` }}
+   384→                  />
+   385→                </div>
+   386→                <span className="font-code text-xs w-6 text-right">{outcomeProfile[o]}</span>
+   387→              </div>
+   388→            ))}
+   389→          </CardContent>
+   390→        </Card>
+   391→
+   392→        {/* personal traps */}
+   393→        {topTraps.length > 0 && (
+   394→          <Card>
+   395→            <CardHeader className="pb-2">
+   396→              <CardTitle className="text-base">{d.reading.yourTraps}</CardTitle>
+   397→            </CardHeader>
+   398→            <CardContent className="space-y-2">
+   399→              {topTraps.map(([trap, n]) => (
+   400→                <div key={trap} className="rounded-lg border-2 border-coral/60 bg-coral/10 p-3">
+   401→                  <p className="font-bold text-sm text-coral">
+   402→                    {TRAP_NAMES[trap]?.[lang]} <span className="font-code">×{n}</span>
+   403→                  </p>
+   404→                  <p className="text-sm mt-1">{trapCard(trap)?.tip[lang]}</p>
+   405→                </div>
+   406→              ))}
+   407→            </CardContent>
+   408→          </Card>
+   409→        )}
+   410→
+   411→        {/* diagnostics growth view */}
+   412→        {result.diagnostic && diagnosticBefore && diagnosticAfter && (
+   413→          <Card className="border-2 border-secondary">
+   414→            <CardHeader className="pb-2">
+   415→              <CardTitle className="text-base">{d.reading.growthTitle}</CardTitle>
+   416→            </CardHeader>
+   417→            <CardContent className="space-y-3">
+   418→              {SKILL_KEYS.map((s) => (
+   419→                <div key={s} className="flex items-center gap-2 text-sm">
+   420→                  <span className={`font-semibold w-36 ${SKILL_COLORS[s]}`}>{d.reading.skills[s]}</span>
+   421→                  <span className="font-code">{Math.round(diagnosticBefore.scores[s] * 100)}%</span>
+   422→                  <span aria-hidden>→</span>
+   423→                  <span className="font-code font-bold text-success">
+   424→                    {Math.round(diagnosticAfter.scores[s] * 100)}%
+   425→                  </span>
+   426→                  <span className="text-xs text-ink-faint">
+   427→                    ({d.teacher.delta}: +
+   428→                    {Math.round((diagnosticAfter.scores[s] - diagnosticBefore.scores[s]) * 100)} п.п.)
+   429→                  </span>
+   430→                </div>
+   431→              ))}
+   432→              <p className="text-xs text-muted-foreground border-l-4 border-amber-ink pl-3 py-1">
+   433→                {d.reading.diagnosticCaution}
+   434→              </p>
+   435→            </CardContent>
+   436→          </Card>
+   437→        )}
+   438→
+   439→        <div className="flex gap-2 flex-wrap">
+   440→          <Button className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-12" onClick={() => { setResult(null); setActivePack(null); }}>
+   441→            <BookOpen className="h-4 w-4 mr-2" aria-hidden />
+   442→            {d.reading.libraryTitle}
+   443→          </Button>
+   444→          <Button variant="outline" className="btn-hard bg-card min-h-12" onClick={() => setQrOpen(true)}>
+   445→            <QrCode className="h-4 w-4 mr-2" aria-hidden />
+   446→            {d.reading.shareProgress}
+   447→          </Button>
+   448→          {proofCardData && (
+   449→            <Button variant="outline" className="btn-hard bg-card min-h-12" onClick={openProofCard}>
+   450→              <FileText className="h-4 w-4 mr-2" aria-hidden />
+   451→              {PROOF_STRINGS[lang].title}
+   452→            </Button>
+   453→          )}
+   454→        </div>
+   455→
+   456→        {/* v2.1 — proof card: only the evidence the student proved */}
+   457→        <Dialog open={proofOpen} onOpenChange={setProofOpen}>
+   458→          <DialogContent className="max-w-md print-root">
+   459→            <DialogHeader>
+   460→              <DialogTitle>{proofCardData?.title[lang]}</DialogTitle>
+   461→              <DialogDescription>{PROOF_STRINGS[lang].subtitle}</DialogDescription>
+   462→            </DialogHeader>
+   463→            {proofCardData && (
+   464→              <div className="print-page rounded-lg border-2 border-ink bg-card p-4 space-y-3">
+   465→                {proofCardData.lines.length === 0 ? (
+   466→                  <p className="text-sm text-muted-foreground text-center py-4">
+   467→                    {PROOF_STRINGS[lang].empty}
+   468→                  </p>
+   469→                ) : (
+   470→                  <ul className="space-y-2">
+   471→                    {proofCardData.lines.map((l) => (
+   472→                      <li
+   473→                        key={l.sid}
+   474→                        className="text-read rounded-md bg-marker-soft/50 border-l-4 border-amber-ink px-3 py-2"
+   475→                      >
+   476→                        {l.text[lang]}
+   477→                      </li>
+   478→                    ))}
+   479→                  </ul>
+   480→                )}
+   481→                <p className="hand-note text-lg text-center pt-1">{proofCardData.footer[lang]}</p>
+   482→                <p className="font-code text-xs text-muted-foreground text-center">
+   483→                  {proofCardData.tag} · {proofCardData.date}
+   484→                </p>
+   485→              </div>
+   486→            )}
+   487→            <DialogFooter className="flex-row gap-2 no-print">
+   488→              <Button
+   489→                variant="outline"
+   490→                className="btn-hard bg-card flex-1 min-h-11"
+   491→                onClick={() => setProofOpen(false)}
+   492→              >
+   493→                {PROOF_STRINGS[lang].close}
+   494→              </Button>
+   495→              <Button
+   496→                className="btn-hard bg-primary text-primary-foreground flex-1 min-h-11"
+   497→                onClick={() => window.print()}
+   498→              >
+   499→                {PROOF_STRINGS[lang].print}
+   500→              </Button>
+   501→            </DialogFooter>
+   502→          </DialogContent>
+   503→        </Dialog>
+   504→
+   505→        <QRShare
+   506→          d={d}
+   507→          lang={lang}
+   508→          open={qrOpen}
+   509→          onOpenChange={setQrOpen}
+   510→          tag={profile?.identity ?? ""}
+   511→          name={profile?.name ?? ""}
+   512→          grade={profile?.grade ?? 7}
+   513→          streak={streakDays}
+   514→          traceTotal={traceTotal}
+   515→          theta={theta}
+   516→          attempts={attempts}
+   517→        />
+   518→      </div>
+   519→    );
+   520→  }
+   521→
+   522→  // ---------- session view ----------
+   523→
+   524→  if (activePack && session && session.textId === activePack.id && qIndex >= 0) {
+   525→    const q = activePack.questions[qIndex];
+   526→    const reveal = session.evidenceRevealed && q.acceptedEvidenceSets ? q.acceptedEvidenceSets[0] : null;
+   527→    // anti-lazy guard lives in the parent — it owns the store
+   528→    const toggleUnit = (id: string) => {
+   529→      const accepted = q.acceptedEvidenceSets ?? [];
+   530→      const has = session.selected.includes(id);
+   531→      const next = has ? session.selected.filter((x) => x !== id) : [...session.selected, id];
+   532→      if (accepted.length > 0 && isLazySelection(next, accepted)) {
+   533→        setLazySheet(true);
+   534→        patchSession({ selected: [] });
+   535→        return;
+   536→      }
+   537→      patchSession({ selected: next });
+   538→    };
+   539→    return (
+   540→      <div className="space-y-4 pb-8">
+   541→        <div className="flex items-start gap-2">
+   542→          <Button
+   543→            variant="outline"
+   544→            size="sm"
+   545→            className="btn-hard bg-card min-h-11"
+   546→            onClick={() => {
+   547→              clearSession();
+   548→              setActivePack(null);
+   549→            }}
+   550→            aria-label={d.common.back}
+   551→          >
+   552→            <X className="h-4 w-4" aria-hidden />
+   553→          </Button>
+   554→          <div className="flex-1 min-w-0">
+   555→            <h2 className="font-bold leading-tight">{activePack.title[lang]}</h2>
+   556→            <p className="text-xs text-muted-foreground font-code">
+   557→              {qIndex + 1} / {activePack.questions.length}
+   558→              {session.diagnostic && (
+   559→                <span className="ml-2 text-secondary font-bold">· {d.reading.diagnostic}</span>
+   560→              )}
+   561→            </p>
+   562→          </div>
+   563→          <ReadAloud
+   564→            pack={activePack}
+   565→            lang={lang}
+   566→            labelPlay={d.reading.ttsPlay}
+   567→            labelStop={d.reading.ttsStop}
+   568→          />
+   569→        </div>
+   570→
+   571→        {/* v2.1 — SmartRead slider + tap dictionary (offline aids) */}
+   572→        <div className="flex flex-wrap items-center gap-1.5 no-print">
+   573→          <span className="text-xs font-semibold text-ink-soft mr-1">
+   574→            {SMART_STRINGS[lang].title}:
+   575→          </span>
+   576→          {([1, 2, 3] as const).map((lvl) => (
+   577→            <button
+   578→              key={lvl}
+   579→              onClick={() => setSmart(lvl)}
+   580→              aria-pressed={smartLevel === lvl}
+   581→              className={`btn-hard rounded-lg px-3 min-h-11 text-sm font-semibold border-2 border-ink ${
+   582→                smartLevel === lvl ? "bg-primary text-primary-foreground" : "bg-card"
+   583→              }`}
+   584→            >
+   585→              {lvl === 1
+   586→                ? SMART_STRINGS[lang].basic
+   587→                : lvl === 2
+   588→                  ? SMART_STRINGS[lang].standard
+   589→                  : SMART_STRINGS[lang].advanced}
+   590→            </button>
+   591→          ))}
+   592→          <button
+   593→            onClick={() => setDictMode(!dictMode)}
+   594→            aria-pressed={dictMode}
+   595→            className={`btn-hard rounded-lg px-3 min-h-11 text-sm font-semibold border-2 border-ink ml-auto flex items-center gap-1.5 ${
+   596→              dictMode ? "bg-secondary" : "bg-card"
+   597→            }`}
+   598→          >
+   599→            <BookOpen className="h-4 w-4" aria-hidden />
+   600→            {GLOSSARY_STRINGS[lang].title}
+   601→          </button>
+   602→        </div>
+   603→
+   604→        <TextReader
+   605→          pack={activePack}
+   606→          lang={lang}
+   607→          selected={session.selected}
+   608→          onToggle={toggleUnit}
+   609→          revealEvidence={reveal}
+   610→          disabled={session.phase === "done"}
+   611→          smartLevel={smartLevel}
+   612→          dictMode={dictMode}
+   613→        />
+   614→
+   615→        <div className="md:sticky md:bottom-4 z-10">
+   616→          <QuestionRunner
+   617→            key={`${activePack.id}-${session.questionId}`}
+   618→            question={q}
+   619→            packId={activePack.id}
+   620→            lang={lang}
+   621→            d={d}
+   622→            phase={session.phase}
+   623→            selected={session.selected}
+   624→            answer={session.answer}
+   625→            confidence={session.confidence}
+   626→            reason={session.reason}
+   627→            reasonDeferred={session.reasonDeferred}
+   628→            wrongOptions={session.wrongOptions}
+   629→            hintsUsed={session.hintsUsed}
+   630→            evidenceRevealed={session.evidenceRevealed}
+   631→            firstCheck={session.firstCheck}
+   632→            diagnostic={!!session.diagnostic}
+   633→            outcome={session.outcome}
+   634→            onPatch={(patch) => patchSession(patch)}
+   635→            onDone={onRunnerDone}
+   636→            onNext={nextQuestion}
+   637→            isLast={qIndex === activePack.questions.length - 1}
+   638→          />
+   639→        </div>
+   640→
+   641→        {/* anti-lazy pedagogical sheet */}
+   642→        <Dialog open={lazySheet} onOpenChange={setLazySheet}>
+   643→          <DialogContent className="max-w-sm">
+   644→            <DialogHeader>
+   645→              <DialogTitle className="text-coral">{d.reading.antiLazyTitle}</DialogTitle>
+   646→              <DialogDescription>{d.reading.antiLazyBody}</DialogDescription>
+   647→            </DialogHeader>
+   648→            <DialogFooter>
+   649→              <Button
+   650→                className="btn-hard bg-primary text-primary-foreground font-bold w-full min-h-11"
+   651→                onClick={() => setLazySheet(false)}
+   652→              >
+   653→                {d.reading.antiLazyOk}
+   654→              </Button>
+   655→            </DialogFooter>
+   656→          </DialogContent>
+   657→        </Dialog>
+   658→      </div>
+   659→    );
+   660→  }
+   661→
+   662→  // ---------- library view ----------
+   663→
+   664→  const progressCard = (
+   665→    <Card>
+   666→      <CardContent className="pt-4 pb-4 px-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+   667→        <div className="flex items-center gap-1.5">
+   668→          <Flame className="h-4 w-4 text-coral" aria-hidden />
+   669→          <span className="font-code font-bold">{streakDays}</span>
+   670→          <span className="text-xs text-muted-foreground">{d.clubs.days}</span>
+   671→        </div>
+   672→        <div className="flex items-center gap-1.5">
+   673→          <span className="font-code font-bold">{attempts.length}</span>
+   674→          <span className="text-xs text-muted-foreground">{d.reading.attemptsRecorded}</span>
+   675→        </div>
+   676→        {SKILL_KEYS.map((s) => (
+   677→          <div key={s} className="flex items-center gap-1.5">
+   678→            <span className={`text-xs font-semibold ${SKILL_COLORS[s]}`}>{d.reading.skills[s]}</span>
+   679→            <span className="font-code font-bold">θ{theta[s].toFixed(1)}</span>
+   680→          </div>
+   681→        ))}
+   682→        <Button
+   683→          variant="outline"
+   684→          size="sm"
+   685→          className="btn-hard bg-card min-h-11 ml-auto"
+   686→          onClick={() => setQrOpen(true)}
+   687→        >
+   688→          <QrCode className="h-4 w-4 mr-1.5" aria-hidden />
+   689→          {d.qr.showQr}
+   690→        </Button>
+   691→      </CardContent>
+   692→    </Card>
+   693→  );
+   694→
+   695→  return (
+   696→    <div className="space-y-4 pb-4">
+   697→      {demoOffline && <OfflineDemo onClose={() => setDemoOffline(false)} />}
+   698→
+   699→      <div className="flex items-center justify-between gap-2 pt-1">
+   700→        <h1 className="font-bold text-xl">{d.reading.libraryTitle}</h1>
+   701→        <span className="text-xs text-muted-foreground font-code">
+   702→          {REGULAR_PACKS.length} {d.reading.packs}
+   703→        </span>
+   704→      </div>
+   705→
+   706→      {progressCard}
+   707→
+   708→      {/* class strip: join · sync status · honest offline state */}
+   709→      <Card>
+   710→        <CardContent className="pt-3 pb-3 px-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+   711→          {classCode ? (
+   712→            <>
+   713→              <Badge variant="outline" className="border-2 border-secondary text-secondary font-code">
+   714→                {d.common.classJoined}: {classCode}
+   715→              </Badge>
+   716→              {syncStatus.state === "synced" && (
+   717→                <span className="text-xs text-success font-code">
+   718→                  {d.common.syncedAt} {new Date(syncStatus.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}
+   719→                </span>
+   720→              )}
+   721→              {syncStatus.state === "sending" && (
+   722→                <span className="text-xs text-muted-foreground animate-pulse">…</span>
+   723→              )}
+   724→              {syncStatus.state === "error" && (
+   725→                <span className="text-xs text-coral font-semibold">{d.common.notSynced}</span>
+   726→              )}
+   727→              {useOqyLab.getState().outbox.length > 0 && syncStatus.state !== "sending" && (
+   728→                <Button variant="outline" size="sm" className="btn-hard bg-card min-h-11 h-9" onClick={() => void syncNow()}>
+   729→                  <CloudUpload className="h-4 w-4 mr-1.5" aria-hidden /> {d.common.syncNow}
+   730→                </Button>
+   731→              )}
+   732→              <Button
+   733→                variant="outline"
+   734→                size="sm"
+   735→                className="btn-hard bg-card min-h-11 h-9 ml-auto"
+   736→                onClick={() => { setJoinOpen(true); setJoinCode(classCode); }}
+   737→                aria-label={d.common.joinClass}
+   738→              >
+   739→                <RefreshCw className="h-4 w-4" aria-hidden />
+   740→              </Button>
+   741→            </>
+   742→          ) : (
+   743→            <>
+   744→              <span className="text-xs text-muted-foreground">{d.teacher.classCode}:</span>
+   745→              <Button variant="outline" size="sm" className="btn-hard bg-card min-h-11" onClick={() => setJoinOpen(true)}>
+   746→                <LogIn className="h-4 w-4 mr-1.5" aria-hidden /> {d.common.joinClass}
+   747→              </Button>
+   748→              <span className="text-[11px] text-ink-faint ml-auto hidden sm:block">
+   749→                {d.common.offline}: {REGULAR_PACKS.length} {d.reading.packs}
+   750→              </span>
+   751→            </>
+   752→          )}
+   753→        </CardContent>
+   754→      </Card>
+   755→
+   756→      {/* class-published packs (AI Studio, teacher-approved) */}
+   757→      {classPacks.length > 0 && (
+   758→        <div>
+   759→          <h2 className="font-bold text-sm mb-2 flex items-center gap-2">
+   760→            {d.teacher.published}
+   761→            <Badge className="bg-plum text-white">{d.reading.aiChecked}</Badge>
+   762→          </h2>
+   763→          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+   764→            {classPacks.map((pack) => (
+   765→              <Card
+   766→                key={pack.id}
+   767→                className="border-2 border-plum/50 cursor-pointer hover:bg-marker-soft/30 transition-colors"
+   768→                onClick={() => beginPack(pack)}
+   769→              >
+   770→                <CardContent className="pt-4 pb-3 px-4">
+   771→                  <h3 className="font-bold text-sm">{pack.title[lang]}</h3>
+   772→                  <div className="flex gap-1 mt-2 flex-wrap">
+   773→                    {pack.questions.map((q) => (
+   774→                      <span key={q.id} className="text-[10px] font-bold px-1.5 py-0.5 rounded border border-current/30 text-ink-soft">
+   775→                        {q.skill === "locate" ? "L" : q.skill === "interpret" ? "I" : "E"}
+   776→                        {q.level}
+   777→                      </span>
+   778→                    ))}
+   779→                  </div>
+   780→                  <Button size="sm" className="btn-hard bg-plum text-white font-bold mt-2 min-h-11">
+   781→                    <PlayCircle className="h-4 w-4 mr-1" aria-hidden /> {d.reading.startText}
+   782→                  </Button>
+   783→                </CardContent>
+   784→              </Card>
+   785→            ))}
+   786→          </div>
+   787→        </div>
+   788→      )}
+   789→
+   790→      {/* recommendation with transparency */}
+   791→      {rec && (
+   792→        <Card className="border-2 border-secondary">
+   793→          <CardContent className="pt-4">
+   794→            <p className="text-xs font-bold text-secondary uppercase tracking-wide mb-1 flex items-center gap-1.5">
+   795→              <Sparkles className="h-3.5 w-3.5" aria-hidden /> {d.reading.whyThis}
+   796→            </p>
+   797→            <p className="text-sm">
+   798→              {lang === "kk" ? (
+   799→                <>«{d.reading.skills[rec.weakest.skill as Skill]}» — {d.teacher.kpi.toLowerCase()} {Math.round(rec.weakest.avg * 100)}% · {rec.pack.title.kk}: {rec.why.n} {lang === "kk" ? "сұрақ" : "вопросов"} · {rec.why.skipped} {lang === "kk" ? "мәтін қалды" : "текстов доступно"}</>
+   800→              ) : (
+   801→                <>«{d.reading.skills[rec.weakest.skill as Skill]}» — средний результат {Math.round(rec.weakest.avg * 100)}% · {rec.pack.title.ru}: {rec.why.n} вопросов · {rec.why.skipped} текстов доступно</>
+   802→              )}
+   803→            </p>
+   804→            <Button
+   805→              className="btn-hard bg-secondary text-secondary-foreground font-bold mt-2 min-h-11"
+   806→              onClick={() => beginPack(rec.pack)}
+   807→            >
+   808→              <PlayCircle className="h-4 w-4 mr-1.5" aria-hidden />
+   809→              {d.reading.startText}
+   810→            </Button>
+   811→          </CardContent>
+   812→        </Card>
+   813→      )}
+   814→
+   815→      {/* diagnostics */}
+   816→      <Card>
+   817→        <CardHeader className="pb-2">
+   818→          <CardTitle className="text-base flex items-center gap-2">
+   819→            <ClipboardCheck className="h-4 w-4" aria-hidden /> {d.reading.diagnostic}
+   820→          </CardTitle>
+   821→        </CardHeader>
+   822→        <CardContent className="space-y-2">
+   823→          <div className="flex flex-wrap gap-2">
+   824→            <Button
+   825→              variant={diagnosticBefore ? "outline" : "default"}
+   826→              className="btn-hard min-h-11 font-semibold"
+   827→              onClick={() => DIAGNOSTIC_BEFORE && beginPack(DIAGNOSTIC_BEFORE, "before")}
+   828→              disabled={!DIAGNOSTIC_BEFORE}
+   829→            >
+   830→              {d.reading.diagnosticBefore}
+   831→              {diagnosticBefore && <Badge className="ml-2 bg-success">{d.reading.diagnosticDone}</Badge>}
+   832→            </Button>
+   833→            <Button
+   834→              variant={diagnosticAfter ? "outline" : "default"}
+   835→              className="btn-hard min-h-11 font-semibold"
+   836→              onClick={() => DIAGNOSTIC_AFTER && beginPack(DIAGNOSTIC_AFTER, "after")}
+   837→              disabled={!DIAGNOSTIC_AFTER}
+   838→            >
+   839→              {d.reading.diagnosticAfter}
+   840→              {diagnosticAfter && <Badge className="ml-2 bg-success">{d.reading.diagnosticDone}</Badge>}
+   841→            </Button>
+   842→          </div>
+   843→          {diagnosticBefore && diagnosticAfter && (
+   844→            <div className="rounded-lg bg-paper-deep/60 p-3 text-sm space-y-1">
+   845→              <p className="font-bold">{d.reading.growthTitle}</p>
+   846→              {SKILL_KEYS.map((s) => (
+   847→                <p key={s} className="font-code text-xs">
+   848→                  {d.reading.skills[s]}: {Math.round(diagnosticBefore.scores[s] * 100)}% →{" "}
+   849→                  <span className="text-success font-bold">{Math.round(diagnosticAfter.scores[s] * 100)}%</span>
+   850→                </p>
+   851→              ))}
+   852→              <p className="text-[11px] text-muted-foreground">{d.reading.diagnosticCaution}</p>
+   853→            </div>
+   854→          )}
+   855→        </CardContent>
+   856→      </Card>
+   857→
+   858→      {/* packs grid */}
+   859→      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+   860→        {REGULAR_PACKS.map((pack) => {
+   861→          const done = doneUnits.has(pack.id);
+   862→          const kinds = new Set(pack.questions.map((q) => q.kind));
+   863→          return (
+   864→            <Card
+   865→              key={pack.id}
+   866→              className={`cursor-pointer hover:bg-marker-soft/30 transition-colors ${done ? "opacity-70" : ""}`}
+   867→              onClick={() => beginPack(pack)}
+   868→            >
+   869→              <CardContent className="pt-4 pb-3 px-4">
+   870→                <div className="flex items-start justify-between gap-2">
+   871→                  <h3 className="font-bold text-sm leading-snug">{pack.title[lang]}</h3>
+   872→                  {done && (
+   873→                    <Badge variant="outline" className="border-success text-success shrink-0">
+   874→                      ✓
+   875→                    </Badge>
+   876→                  )}
+   877→                </div>
+   878→                <div className="flex flex-wrap gap-1 mt-2">
+   879→                  {pack.questions.map((q) => (
+   880→                    <span
+   881→                      key={q.id}
+   882→                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${SKILL_COLORS[q.skill]} border border-current/30`}
+   883→                      title={`${d.reading.skills[q.skill]} · L${q.level}`}
+   884→                    >
+   885→                      {q.skill === "locate" ? "L" : q.skill === "interpret" ? "I" : "E"}
+   886→                      {q.level}
+   887→                    </span>
+   888→                  ))}
+   889→                  {pack.blocks.some((b) => b.type === "table") && <span className="text-[10px] px-1.5 py-0.5 rounded border">▦</span>}
+   890→                  {pack.blocks.some((b) => b.type === "chart") && <span className="text-[10px] px-1.5 py-0.5 rounded border">▮</span>}
+   891→                  {pack.blocks.some((b) => b.type === "list") && <span className="text-[10px] px-1.5 py-0.5 rounded border">☰</span>}
+   892→                  {kinds.has("check") && (
+   893→                    <span className="text-[10px] px-1.5 py-0.5 rounded border border-plum text-plum font-bold">
+   894→                      ЖИ
+   895→                    </span>
+   896→                  )}
+   897→                </div>
+   898→                <div className="flex items-center justify-between mt-2">
+   899→                  <Button
+   900→                    size="sm"
+   901→                    className="btn-hard bg-primary text-primary-foreground font-bold min-h-11"
+   902→                    onClick={(e) => {
+   903→                      e.stopPropagation();
+   904→                      beginPack(pack);
+   905→                    }}
+   906→                  >
+   907→                    <PlayCircle className="h-4 w-4 mr-1" aria-hidden />
+   908→                    {done ? d.reading.continueText : d.reading.startText}
+   909→                  </Button>
+   910→                  <button
+   911→                    className="text-ink-faint hover:text-ink p-1.5 min-h-11 min-w-11"
+   912→                    onClick={(e) => {
+   913→                      e.stopPropagation();
+   914→                      setPaperPack(pack);
+   915→                    }}
+   916→                    aria-label={d.common.print}
+   917→                    title={d.common.print}
+   918→                  >
+   919→                    <FileText className="h-4 w-4" aria-hidden />
+   920→                  </button>
+   921→                  {pack.passport && (
+   922→                    <button
+   923→                      className="text-ink-faint hover:text-ink p-1.5 min-h-11 min-w-11"
+   924→                      onClick={(e) => {
+   925→                        e.stopPropagation();
+   926→                        setPassportFor(pack);
+   927→                      }}
+   928→                      aria-label="passport"
+   929→                    >
+   930→                      <ShieldQuestion className="h-4 w-4" aria-hidden />
+   931→                    </button>
+   932→                  )}
+   933→                </div>
+   934→              </CardContent>
+   935→            </Card>
+   936→          );
+   937→        })}
+   938→      </div>
+   939→
+   940→      {/* offline demo replay entry */}
+   941→      <Card className="border-dashed">
+   942→        <CardContent className="pt-4 flex items-center gap-3">
+   943→          <RotateCcw className="h-5 w-5 text-secondary shrink-0" aria-hidden />
+   944→          <div className="flex-1">
+   945→            <p className="font-bold text-sm">{d.reading.demoOffline}</p>
+   946→            <p className="text-xs text-muted-foreground">{d.reading.demoOfflineBody}</p>
+   947→          </div>
+   948→          <Button
+   949→            variant="outline"
+   950→            size="sm"
+   951→            className="btn-hard bg-card min-h-11"
+   952→            onClick={() => setDemoOffline(true)}
+   953→          >
+   954→            {d.common.demo}
+   955→          </Button>
+   956→        </CardContent>
+   957→      </Card>
+   958→
+   959→      {/* passport dialog */}
+   960→      <Dialog open={!!passportFor} onOpenChange={(o) => !o && setPassportFor(null)}>
+   961→        <DialogContent className="max-w-sm">
+   962→          <DialogHeader>
+   963→            <DialogTitle className="text-base">{passportFor?.title[lang]} — passport</DialogTitle>
+   964→            <DialogDescription>
+   965→              {lang === "kk" ? "Мәтін паспорты: қалай жасалды және қалай тексерілді" : "Паспорт текста: как создан и как проверен"}
+   966→            </DialogDescription>
+   967→          </DialogHeader>
+   968→          {passportFor?.passport && (
+   969→            <div className="text-sm space-y-1.5 font-code text-xs">
+   970→              <p>round: {passportFor.passport.round}</p>
+   971→              <p>method: {passportFor.passport.method}</p>
+   972→              {passportFor.passport.blindSolve && <p>blind-solve: {passportFor.passport.blindSolve}</p>}
+   973→              <p>
+   974→                issues: C{passportFor.passport.issues?.critical ?? 0}/M{passportFor.passport.issues?.major ?? 0}/m
+   975→                {passportFor.passport.issues?.minor ?? 0}
+   976→              </p>
+   977→              <p>proofread: {passportFor.passport.proofread}</p>
+   978→              {passportFor.source?.label && <p>source: {passportFor.source.label[lang]}</p>}
+   979→              {passportFor.passport.note && (
+   980→                <p className="font-sans text-xs">{passportFor.passport.note[lang]}</p>
+   981→              )}
+   982→            </div>
+   983→          )}
+   984→          <p className="text-xs text-muted-foreground border-l-4 border-secondary pl-3">
+   985→            {d.reading.aiNote}
+   986→          </p>
+   987→        </DialogContent>
+   988→      </Dialog>
+   989→
+   990→      {/* resume dialog */}
+   991→      <Dialog open={resumeAsk} onOpenChange={(o) => {
+   992→        if (!o) setResumeDismissed(session?.textId ?? null);
+   993→      }}>
+   994→        <DialogContent className="max-w-sm">
+   995→          <DialogHeader>
+   996→            <DialogTitle>{d.reading.resumeTitle}</DialogTitle>
+   997→            <DialogDescription>{d.reading.resumeBody}</DialogDescription>
+   998→          </DialogHeader>
+   999→          <DialogFooter className="flex-row gap-2">
+  1000→            <Button
+  1001→              className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-11"
+  1002→              onClick={() => {
+  1003→                const pack = PACKS.find((x) => x.id === session?.textId);
+  1004→                if (pack) setActivePack(pack);
+  1005→              }}
+  1006→            >
+  1007→              {d.reading.resumeYes}
+  1008→            </Button>
+  1009→            <Button
+  1010→              variant="outline"
+  1011→              className="btn-hard bg-card flex-1 min-h-11"
+  1012→              onClick={() => {
+  1013→                setResumeDismissed(session?.textId ?? null);
+  1014→                clearSession();
+  1015→              }}
+  1016→            >
+  1017→              {d.reading.resumeNo}
+  1018→            </Button>
+  1019→          </DialogFooter>
+  1020→        </DialogContent>
+  1021→      </Dialog>
+  1022→
+  1023→      <QRShare
+  1024→        d={d}
+  1025→        lang={lang}
+  1026→        open={qrOpen}
+  1027→        onOpenChange={setQrOpen}
+  1028→        tag={profile?.identity ?? ""}
+  1029→        name={profile?.name ?? ""}
+  1030→        grade={profile?.grade ?? 7}
+  1031→        streak={streakDays}
+  1032→        traceTotal={traceTotal}
+  1033→        theta={theta}
+  1034→        attempts={attempts}
+  1035→      />
+  1036→
+  1037→      {/* join class dialog */}
+  1038→      <Dialog open={joinOpen} onOpenChange={setJoinOpen}>
+  1039→        <DialogContent className="max-w-sm">
+  1040→          <DialogHeader>
+  1041→            <DialogTitle>{d.common.joinClass}</DialogTitle>
+  1042→            <DialogDescription>
+  1043→              {lang === "kk"
+  1044→                ? "Мұғалімнен сынып кодын сұра (мысалы: ABC-123). Жауаптарың автоматты синхрондалады."
+  1045→                : "Спроси у учителя код класса (например: ABC-123). Твои ответы синхронизируются автоматически."}
+  1046→            </DialogDescription>
+  1047→          </DialogHeader>
+  1048→          <Input
+  1049→            value={joinCode}
+  1050→            onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 7))}
+  1051→            placeholder={d.common.classPh}
+  1052→            className="bg-card font-code text-lg tracking-widest min-h-12"
+  1053→            aria-label={d.teacher.classCode}
+  1054→          />
+  1055→          <DialogFooter className="flex-row gap-2">
+  1056→            <Button
+  1057→              className="btn-hard bg-primary text-primary-foreground font-bold flex-1 min-h-11"
+  1058→              disabled={!/^[A-Z]{3}-\d{3}$/.test(joinCode)}
+  1059→              onClick={() => {
+  1060→                setClassCode(joinCode);
+  1061→                setJoinOpen(false);
+  1062→              }}
+  1063→            >
+  1064→              {d.common.done}
+  1065→            </Button>
+  1066→            {classCode && (
+  1067→              <Button
+  1068→                variant="outline"
+  1069→                className="btn-hard bg-card min-h-11"
+  1070→                onClick={() => {
+  1071→                  setClassCode(null);
+  1072→                  setJoinOpen(false);
+  1073→                }}
+  1074→              >
+  1075→                {d.common.delete}
+  1076→              </Button>
+  1077→            )}
+  1078→          </DialogFooter>
+  1079→        </DialogContent>
+  1080→      </Dialog>
+  1081→
+  1082→      {/* paper mode — printable student sheet + teacher key */}
+  1083→      {paperPack && (
+  1084→        <PaperMode pack={paperPack} lang={lang} onClose={() => setPaperPack(null)} />
+  1085→      )}
+  1086→    </div>
+  1087→  );
+  1088→}
+  1089→

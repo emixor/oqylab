@@ -101,4 +101,11 @@ export const PROOF_STRINGS: Record<Lang, Record<string, string>> = {
     print: "Распечатать",
     close: "Закрыть",
   },
+  en: {
+    title: "Proof card",
+    subtitle: "the card is built only from your evidence",
+    empty: "no evidence yet",
+    print: "Print",
+    close: "Close",
+  },
 };

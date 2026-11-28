@@ -11,7 +11,7 @@
 // ============================================================
 
 import { useEffect, useMemo, useState } from "react";
-import type { Lang, Pack, Question } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Lang, type Pack, type Question } from "@/lib/oqylab/schema";
 import { shuffleDeterministic } from "@/lib/oqylab/engine";
 import { t } from "@/lib/oqylab/i18n";
 import QRCode from "qrcode";
@@ -56,7 +56,7 @@ function buildPaperQuestions(pack: Pack, lang: Lang): PaperQuestion[] {
       q,
       letters: arr.map((o, i) => ({
         letter: String.fromCharCode(65 + i),
-        text: o.text[lang],
+        text: pickBi(o.text, lang),
         correct: o.id === q.correct,
       })),
       evidenceHint: "",
@@ -105,9 +105,9 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
     const lines: Array<{ id: string; text: string }> = [];
     for (const b of pack.blocks) {
       if (b.type === "prose") {
-        for (const s of b.sentences) lines.push({ id: s.sid, text: s.text[lang] });
+        for (const s of b.sentences) lines.push({ id: s.sid, text: pickBi(s.text, lang) });
       } else if (b.type === "table") {
-        lines.push({ id: b.id, text: `— ${b.title[lang]} —` });
+        lines.push({ id: b.id, text: `— ${pickBi(b.title, lang)} —` });
         b.rows.forEach((r, ri) => {
           lines.push({
             id: r.rid,
@@ -115,7 +115,7 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
           });
         });
       } else if (b.type === "list") {
-        lines.push({ id: b.id, text: `— ${b.title[lang]} —` });
+        lines.push({ id: b.id, text: `— ${pickBi(b.title, lang)} —` });
         b.items.forEach((it, i) => lines.push({ id: it.iid, text: `${i + 1}. ${it.text[lang]}` }));
       } else {
         lines.push({
@@ -145,9 +145,9 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
         {/* student sheet */}
         <div className="print-page bg-card border-2 border-ink rounded-lg p-6 space-y-4">
           <div className="flex justify-between text-sm border-b-2 border-ink pb-2">
-            <span>{lang === "kk" ? "Сынып: ________" : "Класс: ________"}</span>
-            <span>{lang === "kk" ? "Күні: ________" : "Дата: ________"}</span>
-            <span>{lang === "kk" ? "Аты-жөні: ________" : "Фамилия, имя: ________"}</span>
+            <span>{tri(lang, "Сынып: ________", "Класс: ________", "Class: ________")}</span>
+            <span>{tri(lang, "Күні: ________", "Дата: ________", "Date: ________")}</span>
+            <span>{tri(lang, "Аты-жөні: ________", "Фамилия, имя: ________", "Full name: ________")}</span>
           </div>
 
           {/* v2.1 — QR pseudonym: anonymous sheet code, scannable by the teacher phone */}
@@ -155,19 +155,17 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
             <div className="text-right text-xs text-ink-soft">
               <p className="font-bold flex items-center gap-1 justify-end">
                 <QrCode className="h-4 w-4" aria-hidden />
-                {lang === "kk" ? "Бүркеншік код (QR)" : "Псевдоним (QR)"}
+                {tri(lang, "Бүркеншік код (QR)", "Псевдоним (QR)", "Pseudonym (QR)")}
               </p>
               <p>
-                {lang === "kk"
-                  ? "Атың парақта ғана — QR серверге аты жібермейді."
-                  : "Имя только на листе — QR не отправляет имя на сервер."}
+                {tri(lang, "Атың парақта ғана — QR серверге аты жібермейді.", "Имя только на листе — QR не отправляет имя на сервер.", "Your name stays on the sheet — the QR never sends the name to a server.")}
               </p>
               <p className="mt-1 flex items-center gap-1 justify-end no-print">
-                {lang === "kk" ? "Парақ №:" : "Лист №:"}
+                {tri(lang, "Парақ №:", "Лист №:", "Sheet No:")}
                 <button
                   className="h-8 w-8 rounded-md border-2 border-ink bg-card btn-hard font-code"
                   onClick={() => setSheetNo(Math.max(1, sheetNo - 1))}
-                  aria-label={lang === "kk" ? "Алдыңғы парақ нөмірі" : "Предыдущий номер листа"}
+                  aria-label={tri(lang, "Алдыңғы парақ нөмірі", "Предыдущий номер листа", "Previous sheet number")}
                 >
                   −
                 </button>
@@ -175,7 +173,7 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
                 <button
                   className="h-8 w-8 rounded-md border-2 border-ink bg-card btn-hard font-code"
                   onClick={() => setSheetNo(Math.min(40, sheetNo + 1))}
-                  aria-label={lang === "kk" ? "Келесі парақ нөмірі" : "Следующий номер листа"}
+                  aria-label={tri(lang, "Келесі парақ нөмірі", "Следующий номер листа", "Next sheet number")}
                 >
                   +
                 </button>
@@ -184,7 +182,7 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
-                alt={lang === "kk" ? "Парақтың QR коды" : "QR-код листа"}
+                alt={tri(lang, "Парақтың QR коды", "QR-код листа", "QR code of the sheet")}
                 className="w-24 h-24 border-2 border-ink rounded-md bg-white p-1"
               />
             ) : (
@@ -192,20 +190,20 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
             )}
           </div>
 
-          <h2 className="font-bold text-xl text-center">{pack.title[lang]}</h2>
+          <h2 className="font-bold text-xl text-center">{pickBi(pack.title, lang)}</h2>
 
           <div className="text-sm bg-paper-deep/60 rounded-md p-3 space-y-1">
             <p className="font-bold">
-              {lang === "kk" ? "Үш қадам (мысалдың реті):" : "Три шага (порядок выполнения):"}
+              {tri(lang, "Үш қадам (мысалдың реті):", "Три шага (порядок выполнения):", "Three steps (order of tasks):")}
             </p>
             <p>
-              1. {lang === "kk" ? "Мәтінді оқы. Дәлел — сұраққа жауап беретін сөйлем(дер)дің нөмірін жаз." : "Прочитай текст. Запиши номер(а) предложения-доказательства, отвечающего на вопрос."}
+              1. {tri(lang, "Мәтінді оқы. Дәлел — сұраққа жауап беретін сөйлем(дер)дің нөмірін жаз.", "Прочитай текст. Запиши номер(а) предложения-доказательства, отвечающего на вопрос.", "Read the text. Write the number(s) of the sentence(s) that prove the answer.")}
             </p>
             <p>
-              2. {lang === "kk" ? "Жауап таңда (әріп)." : "Выбери ответ (буква)."}
+              2. {tri(lang, "Жауап таңда (әріп).", "Выбери ответ (буква).", "Choose the answer (letter).")}
             </p>
             <p>
-              3. {lang === "kk" ? "Себебін көрсет — неге сол жауап." : "Укажи причину — почему этот ответ."}
+              3. {tri(lang, "Себебін көрсет — неге сол жауап.", "Укажи причину — почему этот ответ.", "Give the reason — why this answer.")}
             </p>
           </div>
 
@@ -223,10 +221,10 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
             {paper.map((pq, i) => (
               <div key={pq.q.id} className="border-t border-dashed border-ink pt-3">
                 <p className="font-semibold">
-                  {i + 1}. {pq.q.prompt[lang]}
+                  {i + 1}. {pickBi(pq.q.prompt, lang)}
                   {pq.q.kind === "check" && pq.q.aiClaim && (
                     <span className="block text-sm mt-1 border-l-4 border-plum pl-2">
-                      ЖИ/ИИ: {pq.q.aiClaim[lang]}
+                      AI: {pickBi(pq.q.aiClaim, lang)}
                     </span>
                   )}
                 </p>
@@ -241,18 +239,18 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
                 )}
                 {pq.q.kind === "numeric" && (
                   <p className="text-sm mt-1">
-                    {lang === "kk" ? "Жауабы (сан): ____________" : "Ответ (число): ____________"}
+                    {tri(lang, "Жауабы (сан): ____________", "Ответ (число): ____________", "Answer (number): ____________")}
                   </p>
                 )}
                 <div className="font-code text-sm mt-1.5 flex gap-6">
                   <span>
-                    {lang === "kk" ? "Жауап (әріп): ____" : "Ответ (буква): ____"}
+                    {tri(lang, "Жауап (әріп): ____", "Ответ (буква): ____", "Answer (letter): ____")}
                   </span>
                   <span>
-                    {lang === "kk" ? "Дәлел №: ____" : "Доказательство №: ____"}
+                    {tri(lang, "Дәлел №: ____", "Доказательство №: ____", "Evidence No: ____")}
                   </span>
                   {pq.q.reason && (
-                    <span>{lang === "kk" ? "Себеп: ____" : "Причина: ____"}</span>
+                    <span>{tri(lang, "Себеп: ____", "Причина: ____", "Reason: ____")}</span>
                   )}
                 </div>
               </div>
@@ -264,7 +262,7 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
         <div className="print-page bg-card border-2 border-dashed border-ink rounded-lg p-6 space-y-3">
           <h2 className="font-bold text-lg flex items-center gap-2">
             <KeyRound className="h-5 w-5" aria-hidden />
-            {lang === "kk" ? "МҰҒАЛІМ КІЛТІ" : "КЛЮЧ УЧИТЕЛЯ"} — {pack.title[lang]}
+            {tri(lang, "МҰҒАЛІМ КІЛТІ", "КЛЮЧ УЧИТЕЛЯ", "TEACHER KEY")} — {pickBi(pack.title, lang)}
           </h2>
           <div className="text-sm space-y-1 font-code">
             {paper.map((pq, i) => {
@@ -273,17 +271,18 @@ export function PaperMode({ pack, lang, onClose }: { pack: Pack; lang: Lang; onC
               const reasonCorrect = pq.q.reason?.correct ?? "—";
               return (
                 <p key={pq.q.id}>
-                  {i + 1}. {lang === "kk" ? "жауап" : "ответ"}: {pq.letters.length ? correctLetter : pq.q.numeric ? `${pq.q.numeric.value} (±${pq.q.numeric.tolerance})` : "—"} ·{" "}
-                  {lang === "kk" ? "дәлел" : "доказательство"}: {evidence}
-                  {pq.q.reason && ` · ${lang === "kk" ? "себеп" : "причина"}: ${reasonCorrect}`}
+                  {i + 1}. {tri(lang, "жауап", "ответ", "answer")}: {pq.letters.length ? correctLetter : pq.q.numeric ? `${pq.q.numeric.value} (±${pq.q.numeric.tolerance})` : "—"} ·{" "}
+                  {tri(lang, "дәлел", "доказательство", "evidence")}: {evidence}
+                  {pq.q.reason && ` · ${tri(lang, "себеп", "причина", "reason")}: ${reasonCorrect}`}
                 </p>
               );
             })}
           </div>
           <p className="text-xs text-muted-foreground">
-            {lang === "kk"
-              ? "Кіліт блоктарда теңгерілген (A–D әр блокта 1 рет). Оқушы парағын басып шығарғанда бұл бет бөлек жарылады."
-              : "Ключ сбалансирован по блокам (A–D по одному в каждом блоке). При печати листа ученика эта страница выходит отдельно."}
+            {tri(lang,
+              "Кіліт блоктарда теңгерілген (A–D әр блокта 1 рет). Оқушы парағын басып шығарғанда бұл бет бөлек жарылады.",
+              "Ключ сбалансирован по блокам (A–D по одному в каждом блоке). При печати листа ученика эта страница выходит отдельно.",
+              "The key is balanced across blocks (A–D once per block). When printing the student sheet, this page comes out separately.")}
           </p>
         </div>
       </div>

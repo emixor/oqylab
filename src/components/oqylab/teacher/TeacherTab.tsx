@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useOqyLab, type AttemptRec } from "@/lib/oqylab/store";
 import { t, TRAP_NAMES } from "@/lib/oqylab/i18n";
-import type { Lang, Skill, Trap } from "@/lib/oqylab/schema";
+import { tri, type Lang, type Skill, type Trap } from "@/lib/oqylab/schema";
 import { PACKS, REGULAR_PACKS, packById } from "@/data/packs";
 import {
   SKILL_KEYS,
@@ -23,7 +23,7 @@ import {
   type AttemptLite,
 } from "@/lib/oqylab/engine";
 import { generateDemoClass, type DemoLearner } from "@/lib/oqylab/demo";
-import { trapCard } from "@/lib/oqylab/traps";
+import { trapCard, trapPlan} from "@/lib/oqylab/traps";
 import { downloadCsv } from "@/lib/oqylab/csv";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -265,17 +265,17 @@ export function TeacherTab() {
   const exportCsv = () => {
     const rows: Array<Array<string | number | null>> = [
       [
-        lang === "kk" ? "Оқушы" : "Ученик",
+        tri(lang, "Оқушы", "Ученик", "Student"),
         "Код",
-        lang === "kk" ? "Сынып" : "Класс",
-        `${lang === "kk" ? "Іздеу" : "Поиск"} %`,
-        `${lang === "kk" ? "Түсіну" : "Понимание"} %`,
-        `${lang === "kk" ? "Бағалау" : "Оценка"} %`,
-        lang === "kk" ? "Жауаптар" : "Ответов",
+        tri(lang, "Сынып", "Класс", "Grade"),
+        `${tri(lang, "Іздеу", "Поиск", "Finding information")} %`,
+        `${tri(lang, "Түсіну", "Понимание", "Making sense")} %`,
+        `${tri(lang, "Бағалау", "Оценка", "Evaluating")} %`,
+        tri(lang, "Жауаптар", "Ответов", "Answers"),
         d.teacher.guessedCol + " %",
-        lang === "kk" ? "Сенімді қате" : "Уверенных ошибок",
-        lang === "kk" ? "Топ тұзақ" : "Топ ловушка",
-        lang === "kk" ? "Дереккөз" : "Источник",
+        tri(lang, "Сенімді қате", "Уверенных ошибок", "Confident errors"),
+        tri(lang, "Топ тұзақ", "Топ ловушка", "Top trap"),
+        tri(lang, "Дереккөз", "Источник", "Source"),
       ],
       ...learners.map((l) => {
         const avgs = SKILL_KEYS.map((s) => skillAvg(l.attempts, s));
@@ -370,7 +370,7 @@ export function TeacherTab() {
                     {attempt.textId}/{attempt.questionId}
                   </span>
                   <Badge variant="outline" className="border-coral text-coral ml-auto">
-                    {lang === "kk" ? "сенімді × қате" : "уверен × неверно"}
+                    {tri(lang, "сенімді × қате", "уверен × неверно", "confident × wrong")}
                   </Badge>
                 </div>
               ))}
@@ -550,15 +550,15 @@ export function TeacherTab() {
                 {d.teacher.whatTomorrowPlan} (1+3+3+3)
               </p>
               <p className="text-sm">
-                {trapCard(topTrap.trap)?.lessonPlan[lang].intro}
+                {trapPlan(topTrap.trap, lang).intro}
               </p>
               <ol className="list-decimal pl-5 mt-1 space-y-0.5">
-                {trapCard(topTrap.trap)?.lessonPlan[lang].steps.map((s, i) => (
+                {trapPlan(topTrap.trap, lang).steps.map((s, i) => (
                   <li key={i} className="text-sm">{s}</li>
                 ))}
               </ol>
               <p className="text-sm mt-1 font-semibold">
-                {trapCard(topTrap.trap)?.lessonPlan[lang].close}
+                {trapPlan(topTrap.trap, lang).close}
               </p>
             </div>
             {miniSheet && (
@@ -615,12 +615,15 @@ export function TeacherTab() {
                 </ol>
               )}
               <p className="text-xs text-muted-foreground">
-                {lang === "kk"
-                  ? "Тапсырма: дұрыс әріпті және дәлел сөйлемінің нөмірін жаз."
-                  : "Задание: запиши верную букву и номер предложения-доказательства."}
+                {tri(
+                  lang,
+                  "Тапсырма: дұрыс әріпті және дәлел сөйлемінің нөмірін жаз.",
+                  "Задание: запиши верную букву и номер предложения-доказательства.",
+                  "Task: write the correct letter and the number of the evidence sentence."
+                )}
               </p>
               <div className="font-code text-xs border-t border-dashed border-ink pt-2 mt-2">
-                {lang === "kk" ? "Жауап:" : "Ответ:"} ____ {lang === "kk" ? "Дәлел:" : "Доказательство:"} № ____
+                {tri(lang, "Жауап:", "Ответ:", "Answer:")} ____ {tri(lang, "Дәлел:", "Доказательство:", "Evidence:")} № ____
               </div>
             </div>
           )}

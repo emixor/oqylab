@@ -1,3 +1,4 @@
+import { pickBi } from "./schema";
 import type { Lang, Pack } from "./schema";
 
 // ============================================================
@@ -19,6 +20,23 @@ export type SmartLevel = 1 | 2 | 3; // basic / standard / advanced
 const CONNECTORS: Record<Lang, string[]> = {
   kk: [" және ", " сондықтан ", " себебі ", " бірақ "],
   ru: [" и ", " поэтому ", " потому что ", " но "],
+  en: [
+    " and ",
+    " but ",
+    " so ",
+    " because ",
+    " therefore ",
+    " however ",
+    " although ",
+    " thus ",
+    " for example ",
+    " in addition ",
+    " on the other hand ",
+    " meanwhile ",
+    " that is why ",
+    " first ",
+    " finally ",
+  ],
 };
 
 function simplifyBasic(text: string, lang: Lang): string {
@@ -103,7 +121,7 @@ export function smartPackText(
         blockId: b.id,
         sentences: b.sentences.map((s) => ({
           sid: s.sid,
-          text: simplifySentence(s.text[lang], lang, level),
+          text: simplifySentence(pickBi(s.text, lang), lang, level),
         })),
       };
     }
@@ -127,5 +145,12 @@ export const SMART_STRINGS: Record<Lang, Record<string, string>> = {
     standard: "Обычный",
     advanced: "Полный",
     note: "легкий режим — короткие предложения, факты не меняются",
+  },
+  en: {
+    title: "Reading mode",
+    basic: "Easy",
+    standard: "Standard",
+    advanced: "Full",
+    note: "easy mode — short sentences, the facts never change",
   },
 };

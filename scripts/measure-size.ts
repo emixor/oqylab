@@ -12,7 +12,7 @@ import { gzipSync } from "zlib";
 import * as fs from "fs";
 import * as path from "path";
 
-const APP_VERSION = "2.1.0"; // keep in sync with src/lib/oqylab/version.ts
+const APP_VERSION = "2.2.0"; // keep in sync with src/lib/oqylab/version.ts
 
 function walk(dir: string, exts: string[]): string[] {
   const out: string[] = [];

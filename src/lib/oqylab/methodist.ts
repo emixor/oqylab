@@ -66,4 +66,13 @@ export const METHODIST_STRINGS: Record<Lang, Record<string, string>> = {
     empty: "очередь пуста",
     rule: "без принятия человеком — печать запрещена",
   },
+  en: {
+    title: "Methodologist desk",
+    subtitle: "human in the loop: AI drafts — the methodologist approves",
+    pending: "pending",
+    approved: "approved by the methodologist",
+    queue: "queue",
+    empty: "queue is empty",
+    rule: "without human approval — printing is blocked",
+  },
 };

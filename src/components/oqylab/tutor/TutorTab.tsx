@@ -1,23 +1,24 @@
 "use client";
 
 // ============================================================
-// TutorTab — Socratic AI reading coach (grades 7-9).
-// POST /api/oqylab/tutor {messages (last 6), lang} — 5s timeout,
-// zod shape check. The tutor NEVER reveals answers (enforced
-// server-side); here we add an offline bank of guiding questions.
-// 6-turn cap → capMsg + disabled input. Offline → offlineMsg as a
-// system bubble + a deterministic bank reply tagged bankReply.
-// NO names are sent: only the message contents.
+// TutorTab (v2.2) — TWO modes, one tab:
+//   • Coach — the classic leak-free Socratic coach (W6), exactly
+//     as before: 6-turn cap, phase-aware leak rules, offline bank.
+//   • Agent — the new agentic tutor: tools, web search, MCP,
+//     connectors, skills and full app control (AgentPanel).
+// The Órleu Hack coach behaviour is preserved 1:1 in CoachPanel.
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { useOqyLab } from "@/lib/oqylab/store";
+import { useUiStore } from "@/lib/oqylab/uistore";
 import { t } from "@/lib/oqylab/i18n";
 import type { Lang } from "@/lib/oqylab/schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { useOnline } from "../shared/useOfflineReady";
-import { Brain, Loader2, RotateCcw, Send } from "lucide-react";
+import { AgentPanel } from "./AgentPanel";
+import { Bot, Brain, Loader2, RotateCcw, Send, Wrench } from "lucide-react";
 
 type TutorPhase = "retry" | "prove" | "done";
 
@@ -53,6 +54,14 @@ const LOCAL_BANK: Record<Lang, string[]> = {
     "Через какое предложение ты пришёл к своему ответу? Найди и прочитай его.",
     "Прочитай одно предложение дважды: что заметил в первый раз, а что во второй?",
     "Если убрать это предложение — что пропадёт из текста?",
+  ],
+  en: [
+    "Re-read the text slowly: which sentence hides the answer? Name its number.",
+    "Good thought! Now continue with “therefore…” and give your evidence.",
+    "Can you tell a fact from an opinion? Which sentence is a fact?",
+    "Which sentence led you to your answer? Find it and read it aloud.",
+    "Read one sentence twice: what did you notice the first time, and the second?",
+    "If we removed this sentence — what would the text lose?",
   ],
 };
 
@@ -90,22 +99,19 @@ async function apiPost<T>(
   }
 }
 
-// ---------- component ----------
+// ---------- coach panel (the Órleu behaviour, unchanged) ----------
 
-export function TutorTab() {
-  const profile = useOqyLab((s) => s.profile);
-  const lang: Lang = profile?.lang ?? "kk";
+function CoachPanel({ lang }: { lang: Lang }) {
   const d = t(lang);
   const online = useOnline();
+  const phase = useUiStore((s) => s.tutorPhase);
+  const setPhase = useUiStore((s) => s.setTutorPhase);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [phase, setPhase] = useState<TutorPhase>("retry");
   const bottom = useRef<HTMLDivElement | null>(null);
 
-  // The intro bubble is DERIVED (always in the current language),
-  // never stored — so a language switch re-renders it for free.
   const intro: ChatMsg = {
     id: "intro",
     role: "assistant",
@@ -180,11 +186,8 @@ export function TutorTab() {
   };
 
   return (
-    <div className="space-y-4 pb-8">
-      <div className="pt-2 flex items-center gap-3">
-        <h2 className="font-bold text-2xl flex items-center gap-2 flex-1">
-          <Brain className="h-6 w-6 text-primary" aria-hidden /> {d.tutor.title}
-        </h2>
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
         <span className="font-code text-sm text-ink-soft" aria-live="polite">
           {Math.min(userTurns, MAX_TURNS)}/{MAX_TURNS}
         </span>
@@ -319,6 +322,59 @@ export function TutorTab() {
           <span className="hidden sm:inline">{d.tutor.send}</span>
         </button>
       </div>
+    </div>
+  );
+}
+
+// ---------- the tab: mode switch + panels ----------
+
+export function TutorTab() {
+  const profile = useOqyLab((s) => s.profile);
+  const lang: Lang = profile?.lang ?? "kk";
+  const d = t(lang);
+  // mode persists in the UI store so the agent chat survives navigation
+  const mode = useUiStore((s) => s.tutorMode);
+  const setMode = useUiStore((s) => s.setTutorMode);
+
+  return (
+    <div className="space-y-4 pb-8">
+      <div className="pt-2 flex items-center gap-3 flex-wrap">
+        <h2 className="font-bold text-2xl flex items-center gap-2 flex-1 min-w-[200px]">
+          <Brain className="h-6 w-6 text-primary" aria-hidden /> {d.tutor.title}
+        </h2>
+        {/* mode switch: classic Socratic coach ⇄ agentic tutor */}
+        <div
+          className="flex rounded-lg border-2 border-ink overflow-hidden btn-hard"
+          role="tablist"
+          aria-label={d.tutor.title}
+        >
+          <button
+            role="tab"
+            aria-selected={mode === "coach"}
+            onClick={() => setMode("coach")}
+            className={`px-3.5 py-2.5 min-h-11 text-sm font-semibold inline-flex items-center gap-1.5 ${
+              mode === "coach" ? "bg-secondary text-secondary-foreground" : "bg-card text-ink-soft"
+            }`}
+          >
+            <Brain className="h-4 w-4" aria-hidden />
+            <span className="hidden xs:inline sm:inline">{d.agent.modeCoach}</span>
+          </button>
+          <button
+            role="tab"
+            aria-selected={mode === "agent"}
+            onClick={() => setMode("agent")}
+            className={`px-3.5 py-2.5 min-h-11 text-sm font-semibold inline-flex items-center gap-1.5 ${
+              mode === "agent" ? "bg-secondary text-secondary-foreground" : "bg-card text-ink-soft"
+            }`}
+          >
+            <Wrench className="h-4 w-4" aria-hidden />
+            {d.agent.modeAgent}
+            <Bot className="h-3.5 w-3.5 text-primary" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      {mode === "coach" ? <CoachPanel lang={lang} /> : <AgentPanel lang={lang} />}
     </div>
   );
 }

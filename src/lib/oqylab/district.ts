@@ -35,8 +35,9 @@ export const DISTRICT_SCHOOLS: DistrictSchool[] = [
     name: {
       kk: "QCS үлгісіндегі қалалық мектеп (Астана)",
       ru: "Городская школа по образцу QCS (Астана)",
+      en: "City school on the QCS model (Astana)",
     },
-    profile: { kk: "қала · үлгілік сыныптар", ru: "город · образцовые классы" },
+    profile: { kk: "қала · үлгілік сыныптар", ru: "город · образцовые классы", en: "city · model classes" },
     students: 96,
     skills: {
       locate: { belowL2: 18, l2to4: 60, above4: 22 },
@@ -50,10 +51,12 @@ export const DISTRICT_SCHOOLS: DistrictSchool[] = [
     name: {
       kk: "Астанадағы толық сынып мектебі (47 оқушы)",
       ru: "Переполненная школа Астаны (47 учеников)",
+      en: "Overcrowded school in Astana (47 students)",
     },
     profile: {
       kk: "қала · толық сыныптар",
       ru: "город · переполненные классы",
+      en: "city · overcrowded classes",
     },
     students: 846,
     skills: {
@@ -68,10 +71,12 @@ export const DISTRICT_SCHOOLS: DistrictSchool[] = [
     name: {
       kk: "Коргалжын ауылдық мектебі (Ақмола)",
       ru: "Коргалжинская сельская школа (Акмола)",
+      en: "Korgalzhyn village school (Akmola)",
     },
     profile: {
       kk: "ауыл · Коргалжын ауданы",
       ru: "село · Коргалжинский район",
+      en: "village · Korgalzhyn district",
     },
     students: 61,
     skills: {
@@ -197,6 +202,7 @@ export function twinReport(twins: TwinDelta[]): {
     caution: {
       kk: "n кіші — бұл сигнал, дәлел емес",
       ru: "n мал — это сигнал, не доказательство",
+      en: "n is small — this is a signal, not proof",
     },
   };
 }
@@ -237,5 +243,22 @@ export const DISTRICT_STRINGS: Record<Lang, Record<string, string>> = {
     gapClosed: "разрыв сократился",
     caution: "n мал — это сигнал, не доказательство",
     students: "учеников",
+  },
+  en: {
+    title: "District overview",
+    subtitle: "anonymized: schools and skills, not children",
+    demo: "demo data",
+    belowL2: "below level 2",
+    l2to4: "levels 2–4",
+    above4: "above level 4",
+    northStar: "share of children who have moved up to level 2+",
+    twin: "Twin classes",
+    entry: "entry",
+    exit: "exit",
+    delta: "growth",
+    weeks: "4 weeks",
+    gapClosed: "the gap narrowed",
+    caution: "n is small — this is a signal, not proof",
+    students: "students",
   },
 };

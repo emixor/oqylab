@@ -6,11 +6,30 @@ import { z } from "zod";
 // Referential integrity is enforced by superRefine (adiadffrvvcv pattern).
 // ============================================================
 
-export const LANGS = ["kk", "ru"] as const;
+export const LANGS = ["kk", "ru", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 
-export const BI = z.object({ kk: z.string().min(1), ru: z.string().min(1) });
+// Bilingual content field: kk/ru required, en optional (added for WAICY 2026;
+// pack EN strings are machine-translated and merged in src/data/packs/index.ts).
+export const BI = z.object({
+  kk: z.string().min(1),
+  ru: z.string().min(1),
+  en: z.string().optional(),
+});
 export type Bi = z.infer<typeof BI>;
+
+// Safe accessor for a Bi field in any language: en falls back to ru, then kk.
+// Use this everywhere a Bi field is rendered for a possibly-en Lang.
+export function pickBi(bi: Bi | undefined, lang: Lang): string {
+  if (!bi) return "";
+  return bi[lang] ?? bi.ru ?? bi.kk;
+}
+
+// Three-way inline chooser for kk/ru/en UI strings written as ternaries.
+// `en` is optional: when omitted, English falls back to the ru string.
+export function tri(lang: Lang, kk: string, ru: string, en?: string): string {
+  return lang === "kk" ? kk : lang === "ru" ? ru : en ?? ru;
+}
 
 export const SKILLS = ["locate", "interpret", "evaluate"] as const;
 export type Skill = (typeof SKILLS)[number];

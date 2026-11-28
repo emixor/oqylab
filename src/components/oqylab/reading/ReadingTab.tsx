@@ -12,11 +12,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang, Outcome, Pack, Skill } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Lang, type Outcome, type Pack, type Skill } from "@/lib/oqylab/schema";
 import { PACKS, REGULAR_PACKS, DIAGNOSTIC_BEFORE, DIAGNOSTIC_AFTER, recommendPack } from "@/data/packs";
 import { SKILL_KEYS, trapFalls, skillAggregates, isLazySelection } from "@/lib/oqylab/engine";
 import { TRAP_NAMES } from "@/lib/oqylab/i18n";
-import { trapCard } from "@/lib/oqylab/traps";
+import { trapCard, trapTip} from "@/lib/oqylab/traps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -44,6 +44,7 @@ import { TextReader, ReadAloud } from "./TextReader";
 import { SMART_STRINGS } from "@/lib/oqylab/smartread";
 import { GLOSSARY_STRINGS } from "@/lib/oqylab/glossary";
 import { useOqyX } from "@/lib/oqylab/xstore";
+import { useUiStore } from "@/lib/oqylab/uistore";
 import { buildProofCard, PROOF_STRINGS } from "@/lib/oqylab/proofcard";
 import { QuestionRunner, type QDoneResult } from "./QuestionRunner";
 import { QRShare } from "../shared/QRShare";
@@ -205,6 +206,25 @@ export function ReadingTab() {
     startSession(pack.id, pack.questions[0].id, diagnostic ? { diagnostic } : undefined);
   };
 
+  // v2.2 — agent-driven deep actions (UI store):
+  //   open_text → begin the requested reading text
+  //   start_offline_demo → replay the offline demo
+  const openTextRequest = useUiStore((s) => s.openTextRequest);
+  const consumeOpenText = useUiStore((s) => s.consumeOpenText);
+  const offlineDemoTick = useUiStore((s) => s.offlineDemoTick);
+  useEffect(() => {
+    if (!openTextRequest) return;
+    const pack = [...classPacks, ...PACKS].find((p) => p.id === openTextRequest.textId);
+    if (pack) {
+      beginPack(pack);
+    }
+    consumeOpenText();
+  }, [openTextRequest]);
+  useEffect(() => {
+    if (offlineDemoTick === 0) return;
+    setDemoOffline(true);
+  }, [offlineDemoTick]);
+
   const onRunnerDone = (r: QDoneResult) => {
     if (!activePack || !session) return;
     const q = activePack.questions.find((x) => x.id === session.questionId);
@@ -255,7 +275,7 @@ export function ReadingTab() {
           total: Math.round(total * 10) / 10,
         });
       } else {
-        logReading(activePack.title[lang], 10);
+        logReading(pickBi(activePack.title, lang), 10);
       }
       setResult({
         packId: activePack.id,
@@ -401,7 +421,7 @@ export function ReadingTab() {
                   <p className="font-bold text-sm text-coral">
                     {TRAP_NAMES[trap]?.[lang]} <span className="font-code">×{n}</span>
                   </p>
-                  <p className="text-sm mt-1">{trapCard(trap)?.tip[lang]}</p>
+                  <p className="text-sm mt-1">{trapTip(trap, lang)}</p>
                 </div>
               ))}
             </CardContent>
@@ -795,11 +815,7 @@ export function ReadingTab() {
               <Sparkles className="h-3.5 w-3.5" aria-hidden /> {d.reading.whyThis}
             </p>
             <p className="text-sm">
-              {lang === "kk" ? (
-                <>«{d.reading.skills[rec.weakest.skill as Skill]}» — {d.teacher.kpi.toLowerCase()} {Math.round(rec.weakest.avg * 100)}% · {rec.pack.title.kk}: {rec.why.n} {lang === "kk" ? "сұрақ" : "вопросов"} · {rec.why.skipped} {lang === "kk" ? "мәтін қалды" : "текстов доступно"}</>
-              ) : (
-                <>«{d.reading.skills[rec.weakest.skill as Skill]}» — средний результат {Math.round(rec.weakest.avg * 100)}% · {rec.pack.title.ru}: {rec.why.n} вопросов · {rec.why.skipped} текстов доступно</>
-              )}
+              <>«{d.reading.skills[rec.weakest.skill as Skill]}» — {tri(lang, d.teacher.kpi.toLowerCase(), "средний результат", "average result")} {Math.round(rec.weakest.avg * 100)}% · {pickBi(rec.pack.title, lang)}: {rec.why.n} {tri(lang, "сұрақ", "вопросов", "questions")} · {rec.why.skipped} {tri(lang, "мәтін қалды", "текстов доступно", "texts available")}</>
             </p>
             <Button
               className="btn-hard bg-secondary text-secondary-foreground font-bold mt-2 min-h-11"
@@ -891,7 +907,7 @@ export function ReadingTab() {
                   {pack.blocks.some((b) => b.type === "list") && <span className="text-[10px] px-1.5 py-0.5 rounded border">☰</span>}
                   {kinds.has("check") && (
                     <span className="text-[10px] px-1.5 py-0.5 rounded border border-plum text-plum font-bold">
-                      ЖИ
+                      {tri(lang, "ЖИ", "ИИ", "AI")}
                     </span>
                   )}
                 </div>
@@ -962,7 +978,7 @@ export function ReadingTab() {
           <DialogHeader>
             <DialogTitle className="text-base">{passportFor?.title[lang]} — passport</DialogTitle>
             <DialogDescription>
-              {lang === "kk" ? "Мәтін паспорты: қалай жасалды және қалай тексерілді" : "Паспорт текста: как создан и как проверен"}
+              {tri(lang, "Мәтін паспорты: қалай жасалды және қалай тексерілді", "Паспорт текста: как создан и как проверен", "Text passport: how it was created and verified")}
             </DialogDescription>
           </DialogHeader>
           {passportFor?.passport && (
@@ -1040,9 +1056,12 @@ export function ReadingTab() {
           <DialogHeader>
             <DialogTitle>{d.common.joinClass}</DialogTitle>
             <DialogDescription>
-              {lang === "kk"
-                ? "Мұғалімнен сынып кодын сұра (мысалы: ABC-123). Жауаптарың автоматты синхрондалады."
-                : "Спроси у учителя код класса (например: ABC-123). Твои ответы синхронизируются автоматически."}
+              {tri(
+                lang,
+                "Мұғалімнен сынып кодын сұра (мысалы: ABC-123). Жауаптарың автоматты синхрондалады.",
+                "Спроси у учителя код класса (например: ABC-123). Твои ответы синхронизируются автоматически.",
+                "Ask your teacher for the class code (e.g. ABC-123). Your answers sync automatically."
+              )}
             </DialogDescription>
           </DialogHeader>
           <Input

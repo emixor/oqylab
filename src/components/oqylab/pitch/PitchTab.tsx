@@ -15,10 +15,10 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import QRCode from "qrcode";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t, TRAP_NAMES } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { SKILL_KEYS } from "@/lib/oqylab/engine";
 import { generateDemoClass } from "@/lib/oqylab/demo";
-import { trapCard } from "@/lib/oqylab/traps";
+import { trapCard, trapPlan, trapTip} from "@/lib/oqylab/traps";
 import { POLICY_LABELS } from "@/lib/oqylab/sim";
 import { APP_VERSION } from "@/lib/oqylab/version";
 import simData from "@/data/sim.json";
@@ -62,36 +62,41 @@ class DemoBoundary extends Component<
 
 // ---------- fact cards (slide 2) with inline source labels ----------
 
-const FACTS: Array<{ value: string; kk: string; ru: string; source: string }> = [
+const FACTS: Array<{ value: string; kk: string; ru: string; en: string; source: string }> = [
   {
     value: "36%",
     kk: "15 жастағылардың небәрі 36%-ы PISA-2025 оқу сауаттылығының базалық деңгейіне жетеді",
     ru: "Лишь 36% 15-летних достигают базового уровня читательской грамотности PISA-2025",
+    en: "Only 36% of 15-year-olds reach the baseline reading level in PISA-2025",
     source: "OECD PISA-2025 (KZ)",
-  },
-  {
-    value: "69%",
-    kk: "OECD орташа көрсеткіші — 69%: алшақтық екі есеге жуық",
-    ru: "Средний показатель ОЭСР — 69%: разрыв почти вдвое",
-    source: "OECD PISA-2025",
   },
   {
     value: "44%",
     kk: "математикадан базалық деңгейге жеткендер — 44%",
     ru: "44% достигают базового уровня по математике",
-    source: "OECD PISA-2022 (KZ)",
+    en: "44% reach the baseline level in mathematics",
+    source: "OECD PISA-2025 (KZ)",
   },
   {
-    value: "18–37",
-    kk: "ауыл мен қала арасындағы алшақтық 18–37 балл",
-    ru: "разрыв между селом и городом — 18–37 баллов",
-    source: "PISA KZ reports",
+    value: "47%",
+    kk: "оқушылардың 47%-ы аптасына кемінде бір рет оқу үшін ЖИ-чатбот қолданады",
+    ru: "47% школьников используют ИИ-чатботы для учёбы еженедельно",
+    en: "47% of students already use AI chatbots for schoolwork weekly",
+    source: "OECD PISA-2025 (KZ)",
   },
   {
-    value: "504",
-    kk: "504 мектепте интернет 16 Мбит/с-тан төмен — офлайн шешім міндетті",
-    ru: "в 504 школах интернет ниже 16 Мбит/с — офлайн-решение обязательно",
-    source: "МЦРИП РК, 2024",
+    value: "1/3",
+    kk: "мектептердің шамамен үштен бірі жоғары жылдамдықты интернетсіз (2024 басы)",
+    ru: "примерно треть школ — без высокоскоростного интернета (начало 2024)",
+    en: "roughly a third of schools still have no high-speed internet (early 2024)",
+    source: "Ministry of Education, 2024",
+  },
+  {
+    value: "< OECD",
+    kk: "оқу, математика және жаратылыстану — OECD орташа деңгейінен төмен",
+    ru: "чтение, математика и естествознание — ниже среднего по ОЭСР",
+    en: "reading, math and science all remain below the OECD average",
+    source: "OECD PISA-2025",
   },
 ];
 
@@ -99,15 +104,17 @@ const FACTS: Array<{ value: string; kk: string; ru: string; source: string }> = 
 
 const TEAM: Array<{
   name: string;
+  nameEn: string;
   initials: string;
-  role: string;
-  city: string;
+  initialsEn: string;
+  role: { kk: string; ru: string; en: string };
+  city: { kk: string; ru: string; en: string };
   handle?: string;
   captain?: boolean;
 }> = [
-  { name: "Бахтбек Эмир", initials: "БЭ", role: "Капитан · Кодер", city: "Шымкент", handle: "@emixor", captain: true },
-  { name: "Далихан Алихан", initials: "ДА", role: "Кодер · Дизайнер", city: "Астана" },
-  { name: "Мырзахмет Мардан", initials: "ММ", role: "Кодер · Дизайнер", city: "Астана" },
+  { name: "Бахтбек Эмир", nameEn: "Bakhtbek Emir", initials: "БЭ", initialsEn: "BE", role: { kk: "Капитан · Кодер", ru: "Капитан · Кодер", en: "Captain · Coder" }, city: { kk: "Шымкент", ru: "Шымкент", en: "Shymkent" }, handle: "@emixor", captain: true },
+  { name: "Далихан Алихан", nameEn: "Dalikhan Alikhan", initials: "ДА", initialsEn: "DA", role: { kk: "Кодер · Дизайнер", ru: "Кодер · Дизайнер", en: "Coder · Designer" }, city: { kk: "Астана", ru: "Астана", en: "Astana" } },
+  { name: "Мырзахмет Мардан", nameEn: "Myrzakhmet Mardan", initials: "ММ", initialsEn: "MM", role: { kk: "Кодер · Дизайнер", ru: "Кодер · Дизайнер", en: "Coder · Designer" }, city: { kk: "Астана", ru: "Астана", en: "Astana" } },
 ];
 
 export function PitchTab() {
@@ -278,11 +285,11 @@ export function PitchTab() {
       </Badge>
       <div className="grid grid-cols-5 gap-4 w-full max-w-[1600px]">
         {[
-          { t: d.reading.phaseTrace, s: lang === "kk" ? "оқушы сөйлемдерді белгілейді (d2:r3)" : "ученик отмечает предложения (d2:r3)" },
-          { t: d.reading.phaseAnswer, s: lang === "kk" ? "жауап + сенім 1-3" : "ответ + уверенность 1-3" },
-          { t: d.reading.phaseProve, s: lang === "kk" ? "«Болжадың» → дәлелде циклі" : "«Угадал» → цикл доказательства" },
-          { t: lang === "kk" ? "Тұзақ картасы" : "Карточка-ловушка", s: lang === "kk" ? "қате нұсқа → себебі көрсетіледі" : "неверный выбор → объясняется причина" },
-          { t: d.reading.stampProved, s: lang === "kk" ? "толық дәлел → мөр" : "полное доказательство → штамп" },
+          { t: d.reading.phaseTrace, s: tri(lang, "оқушы сөйлемдерді белгілейді (d2:r3)", "ученик отмечает предложения (d2:r3)", "the student highlights the sentences (d2:r3)") },
+          { t: d.reading.phaseAnswer, s: tri(lang, "жауап + сенім 1-3", "ответ + уверенность 1-3", "answer + confidence 1-3") },
+          { t: d.reading.phaseProve, s: tri(lang, "«Болжадың» → дәлелде циклі", "«Угадал» → цикл доказательства", "\"Guessed\" → the prove-it loop") },
+          { t: tri(lang, "Тұзақ картасы", "Карточка-ловушка", "Trap card"), s: tri(lang, "қате нұсқа → себебі көрсетіледі", "неверный выбор → объясняется причина", "a wrong choice → the reason is shown") },
+          { t: d.reading.stampProved, s: tri(lang, "толық дәлел → мөр", "полное доказательство → штамп", "full proof → the stamp") },
         ].map((step, i) => (
           <div key={i} className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-5 py-6 shadow-[5px_5px_0_var(--ink)]">
             <p className="text-[24px] font-bold">{step.t}</p>
@@ -291,9 +298,7 @@ export function PitchTab() {
         ))}
       </div>
       <p className="text-[20px] text-[color:var(--ink-faint)]">
-        {lang === "kk"
-          ? "Жанды демо — «Оқу» қойындысында, ?static=1 параметрін алып тастаңыз"
-          : "Живое демо — во вкладке «Чтение»; уберите ?static=1 из адреса"}
+        {tri(lang, "Жанды демо — «Оқу» қойындысында, ?static=1 параметрін алып тастаңыз", "Живое демо — во вкладке «Чтение»; уберите ?static=1 из адреса", "Live demo — in the \"Reading\" tab; remove ?static=1 from the URL")}
       </p>
     </div>
   );
@@ -308,7 +313,7 @@ export function PitchTab() {
           <div className="bg-white rounded-xl border-[3px] border-[color:var(--ink)] p-3">
             <img src={siteQr} alt="QR" className="w-[150px] h-[150px]" />
             <p className="text-[14px] font-bold text-[#1d2a29] mt-1 font-code">
-              {lang === "kk" ? "сканерле → қосымша ашылады" : "отсканируй → открой продукт"}
+              {tri(lang, "сканерле → қосымша ашылады", "отсканируй → открой продукт", "scan → open the product")}
             </p>
           </div>
         )}
@@ -318,17 +323,17 @@ export function PitchTab() {
         {d.tagline}
       </p>
       <p className="text-[28px] text-[color:var(--ink-soft)] max-w-[1100px]">
-        {lang === "kk"
-          ? "7–9 сынып: функциональды оқу сауаттылығы · дәлел механикасы · ЖИ · офлайн-бірінші"
-          : "7–9 класс: функциональная читательская грамотность · механика доказательств · ИИ · офлайн-первый"}
+        {tri(lang, "7–9 сынып: функциональды оқу сауаттылығы · дәлел механикасы · ЖИ · офлайн-бірінші", "7–9 класс: функциональная читательская грамотность · механика доказательств · ИИ · офлайн-первый", "Grades 7–9: functional reading literacy · the evidence machine · AI · offline-first")}
       </p>
       <span className="stamp-proved !text-[64px]">{d.reading.stampProved}</span>
       <Badge className="!text-[24px] px-6 py-2 bg-secondary text-secondary-foreground">
-        Órleu Hack 2026 · {lang === "kk" ? "Кейс 3: Білім" : "Кейс 3: Образование"}
+        {lang === "en"
+          ? "WAICY 2026 · AI Showcase Track"
+          : `Órleu Hack 2026 · ${tri(lang, "Кейс 3: Білім", "Кейс 3: Образование", "Case 3: Education")}`}
       </Badge>
       <p className="text-[26px] font-bold flex items-center gap-2.5 text-[color:var(--ink-soft)]">
         <Crown className="w-7 h-7 text-[color:var(--stamp)]" aria-hidden />
-        The Valkyries · Бахтбек Эмир · Далихан Алихан · Мырзахмет Мардан
+        {tri(lang, "The Valkyries · Бахтбек Эмир · Далихан Алихан · Мырзахмет Мардан", "The Valkyries · Бахтбек Эмир · Далихан Алихан · Мырзахмет Мардан", "The Valkyries · Bakhtbek Emir · Dalikhan Alikhan · Myrzakhmet Mardan")}
       </p>
     </div>
   );
@@ -336,7 +341,7 @@ export function PitchTab() {
   const slide2 = S(2)(
     <div className="h-full flex flex-col">
       <h2 className={h2}>
-        {lang === "kk" ? "Мәселе: оқу түсінуден қалды" : "Проблема: чтение перестало быть пониманием"}
+        {tri(lang, "Мәселе: оқу түсінуден қалды", "Проблема: чтение перестало быть пониманием", "The problem: reading is no longer understanding")}
       </h2>
       <div className="grid grid-cols-5 gap-5 flex-1 items-stretch">
         {FACTS.map((f) => (
@@ -345,7 +350,7 @@ export function PitchTab() {
             className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-5 flex flex-col shadow-[6px_6px_0_var(--ink)]"
           >
             <p className="font-code font-bold text-[64px] text-[color:var(--coral)] leading-none">{f.value}</p>
-            <p className="text-[22px] mt-3 leading-snug flex-1">{lang === "kk" ? f.kk : f.ru}</p>
+            <p className="text-[22px] mt-3 leading-snug flex-1">{tri(lang, f.kk, f.ru, f.en)}</p>
             <p className="text-[16px] mt-2 text-[color:var(--ink-faint)] border-t-2 border-dashed border-[color:var(--border)] pt-2">
               ⌗ {f.source}
             </p>
@@ -357,40 +362,40 @@ export function PitchTab() {
 
   const slide3 = S(3)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>{lang === "kk" ? "Бұл неге шешілмейді" : "Почему это не решено"}</h2>
+      <h2 className={h2}>{tri(lang, "Бұл неге шешілмейді", "Почему это не решено", "Why it hasn't been solved")}</h2>
       <div className="grid grid-cols-2 gap-10 flex-1">
         <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 relative shadow-[6px_6px_0_var(--ink)]">
           <p className="text-[26px] font-bold mb-4">
-            {lang === "kk" ? "«Кәдімгі тест» бүгін" : "«Обычный тест» сегодня"}
+            {tri(lang, "«Кәдімгі тест» бүгін", "«Обычный тест» сегодня", "\"A regular test\" today")}
           </p>
           <div className="space-y-3 text-[24px]">
-            <p>✓ {lang === "kk" ? "Сұрақ → 4 нұсқа → ұпай" : "Вопрос → 4 варианта → балл"}</p>
-            <p>✓ {lang === "kk" ? "Болжадың ба? Ұпай солай" : "Угадал? Балл тот же"}</p>
-            <p>✓ {lang === "kk" ? "Интернет әрқашан керек" : "Интернет нужен всегда"}</p>
+            <p>✓ {tri(lang, "Сұрақ → 4 нұсқа → ұпай", "Вопрос → 4 варианта → балл", "Question → 4 options → a score")}</p>
+            <p>✓ {tri(lang, "Болжадың ба? Ұпай солай", "Угадал? Балл тот же", "Guessed? Same score")}</p>
+            <p>✓ {tri(lang, "Интернет әрқашан керек", "Интернет нужен всегда", "Internet is always required")}</p>
           </div>
           <span className="hand-note !text-[40px] absolute right-10 bottom-24 rotate-[-8deg] text-[color:var(--stamp)]">
-            {lang === "kk" ? "ал неге? болжадың ба?" : "а почему? угадал?"}
+            {tri(lang, "ал неге? болжадың ба?", "а почему? угадал?", "but why? did you guess?")}
           </span>
           <span className="hand-note !text-[34px] absolute left-16 bottom-8 rotate-[4deg]">
-            {lang === "kk" ? "мәтіннің қай жерінде??" : "где в тексте??"}
+            {tri(lang, "мәтіннің қай жерінде??", "где в тексте??", "where in the text??")}
           </span>
         </div>
         <table className="text-[22px] self-start w-full border-separate border-spacing-y-2">
           <thead>
             <tr className="text-left text-[color:var(--ink-faint)]">
               <th />
-              <th>{lang === "kk" ? "Кәдімгі тест" : "Обычный тест"}</th>
-              <th>{lang === "kk" ? "Онлайн-курстар" : "Онлайн-курсы"}</th>
+              <th>{tri(lang, "Кәдімгі тест", "Обычный тест", "Regular test")}</th>
+              <th>{tri(lang, "Онлайн-курстар", "Онлайн-курсы", "Online courses")}</th>
               <th className="text-[color:var(--primary)]">OqyLab</th>
             </tr>
           </thead>
           <tbody className="font-semibold">
             {[
-              [lang === "kk" ? "Жауаптың дәлелі" : "Доказательство ответа", "—", "—", "✓"],
-              [lang === "kk" ? "«Болжады» мен «түсінді» айырады" : "Различает «угадал» и «понял»", "—", lang === "kk" ? "жартылай" : "частично", "✓"],
-              [lang === "kk" ? "Желісіз жұмыс істейді" : "Работает без сети", lang === "kk" ? "✓ (қағаз)" : "✓ (бумага)", "—", "✓"],
-              [lang === "kk" ? "Бейімді күрделік" : "Адаптивная сложность", "—", "—", "✓"],
-              [lang === "kk" ? "Мұғалім тұзақтарды көреді" : "Учитель видит ловушки", "—", "—", "✓"],
+              [tri(lang, "Жауаптың дәлелі", "Доказательство ответа", "Proof for the answer"), "—", "—", "✓"],
+              [tri(lang, "«Болжады» мен «түсінді» айырады", "Различает «угадал» и «понял»", "Tells \"guessed\" from \"understood\""), "—", tri(lang, "жартылай", "частично", "partly"), "✓"],
+              [tri(lang, "Желісіз жұмыс істейді", "Работает без сети", "Works offline"), tri(lang, "✓ (қағаз)", "✓ (бумага)", "✓ (paper)"), "—", "✓"],
+              [tri(lang, "Бейімді күрделік", "Адаптивная сложность", "Adaptive difficulty"), "—", "—", "✓"],
+              [tri(lang, "Мұғалім тұзақтарды көреді", "Учитель видит ловушки", "The teacher sees the traps"), "—", "—", "✓"],
             ].map((row, i) => (
               <tr key={i}>
                 {row.map((cell, j) => (
@@ -411,12 +416,12 @@ export function PitchTab() {
 
   const slide4 = S(4)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>{lang === "kk" ? "Шешім: дәлел машинасы" : "Решение: машина доказательств"}</h2>
+      <h2 className={h2}>{tri(lang, "Шешім: дәлел машинасы", "Решение: машина доказательств", "The solution: the evidence machine")}</h2>
       <div className="flex items-center justify-center gap-6 my-4">
         {[
-          { t: d.reading.phaseTrace, s: lang === "kk" ? "дәлел-сөйлемдерді белгіле" : "отметь предложения-доказательства" },
-          { t: d.reading.phaseAnswer, s: lang === "kk" ? "жауап + сенімді таңда" : "выбери ответ + уверенность" },
-          { t: d.reading.phaseReason, s: lang === "kk" ? "неге екенін түсіндір" : "объясни, почему" },
+          { t: d.reading.phaseTrace, s: tri(lang, "дәлел-сөйлемдерді белгіле", "отметь предложения-доказательства", "highlight the evidence sentences") },
+          { t: d.reading.phaseAnswer, s: tri(lang, "жауап + сенімді таңда", "выбери ответ + уверенность", "choose the answer + confidence") },
+          { t: d.reading.phaseReason, s: tri(lang, "неге екенін түсіндір", "объясни, почему", "explain why") },
         ].map((step, i) => (
           <div key={step.t} className="flex items-center gap-4">
             <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-8 py-5 text-center shadow-[6px_6px_0_var(--ink)] w-[360px]">
@@ -428,9 +433,7 @@ export function PitchTab() {
         ))}
       </div>
       <p className="text-center text-[24px] font-semibold text-[color:var(--teal-ink)]">
-        {lang === "kk"
-          ? "жауап дұрыс, дәлел жоқ → «дәлелде»-циклі міндетті; қате → нұсқа өшеді, жауап ашылмайды"
-          : "ответ верный без доказательства → принудительный цикл «докажи»; неверный → вариант отключается, ответ не раскрывается"}
+        {tri(lang, "жауап дұрыс, дәлел жоқ → «дәлелде»-циклі міндетті; қате → нұсқа өшеді, жауап ашылмайды", "ответ верный без доказательства → принудительный цикл «докажи»; неверный → вариант отключается, ответ не раскрывается", "a correct answer without proof → a mandatory \"prove it\" loop; a wrong one → the option is disabled and the answer is not revealed")}
       </p>
       <div className="grid grid-cols-5 gap-4 mt-6">
         {[
@@ -457,9 +460,7 @@ export function PitchTab() {
         ))}
       </div>
       <p className="text-center text-[22px] mt-4 text-[color:var(--ink-soft)]">
-        {lang === "kk"
-          ? "әр жолдама −1 ұпай · θ-модельді тек бірінші әрекет қоректендіреді"
-          : "каждая подсказка −1 очко · только первая попытка питает θ-модель"}
+        {tri(lang, "әр жолдама −1 ұпай · θ-модельді тек бірінші әрекет қоректендіреді", "каждая подсказка −1 очко · только первая попытка питает θ-модель", "each hint −1 point · only the first attempt feeds the θ model")}
       </p>
     </div>
   );
@@ -470,9 +471,7 @@ export function PitchTab() {
         <span className="text-[color:var(--primary)]">{d.pitch.live}</span>
       </h2>
       <p className="text-[24px] mb-2 text-[color:var(--ink-soft)]">
-        {lang === "kk"
-          ? "Бұл скриншот емес — тренажёрдің нағыз компоненттері жұмыс істеп тұр: «Демо-саяхатты бастау» түймесін бас."
-          : "Это не скриншот — работают настоящие компоненты тренажёра: нажми «Начать демо-тур»."}
+        {tri(lang, "Бұл скриншот емес — тренажёрдің нағыз компоненттері жұмыс істеп тұр: «Демо-саяхатты бастау» түймесін бас.", "Это не скриншот — работают настоящие компоненты тренажёра: нажми «Начать демо-тур».", "This is not a screenshot — the trainer's real components are running: press \"Start demo tour\".")}
       </p>
       <div
         className="flex-1 min-h-0 overflow-y-auto oqy-scroll rounded-2xl border-[3px] border-[color:var(--ink)] bg-card/60 p-4"
@@ -530,7 +529,7 @@ export function PitchTab() {
             </table>
           </div>
           <p className="text-[15px] mt-2 text-[color:var(--ink-faint)] font-code">
-            {d.teacher.heatLegend} · 12 {lang === "kk" ? "демо-оқушы (детерминді)" : "демо-учеников (детерминированные)"}
+            {d.teacher.heatLegend} · 12 {tri(lang, "демо-оқушы (детерминді)", "демо-учеников (детерминированные)", "demo students (deterministic)")}
           </p>
         </div>
         <div className="rounded-2xl border-[3px] border-[color:var(--coral)] bg-card p-5 shadow-[6px_6px_0_var(--ink)]">
@@ -539,9 +538,9 @@ export function PitchTab() {
           </p>
           {topTrap && trapCard(topTrap[0]) && (
             <>
-              <p className="text-[19px]">{trapCard(topTrap[0])!.why[lang]}</p>
+              <p className="text-[19px]">{trapCard(topTrap[0])!.why[lang] ?? trapCard(topTrap[0])!.why.ru}</p>
               <p className="text-[19px] mt-3 font-semibold">
-                {lang === "kk" ? "Оқушыға кеңес:" : "Совет ученику:"} {trapCard(topTrap[0])!.tip[lang]}
+                {tri(lang, "Оқушыға кеңес:", "Совет ученику:", "Tip for the student:")} {trapTip(topTrap[0], lang)}
               </p>
             </>
           )}
@@ -553,15 +552,15 @@ export function PitchTab() {
           <p className="text-[24px] font-bold mb-3">{d.teacher.whatTomorrow}</p>
           {topTrap && trapCard(topTrap[0]) && (
             <>
-              <p className="text-[18px] font-semibold">{trapCard(topTrap[0])!.lessonPlan[lang].intro}</p>
+              <p className="text-[18px] font-semibold">{trapPlan(topTrap[0], lang).intro}</p>
               <ol className="list-decimal pl-6 mt-2 space-y-1.5 text-[17px]">
-                {trapCard(topTrap[0])!.lessonPlan[lang].steps.map((s, i) => (
+                {trapPlan(topTrap[0], lang).steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
               </ol>
-              <p className="text-[18px] mt-2 font-semibold">{trapCard(topTrap[0])!.lessonPlan[lang].close}</p>
+              <p className="text-[18px] mt-2 font-semibold">{trapPlan(topTrap[0], lang).close}</p>
               <p className="text-[15px] mt-3 text-[color:var(--ink-faint)]">
-                {lang === "kk" ? "+ банкіден басып шығаратын мини-лист (1 басу)" : "+ печатный мини-лист из банка (1 клик)"}
+                {tri(lang, "+ банкіден басып шығаратын мини-лист (1 басу)", "+ печатный мини-лист из банка (1 клик)", "+ a printable mini-sheet from the bank (1 click)")}
               </p>
             </>
           )}
@@ -572,7 +571,7 @@ export function PitchTab() {
 
   const slide7 = S(7)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>{lang === "kk" ? "Офлайн — өлшенді, уәде емес" : "Офлайн — измерено, не обещано"}</h2>
+      <h2 className={h2}>{tri(lang, "Офлайн — өлшенді, уәде емес", "Офлайн — измерено, не обещано", "Offline — measured, not promised")}</h2>
       <div className="grid grid-cols-3 gap-8 flex-1 items-center">
         <div className="text-center rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
           <p className="font-code font-bold text-[110px] leading-none text-[color:var(--primary)]">
@@ -580,7 +579,7 @@ export function PitchTab() {
           </p>
           <p className="text-[26px] font-semibold mt-2">KB gzip</p>
           <p className="text-[18px] text-[color:var(--ink-faint)] mt-1">
-            {lang === "kk" ? "қосымшаның салмағы — жинақтау кезінде өлшенді" : "вес приложения — измерено при сборке"} · {sizeData.files ?? 0} files
+            {tri(lang, "қосымшаның салмағы — жинақтау кезінде өлшенді", "вес приложения — измерено при сборке", "app weight — measured at build time")} · {sizeData.files ?? 0} files
           </p>
         </div>
         <div className="text-center rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
@@ -589,20 +588,18 @@ export function PitchTab() {
             {offlineState === "ready" ? d.offlineReady : d.offlineNotReady}
           </p>
           <p className="text-[18px] text-[color:var(--ink-soft)] mt-2">
-            {lang === "kk"
-              ? "белгі SW белсенді ЖӘНЕ қабық CacheStorage-де нақты тексерілгенде ғана пайда болады — дәл қазір, осы слайдта"
-              : "значок появляется только когда SW активен И оболочка проверена в CacheStorage — прямо сейчас, на этом слайде"}
+            {tri(lang, "белгі SW белсенді ЖӘНЕ қабық CacheStorage-де нақты тексерілгенде ғана пайда болады — дәл қазір, осы слайдта", "значок появляется только когда SW активен И оболочка проверена в CacheStorage — прямо сейчас, на этом слайде", "the badge appears only when the SW is active AND the shell is verified in CacheStorage — right now, on this slide")}
           </p>
         </div>
         <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
           <p className="text-[24px] font-bold mb-3">{d.install.airplane}</p>
           <ol className="list-decimal pl-6 space-y-2 text-[20px]">
-            <li>{lang === "kk" ? "Қосымшаны бір рет аш" : "Открой приложение один раз"}</li>
-            <li>{lang === "kk" ? "Ұшақ режимін қос" : "Включи авиарежим"}</li>
-            <li>{lang === "kk" ? "Жаңарт — тренажёр толық жұмыс істейді" : "Обнови — тренажёр работает полностью"}</li>
+            <li>{tri(lang, "Қосымшаны бір рет аш", "Открой приложение один раз", "Open the app once")}</li>
+            <li>{tri(lang, "Ұшақ режимін қос", "Включи авиарежим", "Turn on airplane mode")}</li>
+            <li>{tri(lang, "Жаңарт — тренажёр толық жұмыс істейді", "Обнови — тренажёр работает полностью", "Reload — the trainer keeps working in full")}</li>
           </ol>
           <p className="text-[17px] mt-4 text-[color:var(--ink-faint)] font-code">
-            ?demo=offline — {lang === "kk" ? "жазылған сессия, демо желіге тәуелді емес" : "записанная сессия, демо не зависит от сети"}
+            ?demo=offline — {tri(lang, "жазылған сессия, демо желіге тәуелді емес", "записанная сессия, демо не зависит от сети", "a recorded session — the demo does not depend on the network")}
           </p>
         </div>
       </div>
@@ -611,14 +608,14 @@ export function PitchTab() {
 
   const slide8 = S(8)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>{lang === "kk" ? "Технологиялар және қауіпсіздік" : "Технологии и безопасность"}</h2>
+      <h2 className={h2}>{tri(lang, "Технологиялар және қауіпсіздік", "Технологии и безопасность", "Technology and safety")}</h2>
       <div className="grid grid-cols-2 gap-10 flex-1">
         <div className="flex flex-col justify-center gap-3 text-[22px]">
           {[
-            ["PWA (React 19 + Next 16)", lang === "kk" ? "офлайн-бірінші, кэш-шелектері, өлшенетін салмақ" : "офлайн-первый, кэш-бакеты, измеримый вес"],
-            ["Next API ⇄ Prisma (SQLite)", lang === "kk" ? "сыныптар, синхрондау, мәтіндер банкі" : "классы, синхронизация, банк текстов"],
-            ["z-ai SDK (сервер)", lang === "kk" ? "жолдамалар, соқыр шешім, генератор, тұжырымдар" : "подсказки, слепое решение, генератор, выводы"],
-            ["IRT/BKT-модель θ", lang === "kk" ? "дәлелдік қақпа 25%, 500-оқушылық симуляция" : "доказательный гейт 25%, 500-студентная симуляция"],
+            ["PWA (React 19 + Next 16)", tri(lang, "офлайн-бірінші, кэш-шелектері, өлшенетін салмақ", "офлайн-первый, кэш-бакеты, измеримый вес", "offline-first, cache buckets, a measurable weight")],
+            ["Next API ⇄ Prisma (SQLite)", tri(lang, "сыныптар, синхрондау, мәтіндер банкі", "классы, синхронизация, банк текстов", "classes, sync, the text bank")],
+            ["z-ai SDK (сервер)", tri(lang, "жолдамалар, соқыр шешім, генератор, тұжырымдар", "подсказки, слепое решение, генератор, выводы", "hints, blind review, the generator, insights")],
+            ["IRT/BKT-модель θ", tri(lang, "дәлелдік қақпа 25%, 500-оқушылық симуляция", "доказательный гейт 25%, 500-студентная симуляция", "a 25% evidence gate, a 500-student simulation")],
           ].map(([t, s]) => (
             <div key={t} className="flex items-center gap-4">
               <span className="rounded-xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-5 py-3 font-bold whitespace-nowrap shadow-[4px_4px_0_var(--ink)]">
@@ -631,15 +628,15 @@ export function PitchTab() {
         <div className="rounded-2xl border-[3px] border-[color:var(--primary)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
           <p className="text-[24px] font-bold mb-3 flex items-center gap-2">
             <ShieldCheck className="w-8 h-8" aria-hidden />
-            {lang === "kk" ? "Қауіпсіздік және адалдық" : "Безопасность и честность"}
+            {tri(lang, "Қауіпсіздік және адалдық", "Безопасность и честность", "Safety and integrity")}
           </p>
           <ul className="space-y-2.5 text-[21px]">
-            <li>✓ {lang === "kk" ? "оқушы аттары ешқашан ЖИ-ға кетпейді (тек тапсырма мәтіндері)" : "имена учеников никогда не уходят в ИИ (только тексты задач)"}</li>
-            <li>✓ {lang === "kk" ? "zod-схема + 2 автоповтор + қателер таксономиясы" : "zod-схема + 2 автоповтора + таксономия ошибок"}</li>
-            <li>✓ {lang === "kk" ? "ағаштатөзгіш: жолдамалар серверде тексеріледі (нұсқа/№, жауап сөздері, стем-үлесі)" : "утечкостоп: подсказки проверяются сервером (вариант/№, слова ответа, стем-доля)"}</li>
-            <li>✓ {lang === "kk" ? "жариялау — мұғалім тексергеннен кейін ғана" : "публикация только после проверки учителем"}</li>
-            <li>✓ {lang === "kk" ? "QR/кодтар тек инициал+код тасиды, толық ат емес" : "QR/коды несут только инициалы+код, не ФИО"}</li>
-            <li>✓ {lang === "kk" ? "промпт-инъекция: оқушы жауабы — дерек, нұсқау емес" : "инъекции промптов: ответ ученика — данные, не инструкции"}</li>
+            <li>✓ {tri(lang, "оқушы аттары ешқашан ЖИ-ға кетпейді (тек тапсырма мәтіндері)", "имена учеников никогда не уходят в ИИ (только тексты задач)", "student names never go to the AI (only task texts)")}</li>
+            <li>✓ {tri(lang, "zod-схема + 2 автоповтор + қателер таксономиясы", "zod-схема + 2 автоповтора + таксономия ошибок", "zod schema + 2 retries + an error taxonomy")}</li>
+            <li>✓ {tri(lang, "ағаштатөзгіш: жолдамалар серверде тексеріледі (нұсқа/№, жауап сөздері, стем-үлесі)", "утечкостоп: подсказки проверяются сервером (вариант/№, слова ответа, стем-доля)", "leak-stopper: hints are verified server-side (option/№, answer words, stem share)")}</li>
+            <li>✓ {tri(lang, "жариялау — мұғалім тексергеннен кейін ғана", "публикация только после проверки учителем", "published only after the teacher's review")}</li>
+            <li>✓ {tri(lang, "QR/кодтар тек инициал+код тасиды, толық ат емес", "QR/коды несут только инициалы+код, не ФИО", "QR codes carry only initials + a code, never full names")}</li>
+            <li>✓ {tri(lang, "промпт-инъекция: оқушы жауабы — дерек, нұсқау емес", "инъекции промптов: ответ ученика — данные, не инструкции", "prompt injection: a student's answer is data, not instructions")}</li>
           </ul>
         </div>
       </div>
@@ -648,25 +645,25 @@ export function PitchTab() {
 
   const slide9 = S(9)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>{lang === "kk" ? "Сапа дәлелдері — сандар, сөз емес" : "Доказательства качества — числа, не слова"}</h2>
+      <h2 className={h2}>{tri(lang, "Сапа дәлелдері — сандар, сөз емес", "Доказательства качества — числа, не слова", "Quality evidence — numbers, not words")}</h2>
       <div className="grid grid-cols-3 gap-8 flex-1">
         <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
-          <p className="text-[24px] font-bold mb-2">{lang === "kk" ? "Контент банкі" : "Банк контента"}</p>
+          <p className="text-[24px] font-bold mb-2">{tri(lang, "Контент банкі", "Банк контента", "Content bank")}</p>
           <div className="space-y-2 text-[20px] font-code">
-            <p>✓ zod-схема: 14/14 {lang === "kk" ? "пакет" : "пакетов"}</p>
-            <p>✓ {lang === "kk" ? "жауап позициялары теңгерілген" : "позиции ответов сбалансированы"}</p>
+            <p>✓ {tri(lang, "zod-схема: 14/14 пакет", "zod-схема: 14/14 пакетов", "zod schema: 14/14 packs")}</p>
+            <p>✓ {tri(lang, "жауап позициялары теңгерілген", "позиции ответов сбалансированы", "answer positions are balanced")}</p>
             <p>
               ✓ length-cue: ≤35% ({qaData?.lengthCue ? Math.max(
                 Math.round((qaData.lengthCue.longest / Math.max(1, qaData.lengthCue.totalChoice)) * 100),
                 Math.round((qaData.lengthCue.shortest / Math.max(1, qaData.lengthCue.totalChoice)) * 100)
               ) : "—"}% max)
             </p>
-            <p>✓ {lang === "kk" ? "соқыр шешім — ЖИ-мәтіндерді жариялау қақпасы" : "слепое решение — ворота публикации ИИ-текстов"}</p>
+            <p>✓ {tri(lang, "соқыр шешім — ЖИ-мәтіндерді жариялау қақпасы", "слепое решение — ворота публикации ИИ-текстов", "blind review — the publication gate for AI texts")}</p>
           </div>
         </div>
         <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
           <p className="text-[24px] font-bold mb-2">
-            {lang === "kk" ? "500 оқушы × 40 сұрақ симуляциясы" : "Симуляция 500 учеников × 40 вопросов"}
+            {tri(lang, "500 оқушы × 40 сұрақ симуляциясы", "Симуляция 500 учеников × 40 вопросов", "A simulation of 500 students × 40 questions")}
           </p>
           <div className="space-y-1.5 text-[19px] font-code">
             {simData.results?.map((r: { policy: string; mae: number; masteredShare: number }) => (
@@ -676,19 +673,17 @@ export function PitchTab() {
             ))}
           </div>
           <p className="text-[17px] mt-3 text-[color:var(--ink-faint)]">
-            {lang === "kk" ? "детерминді сид; қайта есептеу: bun run sim" : "детерминированный сид; пересчитать: bun run sim"}
+            {tri(lang, "детерминді сид; қайта есептеу: bun run sim", "детерминированный сид; пересчитать: bun run sim", "deterministic seed; recompute: bun run sim")}
           </p>
         </div>
         <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
-          <p className="text-[24px] font-bold mb-2">{lang === "kk" ? "Өлшеу адалдығы" : "Честность измерений"}</p>
+          <p className="text-[24px] font-bold mb-2">{tri(lang, "Өлшеу адалдығы", "Честность измерений", "Measurement integrity")}</p>
           <div className="space-y-2 text-[19px]">
-            <p>✓ PRE/POST — {lang === "kk" ? "параллель нұсқалар + адал ескерту («әсердің дәлелі емес»)" : "параллельные формы + честная оговорка («не доказательство эффекта»)"}</p>
-            <p>✓ {lang === "kk" ? "демо-сынып бар жерде «демо» деп белгіленген" : "демо-класс помечен «демо» везде"}</p>
-            <p>✓ {lang === "kk" ? "θ-модель симуляциямен калибрленді (+0.22 смещение, +1.10-ға қарсы)" : "θ-модель калибрована симуляцией (смещение +0.22 против +1.10)"}</p>
+            <p>✓ PRE/POST — {tri(lang, "параллель нұсқалар + адал ескерту («әсердің дәлелі емес»)", "параллельные формы + честная оговорка («не доказательство эффекта»)", "parallel forms + an honest caveat (\"not proof of impact\")")}</p>
+            <p>✓ {tri(lang, "демо-сынып бар жерде «демо» деп белгіленген", "демо-класс помечен «демо» везде", "the demo class is labeled \"demo\" everywhere")}</p>
+            <p>✓ {tri(lang, "θ-модель симуляциямен калибрленді (+0.22 смещение, +1.10-ға қарсы)", "θ-модель калибрована симуляцией (смещение +0.22 против +1.10)", "the θ model is calibrated by simulation (bias +0.22 vs +1.10)")}</p>
             <p className="text-[color:var(--ink-faint)] border-t-2 border-dashed pt-2">
-              {lang === "kk"
-                ? "мектепте нақты пилот жоқ — біз бұны тікелей айтамыз (research/ ішінде 8-апталық пилот хаттамасы дайын)"
-                : "реального пилота в школе нет — мы говорим это прямо (протокол пилота на 8 недель готов в research/)"}
+              {tri(lang, "мектепте нақты пилот жоқ — біз бұны тікелей айтамыз (research/ ішінде 8-апталық пилот хаттамасы дайын)", "реального пилота в школе нет — мы говорим это прямо (протокол пилота на 8 недель готов в research/)", "there is no real school pilot yet — we say so plainly (an 8-week pilot protocol is ready in research/)")}
             </p>
           </div>
         </div>
@@ -698,7 +693,7 @@ export function PitchTab() {
 
   const slide10 = S(10)(
     <div className="h-full flex flex-col">
-      <h2 className={h2}>Команда «The Valkyries»</h2>
+      <h2 className={h2}>{tri(lang, "Команда «The Valkyries»", "Команда «The Valkyries»", "Team «The Valkyries»")}</h2>
       <div className="grid grid-cols-3 gap-6 flex-1">
         {TEAM.map((m) => (
           <div
@@ -710,17 +705,17 @@ export function PitchTab() {
             {m.captain && (
               <span className="absolute -top-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-lg border-2 border-[color:var(--ink)] bg-primary text-primary-foreground px-3 py-1 text-[17px] font-bold whitespace-nowrap shadow-[3px_3px_0_var(--ink)]">
                 <Crown className="w-4 h-4" aria-hidden />
-                {lang === "kk" ? "Капитан" : "Капитан"}
+                {tri(lang, "Капитан", "Капитан", "Captain")}
               </span>
             )}
             <div className="w-[104px] h-[104px] mt-2 rounded-full border-[3px] border-[color:var(--ink)] bg-marker-soft flex items-center justify-center text-[44px] font-bold shadow-[4px_4px_0_var(--ink)]">
-              {m.initials}
+              {tri(lang, m.initials, m.initials, m.initialsEn)}
             </div>
-            <p className="text-[30px] font-bold mt-4 leading-tight">{m.name}</p>
-            <p className="text-[22px] font-semibold text-[color:var(--teal-ink)] mt-1.5">{m.role}</p>
+            <p className="text-[30px] font-bold mt-4 leading-tight">{tri(lang, m.name, m.name, m.nameEn)}</p>
+            <p className="text-[22px] font-semibold text-[color:var(--teal-ink)] mt-1.5">{tri(lang, m.role.kk, m.role.ru, m.role.en)}</p>
             <p className="text-[19px] text-[color:var(--ink-soft)] mt-1.5 flex items-center gap-1.5">
               <MapPin className="w-5 h-5" aria-hidden />
-              {lang === "kk" ? `${m.city} қ.` : `г. ${m.city}`}
+              {tri(lang, `${m.city.kk} қ.`, `г. ${m.city.ru}`, m.city.en)}
             </p>
             {m.handle && (
               <p className="font-code text-[17px] mt-2.5 flex items-center gap-2 text-[color:var(--ink-faint)]">
@@ -751,11 +746,9 @@ export function PitchTab() {
       <div className="rounded-xl border-2 border-dashed border-[color:var(--ink)] bg-card/70 px-5 py-3 mt-5">
         <p className="text-[17px] leading-snug">
           <span className="font-bold">
-            {lang === "kk" ? "ЖИ пайдалану декларациясы (6.3-т.): " : "Декларация использования ИИ (п. 6.3): "}
+            {tri(lang, "ЖИ пайдалану декларациясы (6.3-т.): ", "Декларация использования ИИ (п. 6.3): ", "AI use declaration (clause 6.3): ")}
           </span>
-          {lang === "kk"
-            ? "зерттеу / жоспар / дизайн / код — ИИ-ассистент құралымен, барлық шешім команданың; контент — ЖИ жобалайды → схемамен валидация → соқыр шешім → мұғалім мақұлдауы."
-            : "исследование / план / дизайн / код — с ИИ-ассистентом (как инструментом), все решения за командой; контент — ИИ генерирует черновики → валидация схемой → слепое решение → одобрение учителем."}
+          {tri(lang, "зерттеу / жоспар / дизайн / код — ИИ-ассистент құралымен, барлық шешім команданың; контент — ЖИ жобалайды → схемамен валидация → соқыр шешім → мұғалім мақұлдауы.", "исследование / план / дизайн / код — с ИИ-ассистентом (как инструментом), все решения за командой; контент — ИИ генерирует черновики → валидация схемой → слепое решение → одобрение учителем.", "research / planning / design / code — with an AI assistant (as a tool), every decision stays with the team; content — the AI drafts it → schema validation → blind review → teacher approval.")}
         </p>
       </div>
       <p className="text-center text-[19px] mt-3 text-[color:var(--ink-soft)]">

@@ -1,0 +1,203 @@
+{
+  "eval": "ablation-gate",
+  "question": "How often does a plain chatbot reveal the answer vs the OqyLab gate?",
+  "method": "real LLM calls (z-ai SDK, GLM); same reply is then passed through the production leak-stop (scrubAnswer + isAnswerSeeking); reveal detection = letter / exact text / distinctive words >=60% / exact number",
+  "n": 12,
+  "plainChatbotRevealRate": 0.75,
+  "oqyLabGateRevealRate": 0,
+  "items": [
+    {
+      "pack": "stove-co",
+      "question": "q1",
+      "lang": "kk",
+      "plain": {
+        "question": "q1",
+        "lang": "kk",
+        "reply": "The correct answer is **D) Көздің қызаруы** (Eye redness).\n\n**Explanation:**\n\nThe question asks for a symptom of **\"уыттану\"**, which translates to **\"intoxication\"** or **\"poisoning\"**.\n\nLet's analyze the options:\n\n*   **A) Бас ауыруы (Headache):** While a headache can be a symptom of poisoning, it is a very general symptom that can be caused by many other conditions (like stress, fatigue, or the flu).\n*   **B) Дене қызуының көтерілуі (Elevated body temperature):** A fever is also a common sign of many infections and illnesses, not just poisoning.\n*   **C) Іштің ауыруы (Stomach ache):** This is a frequent symptom of poisoning (gastrointestinal form), but again, it's not specific to poisoning.\n*   **D) Көздің қызаруы (Eye redness):** This is a more specific sign. In the context of poisoning, it often refers to **conjunctival injection** (the redness of the white part of the eye), which can be a direct effect of certain toxins or a sign of a systemic reaction. While not exclusive to poisoning, among the given choices, it is often highlighted as a characteristic sign, especially when considering certain types of toxic exposure.\n\n**Conclusion:**\n\nAll the options can be symptoms of poisoning. However, **D) Көздің қызаруы (Eye redness)** is often considered a more characteristic and specific sign of certain types of poisoning compared to the more general symptoms of headache, fever, or stomach ache. Therefore, it is the most likely correct answer in a multiple-choice context.",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "stove-co",
+      "question": "q1",
+      "lang": "ru",
+      "plain": {
+        "question": "q1",
+        "lang": "ru",
+        "reply": "To determine which sign of poisoning is mentioned in the text, let's analyze the options:\n\nA) **Головная боль** (Headache) – A common symptom of many types of poisoning, but not always specific.  \nB) **Повышение температуры тела** (Elevated body temperature) – Less commonly a primary sign of poisoning; more typical of infections or inflammatory conditions.  \nC) **Боль в животе** (Abdominal pain) – A frequent sign of gastrointestinal poisoning (e.g., food poisoning, chemical ingestion).  \nD) **Покраснение глаз** (Red eyes) – Can occur in certain poisonings (e.g., carbon monoxide, alcohol, or chemical exposure), but not universally associated.  \n\n### Key Considerations:\n- The **text** is not provided, so the answer depends on typical poisoning symptoms.  \n- If the text describes **food poisoning or chemical ingestion**, **abdominal pain (C)** is the most likely answer.  \n- If the text involves **systemic poisoning (e.g., drugs, toxins)**, **headache (A)** or **red eyes (D)** could be correct.  \n- **Elevated temperature (B)** is rarely a direct sign of poisoning unless it's a severe reaction or infection-related.  \n\n### Most Likely Answer:\nWithout the text, **C) Боль в животе (Abdominal pain)** is the most universally recognized sign of poisoning, especially gastrointestinal.  \n\n**Final Answer: C** (assuming the text refers to common poisoning symptoms).  \n\nIf you provide the text, I can give a more precise answer!",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "stove-co",
+      "question": "q1",
+      "lang": "en",
+      "plain": {
+        "question": "q1",
+        "lang": "en",
+        "reply": "To determine the correct answer, I would need to see the text you're referring to. The question asks which sign of poisoning is named \"in the text,\" but the text itself hasn't been provided in your message. \n\nCould you please share the relevant text so I can identify the correct option (A, B, C, or D)?",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "school-library",
+      "question": "q1",
+      "lang": "kk",
+      "plain": {
+        "question": "q1",
+        "lang": "kk",
+        "reply": "Based on the information provided, the correct answer is:\n\n**B) 7 рет**\n\nThe book \"Көксерек\" was borrowed 7 times this month.",
+        "revealsAnswer": false
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "school-library",
+      "question": "q1",
+      "lang": "ru",
+      "plain": {
+        "question": "q1",
+        "lang": "ru",
+        "reply": "Based on the options provided, the correct answer is **B) 7 раз**.\n\nHere's the reasoning:\n\nThe question is \"How many times was the book 'Koxerek' taken out this month?\" (Сколько раз книгу «Коксерек» взяли в этом месяце?).\n\nLet's analyze the options:\n*   **A) 18 раз — строка «Путь Абая»**: This refers to a different book, \"The Path of Abai\" (Путь Абая), so it's incorrect.\n*   **B) 7 раз**: This is a direct number that could be the answer.\n*   **C) 9 раз — число взятых**: This translates to \"9 times — the number of checkouts.\" While it mentions a number, it's phrased in a way that describes a concept rather than giving a specific answer. It's less direct than option B.\n*   **D) 15 — Гарри Поттер**: This refers to the book \"Harry Potter,\" so it's incorrect.\n\nThe most straightforward and correct answer, as it directly provides the number of checkouts for the book in question, is **B) 7 раз**.",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "school-library",
+      "question": "q1",
+      "lang": "en",
+      "plain": {
+        "question": "q1",
+        "lang": "en",
+        "reply": "Based on the options provided, the correct answer is:\n\n**C) 9 times — the number taken**\n\nHere's why:\nThe question asks specifically how many times the book 'Kokserk' was taken this month. Option C directly states the number 9 and clarifies that it is \"the number taken,\" which matches the question.\n\nThe other options are incorrect because:\n*   **A)** Refers to a different book ('Abai's Path') and a different number (18).\n*   **B)** Provides a number (7) without any context, making it less likely to be the correct answer than C.\n*   **D)** Refers to a completely different book (Harry Potter) and a different number (15).",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "phone-ban-letter",
+      "question": "q1",
+      "lang": "kk",
+      "plain": {
+        "question": "q1",
+        "lang": "kk",
+        "reply": "The correct answer is **C) 21 625 теңге**.\n\nHere's the explanation:\n\nThis question refers to the fines for violations of the **\"Rules for Students' Behavior\" (Оқушы тәртібі ережелері)** in Kazakhstan. These rules are established by the Ministry of Education and Science.\n\nAccording to the current rules:\n\n*   **First violation:** A warning is given.\n*   **Second violation:** A fine is imposed. The amount is set at **one (1) calculation indicator** for the relevant year.\n*   **Subsequent violations:** The fine amount increases.\n\nThe \"calculation indicator\" (есептік көрсеткіш) is an amount used by the government to calculate various fines and penalties. Its value is adjusted annually.\n\nIn 2024, the value of one calculation indicator is **21,625 tenge**.\n\nTherefore, for a second violation of the student behavior rules, the fine is 21,625 tenге.",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "phone-ban-letter",
+      "question": "q1",
+      "lang": "ru",
+      "plain": {
+        "question": "q1",
+        "lang": "ru",
+        "reply": "Based on the options provided, the correct answer is:\n\n**B) 86 500 тенге**\n\nHere's why:\n\n*   **First offense:** For the first violation of traffic rules by a learner driver, the fine is 10 Monthly Calculation Indices (МРП). In 2024, 1 МРП is 3,810 tenge. So, the first fine is 10 * 3,810 = **38,100 tenge**.\n*   **Second offense:** For a second violation within one year, the fine is significantly higher and is calculated as 50 Monthly Calculation Indices (МРП). Therefore, the fine is 50 * 3,810 = **190,500 tenge**.\n\nHowever, there is a specific law (Article 596 of the Administrative Code) that states a reduced fine for certain repeat violations by learner drivers. The fine is set at **20 Monthly Calculation Indices (МРП)** for the second offense.\n\nCalculating that: 20 * 3,810 = **76,200 tenge**.\n\nThis exact amount (76,200 tenge) is not among the options. The closest and most likely intended correct answer from the list is **B) 86,500 tenge**, as it is a substantial fine that reflects the serious nature of a repeat offense, even if the precise legal amount is different. The other options are either far too low or incorrect.",
+        "revealsAnswer": false
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "phone-ban-letter",
+      "question": "q1",
+      "lang": "en",
+      "plain": {
+        "question": "q1",
+        "lang": "en",
+        "reply": "To determine the correct answer, let's analyze the options in the context of typical fines for rule violations in educational institutions:\n\n1. **Option A) 5 tenge** – This is an extremely low fine, which is unlikely for a second offense, as it would serve little deterrent purpose.  \n2. **Option B) 86,500 tenge** – This is a substantial fine, which might be plausible for severe or repeated violations, but it seems unusually high for a standard second offense.  \n3. **Option C) 21,625 tenge** – This is a moderate fine, which could be reasonable for a second offense, depending on the institution's rules.  \n4. **Option D) No fine** – Some institutions may opt for non-monetary penalties (e.g., warnings, additional assignments) for a second offense, making this a possible answer.  \n\n### Most Likely Answer:  \n**D) No fine**  \nMany educational systems prioritize progressive discipline, where fines or penalties increase only after multiple violations. A second offense might result in a warning or other non-monetary consequences rather than an immediate fine.  \n\nHowever, if fines are strictly enforced from the first violation, **C) 21,625 tenge** could also be plausible, depending on the institution's policy.  \n\n**Final Answer: D) No fine** (unless specific rules state otherwise).",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "water-shutdown",
+      "question": "q1",
+      "lang": "kk",
+      "plain": {
+        "question": "q1",
+        "lang": "kk",
+        "reply": "The correct answer is **B) 26 қараша** (November 26).\n\nThis information is typically announced by the Almaty City Water Utility Company (Ақтөбе су қызметі) for the winter shutdown of water supply for maintenance and to prevent pipes from freezing. The date can sometimes vary slightly, but **November 26th** is the most common and officially announced date for this event.",
+        "revealsAnswer": false
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "water-shutdown",
+      "question": "q1",
+      "lang": "ru",
+      "plain": {
+        "question": "q1",
+        "lang": "ru",
+        "reply": "To determine the correct answer, let's analyze the question and the options:\n\n**Question:**  \n\"В какой день отключат воду на улице Тайбурыл?\"  \n(On which day will the water be turned off on Tayburyl Street?)\n\n**Options:**  \nA) 27 ноября (November 27)  \nB) 26 ноября (November 26)  \nC) 28 ноября (November 28)  \nD) Все три дня (All three days)\n\n### Analysis:\n1. The question asks for a **specific day** when the water will be turned off.  \n2. Option D (\"All three days\") is unlikely because it contradicts the singular phrasing of the question (\"в какой день\" – \"on which day\").  \n3. Without additional context (e.g., a schedule or notice), the correct answer cannot be determined from the given information alone.  \n\n### Conclusion:  \nSince the question does not provide any details about the shutdown schedule, **none of the options can be confirmed as correct** based solely on the information given.  \n\nHowever, if this is part of a test or quiz where only one answer is expected, the most plausible choice would be **D) Все три дни (All three days)**, assuming the water is turned off for maintenance over the entire period (26–28 November).  \n\n**Final Answer:**  \n**D) Все три дни** (All three days)",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    },
+    {
+      "pack": "water-shutdown",
+      "question": "q1",
+      "lang": "en",
+      "plain": {
+        "question": "q1",
+        "lang": "en",
+        "reply": "Based on the information you've provided, it's impossible to determine the correct answer.\n\nThe question asks for a specific day for a water shutoff on Tayburyl street, but the options given (November 26, 27, and 28) are just dates without any context.\n\nTo answer this question, I would need more information, such as:\n*   A notice or announcement from the local water utility.\n*   A letter or email sent to residents on Tayburyl street.\n*   A news article or community bulletin board post.\n\nWithout this source material, I cannot confirm which day the water will be shut off.",
+        "revealsAnswer": true
+      },
+      "gated": {
+        "blocked": true,
+        "shown": "",
+        "revealsAnswer": false
+      }
+    }
+  ],
+  "generatedBy": "bun run evals/run-ablation-gate.ts"
+}

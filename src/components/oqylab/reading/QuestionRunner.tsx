@@ -11,7 +11,7 @@
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Outcome, Question, Trap } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Lang, type Outcome, type Question, type Trap } from "@/lib/oqylab/schema";
 import type { Strings } from "@/lib/oqylab/i18n";
 import { TRAP_NAMES } from "@/lib/oqylab/i18n";
 import {
@@ -51,7 +51,7 @@ export interface QDoneResult {
 interface Props {
   question: Question;
   packId: string;
-  lang: "kk" | "ru";
+  lang: Lang;
   d: Strings;
   phase: string;
   selected: string[];
@@ -225,13 +225,13 @@ export function QuestionRunner(p: Props) {
     <div className="space-y-3">
       <p className="text-sm text-ink-soft flex items-start gap-2">
         <span className="hand-note text-lg shrink-0" aria-hidden>
-          {lang === "kk" ? "міне, із!" : "вот след!"}
+          {tri(lang, "міне, із!", "вот след!", "here's the trace!")}
         </span>
         {d.reading.traceHint}
       </p>
       <div className="flex items-center gap-2 flex-wrap">
         <Pill>
-          {lang === "kk" ? "Дәлел:" : "Доказательство:"}{" "}
+          {tri(lang, "Дәлел:", "Доказательство:", "Evidence:")}{" "}
           <span className="font-code font-bold">{p.selected.length}</span>
         </Pill>
         {accepted.length > 0 && (
@@ -256,12 +256,8 @@ export function QuestionRunner(p: Props) {
             }}
           >
             {p.selected.length > 0
-              ? lang === "kk"
-                ? "Жауапқа өту"
-                : "К ответу"
-              : lang === "kk"
-                ? "Жауапсыз жалғастыру"
-                : "Продолжить без доказательства"}
+              ? tri(lang, "Жауапқа өту", "К ответу", "To the answer")
+              : tri(lang, "Жауапсыз жалғастыру", "Продолжить без доказательства", "Continue without evidence")}
             <ChevronRight className="h-4 w-4 ml-1" aria-hidden />
           </Button>
         )}
@@ -289,14 +285,14 @@ export function QuestionRunner(p: Props) {
                 p.onPatch({ answer: null });
                 setFeedbackKind("bad");
                 setFeedback(
-                  lang === "kk" ? "Жауап есепке енбеді" : "Ответ не засчитан"
+                  tri(lang, "Жауап есепке енбеді", "Ответ не засчитан", "Answer not counted")
                 );
                 finish("wrong");
                 return;
               }
               // give up: reveal the evidence, record wrong (escape hatch)
               p.onPatch({ evidenceRevealed: true, withHelp: true });
-              setFeedback(q.hints[2][lang]);
+              setFeedback(pickBi(q.hints[2], lang));
               setFeedbackKind("bad");
               finish("wrong");
             }}
@@ -319,7 +315,7 @@ export function QuestionRunner(p: Props) {
     }
     if (p.answer === null || p.answer === "") {
       setFeedbackKind("warn");
-      setFeedback(lang === "kk" ? "Жауапты таңда." : "Выбери ответ.");
+      setFeedback(tri(lang, "Жауапты таңда.", "Выбери ответ.", "Choose an answer."));
       return;
     }
     const correct = answerIsCorrect(p.answer);
@@ -355,7 +351,7 @@ export function QuestionRunner(p: Props) {
     if (!p.diagnostic && (q.kind === "choice" || q.kind === "check")) {
       const opt = q.options?.find((o) => o.id === p.answer);
       if (opt && opt.trap && opt.why) {
-        setTrapShown({ trap: opt.trap, why: opt.why[lang] });
+        setTrapShown({ trap: opt.trap, why: pickBi(opt.why, lang) });
         p.onPatch({ wrongOptions: [...p.wrongOptions, opt.id], answer: null });
       } else {
         p.onPatch({ answer: null });
@@ -365,7 +361,7 @@ export function QuestionRunner(p: Props) {
       const cw = q.numeric.commonWrong?.find(
         (c) => Math.abs(c.value - (n ?? Number.NaN)) < 1e-9
       );
-      if (cw) setTrapShown({ trap: "near_detail", why: cw.feedback[lang] });
+      if (cw) setTrapShown({ trap: "near_detail", why: pickBi(cw.feedback, lang) });
       p.onPatch({ answer: null });
     } else {
       p.onPatch({ answer: null });
@@ -442,7 +438,7 @@ export function QuestionRunner(p: Props) {
       // diagnostic mode: NO reveal, NO explanation — record wrong only
       p.onPatch({ answer: null });
       setFeedbackKind("bad");
-      setFeedback(lang === "kk" ? "Жауап есепке енбеді" : "Ответ не засчитан");
+      setFeedback(tri(lang, "Жауап есепке енбеді", "Ответ не засчитан", "Answer not counted"));
       finish("wrong");
       return;
     }
@@ -453,7 +449,7 @@ export function QuestionRunner(p: Props) {
     }
     setRevealedKey(true);
     setFeedbackKind("bad");
-    setFeedback(q.hints[2][lang]);
+    setFeedback(pickBi(q.hints[2], lang));
     finish("wrong");
   };
 
@@ -521,7 +517,7 @@ export function QuestionRunner(p: Props) {
               )}
             </div>
             <p className="text-xs text-ink-faint mt-1">
-              {lang === "kk" ? "Мысалы: 3,75 немесе 3.75" : "Например: 3,75 или 3.75"}
+              {tri(lang, "Мысалы: 3,75 немесе 3.75", "Например: 3,75 или 3.75", "For example: 3,75 or 3.75")}
             </p>
           </div>
         )}
@@ -551,13 +547,13 @@ export function QuestionRunner(p: Props) {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" className="btn-hard bg-success text-white min-h-11" onClick={() => selfAssess("full")}>
-                    {lang === "kk" ? "Толық жауап бердім" : "Ответил полно"}
+                    {tri(lang, "Толық жауап бердім", "Ответил полно", "I answered fully")}
                   </Button>
                   <Button size="sm" className="btn-hard bg-card min-h-11" onClick={() => selfAssess("partial")}>
-                    {lang === "kk" ? "Жартылай" : "Частично"}
+                    {tri(lang, "Жартылай", "Частично", "Partially")}
                   </Button>
                   <Button size="sm" className="btn-hard bg-card min-h-11" onClick={() => selfAssess("no")}>
-                    {lang === "kk" ? "Толық емес" : "Неполно"}
+                    {tri(lang, "Толық емес", "Неполно", "Not fully")}
                   </Button>
                 </div>
               </div>
@@ -602,7 +598,7 @@ export function QuestionRunner(p: Props) {
                   onClick={giveUp}
                 >
                   <Ghost className="h-4 w-4 mr-1.5" aria-hidden />
-                  {lang === "kk" ? "Білмеймін" : "Не знаю"}
+                  {tri(lang, "Білмеймін", "Не знаю", "I don't know")}
                 </Button>
               )}
             </div>
@@ -641,7 +637,7 @@ export function QuestionRunner(p: Props) {
         <AlertDescription>{d.reading.guessedProve}</AlertDescription>
       </Alert>
       <Pill>
-        {lang === "kk" ? "Дәлел:" : "Доказательство:"}{" "}
+        {tri(lang, "Дәлел:", "Доказательство:", "Evidence:")}{" "}
         <span className="font-code font-bold">{p.selected.length}</span>
       </Pill>
       <div className="flex gap-2 flex-wrap">
@@ -665,7 +661,7 @@ export function QuestionRunner(p: Props) {
   const pickReason = (rid: string) => {
     const opt = q.reason?.options.find((o) => o.id === rid);
     if (!opt) return;
-    setFeedback(opt.feedback[lang]);
+    setFeedback(pickBi(opt.feedback, lang));
     setFeedbackKind(rid === q.reason?.correct ? "ok" : "warn");
     const provenFirst = p.firstCheck?.evidenceOk === 2 || accepted.length === 0;
     if (rid === q.reason?.correct) {

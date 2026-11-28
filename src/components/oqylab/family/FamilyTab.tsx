@@ -34,7 +34,7 @@ import {
   telegramText,
   whatsappUrl,
 } from "@/lib/oqylab/parentReport";
-import type { Lang } from "@/lib/oqylab/schema";
+import { pickBi, tri, type Lang } from "@/lib/oqylab/schema";
 import { REGULAR_PACKS } from "@/data/packs";
 import {
   Card,
@@ -190,7 +190,7 @@ export function FamilyTab() {
 
   const smsChunks = useMemo(() => {
     if (!smsQuestion) return null;
-    return buildSmsCard(smsText, smsQuestion.prompt[lang], lang);
+    return buildSmsCard(smsText, pickBi(smsQuestion.prompt, lang), lang);
   }, [smsQuestion, smsText, lang]);
 
   // expected option letter (index of the correct option → A, B, C…)
@@ -217,7 +217,7 @@ export function FamilyTab() {
     if (!ttsOk || !question) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(question.prompt[lang]);
-    u.lang = lang === "kk" ? "kk-KZ" : "ru-RU";
+    u.lang = tri(lang, "kk-KZ", "ru-RU", "en-US");
     u.rate = 0.9;
     window.speechSynthesis.speak(u);
   };
@@ -278,7 +278,7 @@ export function FamilyTab() {
     } else {
       // ladder hint, strategy level — never the answer
       setSmsResult("wrong");
-      setSmsHintText(smsHint(smsQuestion.hints[0][lang], lang));
+      setSmsHintText(smsHint(pickBi(smsQuestion.hints[0], lang), lang));
     }
   };
 

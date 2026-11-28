@@ -1,0 +1,89 @@
+{
+  "beats": [
+    {
+      "id": "d01_intro",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d01_intro.wav",
+      "duration": 7.32
+    },
+    {
+      "id": "d02_library",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d02_library.wav",
+      "duration": 11.856
+    },
+    {
+      "id": "d03_evidence",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d03_evidence.wav",
+      "duration": 7.704
+    },
+    {
+      "id": "d04_answer",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d04_answer.wav",
+      "duration": 6.072
+    },
+    {
+      "id": "d05_wrong",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d05_wrong.wav",
+      "duration": 11.76
+    },
+    {
+      "id": "d06_hints",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d06_hints.wav",
+      "duration": 10.8
+    },
+    {
+      "id": "d07_prove",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d07_prove.wav",
+      "duration": 7.944
+    },
+    {
+      "id": "d08_offline",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d08_offline.wav",
+      "duration": 12.696
+    },
+    {
+      "id": "d09_teacher",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d09_teacher.wav",
+      "duration": 15.024
+    },
+    {
+      "id": "d10_close",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d10_close.wav",
+      "duration": 5.952
+    },
+    {
+      "id": "d11_kk",
+      "lang": "kk",
+      "voice": "kk-KZ-DauletNeural",
+      "wav": "audio-en/demo/d11_kk.wav",
+      "duration": 4.512
+    },
+    {
+      "id": "d12_end",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/demo/d12_end.wav",
+      "duration": 4.968
+    }
+  ],
+  "total_speech_sec": 106.608
+}

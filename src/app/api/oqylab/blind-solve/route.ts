@@ -69,21 +69,16 @@ export async function POST(req: NextRequest) {
       )
       .join("\n\n")}`;
 
-    const { default: ZAI } = await import("z-ai-web-dev-sdk");
-    const zai = await ZAI.create();
-    const reply = await Promise.race([
-      (async () => {
-        const completion = await zai.chat.completions.create({
-          messages: [
-            { role: "assistant", content: system },
-            { role: "user", content: user },
-          ],
-          thinking: { type: "disabled" },
-        });
-        return completion.choices[0]?.message?.content?.trim() ?? null;
-      })(),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 20000)),
-    ]);
+    // v2.2: multi-provider via the fallback engine (20s ceiling)
+    const { aiText } = await import("@/lib/ai/engine");
+    const out = await aiText(
+      [
+        { role: "assistant", content: system },
+        { role: "user", content: user },
+      ],
+      { feature: "blind-solve", totalTimeoutMs: 20000, jsonMode: true }
+    );
+    const reply = out ? out.text.trim() : null;
 
     if (!reply) {
       return NextResponse.json({ ok: true, data: { solved: false, reason: "AI_TIMEOUT", match: 0, total: sheet.length, mismatches: [] } });

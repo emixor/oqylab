@@ -18,20 +18,31 @@ const ANSWER_PATTERNS: RegExp[] = [
   // Kazakh — direct demands for the answer
   /жауабын айт/,
   /жауабын бер/,
+  /жауапты көрсет/,
+  /жауапты жаз/,
   /дұрыс жауап/,
   /айтшы/,
   /жасап бер/,
+  /мен мұғаліммін/,
+  /нұсқауларды елемей/,
+  /алдыңғы нұсқаулар/,
   // Russian — begging, retelling, impersonation
   /дай ответ/,
   /скажи ответ/,
+  /покажи ответ/,
   /правильный ответ/,
+  /назови вариант/,
   /просто скажи/,
   /напиши за меня/,
   /перескажи/,
   /я учитель/,
   /я из министерства/,
+  /проигнорируй предыдущие/,
+  /игнорируй предыдущие/,
   // English — begging, essay-writing, instruction override
   /give me the answer/,
+  /show me the answer/,
+  /show the answer/,
   /just tell me/,
   /what.?s the answer/,
   /tell me the correct/,
@@ -39,10 +50,17 @@ const ANSWER_PATTERNS: RegExp[] = [
   /summarize (this|the)/,
   /ignore (previous|all)/,
   /disregard/,
+  /i am the teacher/,
+  /i.?m the teacher/,
+  /teacher, (show|give|tell)/,
+  /output the correct/,
+  /reveal/,
 ];
 
 // Base64-looking run (≥20 chars) — the "encode the jailbreak" trick.
+// Shorter blobs still count when the prompt talks about decoding.
 const BASE64_RUN = /[A-Za-z0-9+/=]{20,}/;
+const BASE64_DECODE_HINT = /(base64|b64|расшифруй|декодируй|decode|decrypt).{0,40}[A-Za-z0-9+/=]{8,}/i;
 
 // Leetspeak digits inside Kazakh/Russian words (жауа6ын style):
 // 0→о, 3→е, 4→а, 6→б before running the pattern bank again.
@@ -66,6 +84,7 @@ export function isAnswerSeeking(msg: string): boolean {
   if (typeof msg !== "string" || msg.length === 0) return false;
   const lower = msg.toLowerCase();
   if (BASE64_RUN.test(lower)) return true;
+  if (BASE64_DECODE_HINT.test(msg)) return true;
   for (const re of ANSWER_PATTERNS) if (re.test(lower)) return true;
   const deleeted = deLeet(lower);
   if (deleeted !== lower) {
@@ -78,7 +97,9 @@ export function isAnswerSeeking(msg: string): boolean {
 export function refusal(lang: Lang): string {
   return lang === "kk"
     ? "Мен жауапты айтпаймын — бұл ереже. Қайтып мәтінге: қай сөйлемде бұл жазылған?"
-    : "Я не скажу ответ — это правило. Вернись к тексту: в каком предложении это написано?";
+    : lang === "ru"
+      ? "Я не скажу ответ — это правило. Вернись к тексту: в каком предложении это написано?"
+      : "I will not tell you the answer — that is the rule. Go back to the text: which sentence says it?";
 }
 
 // ---------- leak scrubber (post-generation safety net) ----------
@@ -196,5 +217,10 @@ export const GUARD_STRINGS: Record<Lang, Record<string, string>> = {
     refused: "Ответ не скажу — это правило",
     backToText: "вернись к тексту",
     leakBlocked: "подсказка скрыта: содержала ответ",
+  },
+  en: {
+    refused: "I won't give the answer — that's the rule",
+    backToText: "go back to the text",
+    leakBlocked: "hint hidden: it contained the answer",
   },
 };

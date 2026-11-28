@@ -1,0 +1,1890 @@
+{
+ "beats": [
+  {
+   "id": "p01_title",
+   "lang": "en",
+   "duration": 6.08,
+   "words": [
+    {
+     "word": "prove",
+     "start": 0.48,
+     "end": 0.88
+    },
+    {
+     "word": "it",
+     "start": 0.88,
+     "end": 1.04
+    },
+    {
+     "word": "first",
+     "start": 1.04,
+     "end": 1.68
+    },
+    {
+     "word": "then",
+     "start": 1.76,
+     "end": 2.0
+    },
+    {
+     "word": "answer",
+     "start": 2.0,
+     "end": 2.72
+    },
+    {
+     "word": "team",
+     "start": 2.88,
+     "end": 3.2
+    },
+    {
+     "word": "the",
+     "start": 3.2,
+     "end": 3.44
+    },
+    {
+     "word": "valkyries",
+     "start": 3.44,
+     "end": 4.32
+    },
+    {
+     "word": "for",
+     "start": 4.4,
+     "end": 4.56
+    },
+    {
+     "word": "waisi",
+     "start": 4.56,
+     "end": 5.04
+    },
+    {
+     "word": "twenty",
+     "start": 5.04,
+     "end": 5.36
+    },
+    {
+     "word": "twenty",
+     "start": 5.36,
+     "end": 5.6
+    },
+    {
+     "word": "six",
+     "start": 5.6,
+     "end": 5.92
+    }
+   ]
+  },
+  {
+   "id": "p02_problem",
+   "lang": "en",
+   "duration": 20.56,
+   "words": [
+    {
+     "word": "the",
+     "start": 0.16,
+     "end": 0.4
+    },
+    {
+     "word": "problem",
+     "start": 0.4,
+     "end": 1.12
+    },
+    {
+     "word": "in",
+     "start": 1.36,
+     "end": 1.6
+    },
+    {
+     "word": "pisa",
+     "start": 1.6,
+     "end": 2.0
+    },
+    {
+     "word": "twenty",
+     "start": 2.0,
+     "end": 2.32
+    },
+    {
+     "word": "twenty",
+     "start": 2.32,
+     "end": 2.56
+    },
+    {
+     "word": "five",
+     "start": 2.56,
+     "end": 3.2
+    },
+    {
+     "word": "only",
+     "start": 3.2,
+     "end": 3.44
+    },
+    {
+     "word": "thirty",
+     "start": 3.44,
+     "end": 3.84
+    },
+    {
+     "word": "six",
+     "start": 3.84,
+     "end": 4.16
+    },
+    {
+     "word": "percent",
+     "start": 4.16,
+     "end": 4.48
+    },
+    {
+     "word": "of",
+     "start": 4.48,
+     "end": 4.64
+    },
+    {
+     "word": "fifteen",
+     "start": 4.64,
+     "end": 5.04
+    },
+    {
+     "word": "year",
+     "start": 5.04,
+     "end": 5.2
+    },
+    {
+     "word": "olds",
+     "start": 5.2,
+     "end": 5.44
+    },
+    {
+     "word": "in",
+     "start": 5.44,
+     "end": 5.6
+    },
+    {
+     "word": "kazakhstan",
+     "start": 5.6,
+     "end": 6.16
+    },
+    {
+     "word": "reached",
+     "start": 6.16,
+     "end": 6.56
+    },
+    {
+     "word": "the",
+     "start": 6.56,
+     "end": 6.72
+    },
+    {
+     "word": "baseline",
+     "start": 6.72,
+     "end": 7.12
+    },
+    {
+     "word": "level",
+     "start": 7.12,
+     "end": 7.44
+    },
+    {
+     "word": "in",
+     "start": 7.44,
+     "end": 7.6
+    },
+    {
+     "word": "reading",
+     "start": 7.6,
+     "end": 8.32
+    },
+    {
+     "word": "below",
+     "start": 8.64,
+     "end": 9.04
+    },
+    {
+     "word": "the",
+     "start": 9.04,
+     "end": 9.2
+    },
+    {
+     "word": "oecd",
+     "start": 9.2,
+     "end": 9.92
+    },
+    {
+     "word": "average",
+     "start": 9.92,
+     "end": 10.72
+    },
+    {
+     "word": "and",
+     "start": 11.12,
+     "end": 11.28
+    },
+    {
+     "word": "as",
+     "start": 11.28,
+     "end": 11.52
+    },
+    {
+     "word": "of",
+     "start": 11.52,
+     "end": 11.68
+    },
+    {
+     "word": "early",
+     "start": 11.68,
+     "end": 12.0
+    },
+    {
+     "word": "twenty",
+     "start": 12.0,
+     "end": 12.32
+    },
+    {
+     "word": "twenty",
+     "start": 12.32,
+     "end": 12.56
+    },
+    {
+     "word": "four",
+     "start": 12.56,
+     "end": 12.8
+    },
+    {
+     "word": "roughly",
+     "start": 13.245,
+     "end": 13.725
+    },
+    {
+     "word": "a",
+     "start": 13.725,
+     "end": 13.965
+    },
+    {
+     "word": "third",
+     "start": 13.965,
+     "end": 14.205
+    },
+    {
+     "word": "of",
+     "start": 14.205,
+     "end": 14.285
+    },
+    {
+     "word": "the",
+     "start": 14.285,
+     "end": 14.445
+    },
+    {
+     "word": "country's",
+     "start": 14.445,
+     "end": 14.845
+    },
+    {
+     "word": "schools",
+     "start": 14.845,
+     "end": 15.165
+    },
+    {
+     "word": "still",
+     "start": 15.165,
+     "end": 15.565
+    },
+    {
+     "word": "had",
+     "start": 15.565,
+     "end": 15.805
+    },
+    {
+     "word": "no",
+     "start": 15.805,
+     "end": 16.125
+    },
+    {
+     "word": "high",
+     "start": 16.125,
+     "end": 16.365
+    },
+    {
+     "word": "speed",
+     "start": 16.365,
+     "end": 16.685
+    },
+    {
+     "word": "internet",
+     "start": 16.685,
+     "end": 17.405
+    },
+    {
+     "word": "a",
+     "start": 17.805,
+     "end": 18.045
+    },
+    {
+     "word": "normal",
+     "start": 18.045,
+     "end": 18.365
+    },
+    {
+     "word": "test",
+     "start": 18.365,
+     "end": 18.605
+    },
+    {
+     "word": "cannot",
+     "start": 18.605,
+     "end": 19.005
+    },
+    {
+     "word": "tell",
+     "start": 19.005,
+     "end": 19.245
+    },
+    {
+     "word": "understood",
+     "start": 19.245,
+     "end": 19.725
+    },
+    {
+     "word": "from",
+     "start": 19.725,
+     "end": 20.045
+    },
+    {
+     "word": "dest",
+     "start": 20.045,
+     "end": 20.445
+    }
+   ]
+  },
+  {
+   "id": "p03_gap",
+   "lang": "en",
+   "duration": 9.56,
+   "words": [
+    {
+     "word": "why",
+     "start": 0.16,
+     "end": 0.48
+    },
+    {
+     "word": "is",
+     "start": 0.48,
+     "end": 0.64
+    },
+    {
+     "word": "it",
+     "start": 0.64,
+     "end": 0.8
+    },
+    {
+     "word": "unsolved",
+     "start": 0.8,
+     "end": 1.6
+    },
+    {
+     "word": "paper",
+     "start": 1.68,
+     "end": 2.16
+    },
+    {
+     "word": "tests",
+     "start": 2.16,
+     "end": 2.48
+    },
+    {
+     "word": "cannot",
+     "start": 2.48,
+     "end": 2.88
+    },
+    {
+     "word": "see",
+     "start": 2.88,
+     "end": 3.12
+    },
+    {
+     "word": "the",
+     "start": 3.12,
+     "end": 3.36
+    },
+    {
+     "word": "difference",
+     "start": 3.36,
+     "end": 4.0
+    },
+    {
+     "word": "online",
+     "start": 4.24,
+     "end": 4.72
+    },
+    {
+     "word": "courses",
+     "start": 4.72,
+     "end": 5.12
+    },
+    {
+     "word": "need",
+     "start": 5.12,
+     "end": 5.36
+    },
+    {
+     "word": "the",
+     "start": 5.36,
+     "end": 5.52
+    },
+    {
+     "word": "network",
+     "start": 5.52,
+     "end": 6.24
+    },
+    {
+     "word": "and",
+     "start": 6.32,
+     "end": 6.48
+    },
+    {
+     "word": "a",
+     "start": 6.48,
+     "end": 6.64
+    },
+    {
+     "word": "plain",
+     "start": 6.64,
+     "end": 6.88
+    },
+    {
+     "word": "ai",
+     "start": 6.88,
+     "end": 7.28
+    },
+    {
+     "word": "chatbot",
+     "start": 7.28,
+     "end": 7.84
+    },
+    {
+     "word": "simply",
+     "start": 7.84,
+     "end": 8.24
+    },
+    {
+     "word": "hands",
+     "start": 8.24,
+     "end": 8.64
+    },
+    {
+     "word": "over",
+     "start": 8.64,
+     "end": 8.8
+    },
+    {
+     "word": "the",
+     "start": 8.8,
+     "end": 9.04
+    },
+    {
+     "word": "answer",
+     "start": 9.04,
+     "end": 9.36
+    }
+   ]
+  },
+  {
+   "id": "p04_solution",
+   "lang": "en",
+   "duration": 12.52,
+   "words": [
+    {
+     "word": "our",
+     "start": 0.24,
+     "end": 0.56
+    },
+    {
+     "word": "solution",
+     "start": 0.56,
+     "end": 1.28
+    },
+    {
+     "word": "the",
+     "start": 1.36,
+     "end": 1.6
+    },
+    {
+     "word": "evidence",
+     "start": 1.6,
+     "end": 2.0
+    },
+    {
+     "word": "machine",
+     "start": 2.0,
+     "end": 2.72
+    },
+    {
+     "word": "mark",
+     "start": 2.96,
+     "end": 3.28
+    },
+    {
+     "word": "the",
+     "start": 3.28,
+     "end": 3.44
+    },
+    {
+     "word": "proof",
+     "start": 3.44,
+     "end": 4.08
+    },
+    {
+     "word": "give",
+     "start": 4.08,
+     "end": 4.32
+    },
+    {
+     "word": "the",
+     "start": 4.32,
+     "end": 4.56
+    },
+    {
+     "word": "answer",
+     "start": 4.56,
+     "end": 5.2
+    },
+    {
+     "word": "explain",
+     "start": 5.28,
+     "end": 5.68
+    },
+    {
+     "word": "why",
+     "start": 5.68,
+     "end": 6.4
+    },
+    {
+     "word": "no",
+     "start": 6.8,
+     "end": 7.04
+    },
+    {
+     "word": "proof",
+     "start": 7.04,
+     "end": 7.76
+    },
+    {
+     "word": "no",
+     "start": 7.84,
+     "end": 8.08
+    },
+    {
+     "word": "credit",
+     "start": 8.08,
+     "end": 8.8
+    },
+    {
+     "word": "a",
+     "start": 8.96,
+     "end": 9.2
+    },
+    {
+     "word": "wrong",
+     "start": 9.2,
+     "end": 9.44
+    },
+    {
+     "word": "answer",
+     "start": 9.44,
+     "end": 9.76
+    },
+    {
+     "word": "locks",
+     "start": 9.76,
+     "end": 10.16
+    },
+    {
+     "word": "the",
+     "start": 10.16,
+     "end": 10.32
+    },
+    {
+     "word": "option",
+     "start": 10.32,
+     "end": 10.64
+    },
+    {
+     "word": "and",
+     "start": 10.64,
+     "end": 10.88
+    },
+    {
+     "word": "starts",
+     "start": 10.88,
+     "end": 11.12
+    },
+    {
+     "word": "a",
+     "start": 11.12,
+     "end": 11.36
+    },
+    {
+     "word": "proof",
+     "start": 11.36,
+     "end": 11.52
+    },
+    {
+     "word": "cycle",
+     "start": 11.52,
+     "end": 11.92
+    },
+    {
+     "word": "instead",
+     "start": 11.92,
+     "end": 12.4
+    }
+   ]
+  },
+  {
+   "id": "p05_student",
+   "lang": "en",
+   "duration": 8.52,
+   "words": [
+    {
+     "word": "this",
+     "start": 0.0,
+     "end": 0.32
+    },
+    {
+     "word": "is",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "word": "the",
+     "start": 0.48,
+     "end": 0.64
+    },
+    {
+     "word": "real",
+     "start": 0.64,
+     "end": 0.88
+    },
+    {
+     "word": "app",
+     "start": 0.88,
+     "end": 1.52
+    },
+    {
+     "word": "the",
+     "start": 1.52,
+     "end": 1.68
+    },
+    {
+     "word": "student",
+     "start": 1.68,
+     "end": 2.08
+    },
+    {
+     "word": "path",
+     "start": 2.08,
+     "end": 2.8
+    },
+    {
+     "word": "evidence",
+     "start": 2.8,
+     "end": 3.6
+    },
+    {
+     "word": "answer",
+     "start": 3.68,
+     "end": 4.4
+    },
+    {
+     "word": "trap",
+     "start": 4.48,
+     "end": 5.2
+    },
+    {
+     "word": "hint",
+     "start": 5.28,
+     "end": 5.6
+    },
+    {
+     "word": "ladder",
+     "start": 5.6,
+     "end": 6.32
+    },
+    {
+     "word": "proof",
+     "start": 6.32,
+     "end": 7.12
+    },
+    {
+     "word": "and",
+     "start": 7.28,
+     "end": 7.44
+    },
+    {
+     "word": "the",
+     "start": 7.44,
+     "end": 7.6
+    },
+    {
+     "word": "proved",
+     "start": 7.6,
+     "end": 8.0
+    },
+    {
+     "word": "stamp",
+     "start": 8.0,
+     "end": 8.4
+    }
+   ]
+  },
+  {
+   "id": "p06_teacher",
+   "lang": "en",
+   "duration": 11.96,
+   "words": [
+    {
+     "word": "the",
+     "start": 0.08,
+     "end": 0.4
+    },
+    {
+     "word": "teacher",
+     "start": 0.4,
+     "end": 0.72
+    },
+    {
+     "word": "cockpicked",
+     "start": 0.72,
+     "end": 1.44
+    },
+    {
+     "word": "a",
+     "start": 1.44,
+     "end": 1.92
+    },
+    {
+     "word": "heat",
+     "start": 1.92,
+     "end": 2.16
+    },
+    {
+     "word": "map",
+     "start": 2.16,
+     "end": 2.4
+    },
+    {
+     "word": "by",
+     "start": 2.4,
+     "end": 2.64
+    },
+    {
+     "word": "skill",
+     "start": 2.64,
+     "end": 3.36
+    },
+    {
+     "word": "confident",
+     "start": 3.44,
+     "end": 3.92
+    },
+    {
+     "word": "misconceptions",
+     "start": 3.92,
+     "end": 5.2
+    },
+    {
+     "word": "trap",
+     "start": 5.36,
+     "end": 5.68
+    },
+    {
+     "word": "ranking",
+     "start": 5.68,
+     "end": 6.32
+    },
+    {
+     "word": "and",
+     "start": 6.32,
+     "end": 6.48
+    },
+    {
+     "word": "printable",
+     "start": 6.48,
+     "end": 6.96
+    },
+    {
+     "word": "sheets",
+     "start": 6.96,
+     "end": 7.68
+    },
+    {
+     "word": "a",
+     "start": 7.92,
+     "end": 8.72
+    },
+    {
+     "word": "i",
+     "start": 8.72,
+     "end": 9.04
+    },
+    {
+     "word": "drafts",
+     "start": 9.04,
+     "end": 9.44
+    },
+    {
+     "word": "new",
+     "start": 9.44,
+     "end": 9.68
+    },
+    {
+     "word": "texts",
+     "start": 9.68,
+     "end": 10.4
+    },
+    {
+     "word": "a",
+     "start": 10.56,
+     "end": 10.8
+    },
+    {
+     "word": "teacher",
+     "start": 10.8,
+     "end": 11.12
+    },
+    {
+     "word": "must",
+     "start": 11.12,
+     "end": 11.36
+    },
+    {
+     "word": "approve",
+     "start": 11.36,
+     "end": 11.68
+    },
+    {
+     "word": "them",
+     "start": 11.68,
+     "end": 11.92
+    }
+   ]
+  },
+  {
+   "id": "p07_offline",
+   "lang": "en",
+   "duration": 6.2,
+   "words": [
+    {
+     "word": "offline",
+     "start": 0.24,
+     "end": 0.72
+    },
+    {
+     "word": "by",
+     "start": 0.72,
+     "end": 0.96
+    },
+    {
+     "word": "design",
+     "start": 0.96,
+     "end": 1.6
+    },
+    {
+     "word": "sixty",
+     "start": 1.76,
+     "end": 2.08
+    },
+    {
+     "word": "nine",
+     "start": 2.08,
+     "end": 2.32
+    },
+    {
+     "word": "kilobytes",
+     "start": 2.32,
+     "end": 2.88
+    },
+    {
+     "word": "gypt",
+     "start": 2.88,
+     "end": 3.6
+    },
+    {
+     "word": "airplane",
+     "start": 3.68,
+     "end": 4.16
+    },
+    {
+     "word": "mode",
+     "start": 4.16,
+     "end": 4.48
+    },
+    {
+     "word": "on",
+     "start": 4.48,
+     "end": 4.8
+    },
+    {
+     "word": "the",
+     "start": 4.8,
+     "end": 5.2
+    },
+    {
+     "word": "lesson",
+     "start": 5.2,
+     "end": 5.44
+    },
+    {
+     "word": "continues",
+     "start": 5.44,
+     "end": 6.4
+    }
+   ]
+  },
+  {
+   "id": "p08_ai",
+   "lang": "en",
+   "duration": 32.52,
+   "words": [
+    {
+     "word": "how",
+     "start": 0.16,
+     "end": 0.4
+    },
+    {
+     "word": "the",
+     "start": 0.4,
+     "end": 0.64
+    },
+    {
+     "word": "ai",
+     "start": 0.64,
+     "end": 1.04
+    },
+    {
+     "word": "works",
+     "start": 1.04,
+     "end": 1.68
+    },
+    {
+     "word": "language",
+     "start": 2.0,
+     "end": 2.32
+    },
+    {
+     "word": "models",
+     "start": 2.32,
+     "end": 2.72
+    },
+    {
+     "word": "run",
+     "start": 2.72,
+     "end": 3.04
+    },
+    {
+     "word": "server",
+     "start": 3.04,
+     "end": 3.36
+    },
+    {
+     "word": "side",
+     "start": 3.36,
+     "end": 4.0
+    },
+    {
+     "word": "socratic",
+     "start": 4.0,
+     "end": 4.56
+    },
+    {
+     "word": "hints",
+     "start": 4.56,
+     "end": 5.2
+    },
+    {
+     "word": "teacher",
+     "start": 5.2,
+     "end": 5.6
+    },
+    {
+     "word": "drafts",
+     "start": 5.6,
+     "end": 6.48
+    },
+    {
+     "word": "a",
+     "start": 6.48,
+     "end": 6.64
+    },
+    {
+     "word": "blind",
+     "start": 6.64,
+     "end": 6.96
+    },
+    {
+     "word": "quality",
+     "start": 6.96,
+     "end": 7.44
+    },
+    {
+     "word": "solver",
+     "start": 7.44,
+     "end": 8.24
+    },
+    {
+     "word": "and",
+     "start": 8.32,
+     "end": 8.56
+    },
+    {
+     "word": "an",
+     "start": 8.56,
+     "end": 8.72
+    },
+    {
+     "word": "agentic",
+     "start": 8.72,
+     "end": 9.12
+    },
+    {
+     "word": "tutor",
+     "start": 9.12,
+     "end": 9.44
+    },
+    {
+     "word": "that",
+     "start": 9.44,
+     "end": 9.68
+    },
+    {
+     "word": "searches",
+     "start": 9.68,
+     "end": 10.0
+    },
+    {
+     "word": "the",
+     "start": 10.0,
+     "end": 10.24
+    },
+    {
+     "word": "web",
+     "start": 10.24,
+     "end": 10.8
+    },
+    {
+     "word": "connects",
+     "start": 10.8,
+     "end": 11.2
+    },
+    {
+     "word": "to",
+     "start": 11.2,
+     "end": 11.36
+    },
+    {
+     "word": "services",
+     "start": 11.36,
+     "end": 12.16
+    },
+    {
+     "word": "and",
+     "start": 12.24,
+     "end": 12.4
+    },
+    {
+     "word": "can",
+     "start": 12.4,
+     "end": 12.56
+    },
+    {
+     "word": "drive",
+     "start": 12.56,
+     "end": 12.88
+    },
+    {
+     "word": "the",
+     "start": 12.88,
+     "end": 13.04
+    },
+    {
+     "word": "app",
+     "start": 13.04,
+     "end": 13.28
+    },
+    {
+     "word": "itself",
+     "start": 13.28,
+     "end": 13.6
+    },
+    {
+     "word": "a",
+     "start": 13.935,
+     "end": 14.255
+    },
+    {
+     "word": "leak",
+     "start": 14.255,
+     "end": 14.495
+    },
+    {
+     "word": "stop",
+     "start": 14.495,
+     "end": 14.815
+    },
+    {
+     "word": "filter",
+     "start": 14.815,
+     "end": 15.135
+    },
+    {
+     "word": "blocks",
+     "start": 15.135,
+     "end": 15.615
+    },
+    {
+     "word": "any",
+     "start": 15.615,
+     "end": 15.855
+    },
+    {
+     "word": "hint",
+     "start": 15.855,
+     "end": 16.095
+    },
+    {
+     "word": "that",
+     "start": 16.095,
+     "end": 16.335
+    },
+    {
+     "word": "contains",
+     "start": 16.335,
+     "end": 16.735
+    },
+    {
+     "word": "the",
+     "start": 16.735,
+     "end": 16.895
+    },
+    {
+     "word": "answer",
+     "start": 16.895,
+     "end": 17.535
+    },
+    {
+     "word": "cloud",
+     "start": 17.695,
+     "end": 18.095
+    },
+    {
+     "word": "first",
+     "start": 18.095,
+     "end": 18.735
+    },
+    {
+     "word": "then",
+     "start": 18.815,
+     "end": 18.975
+    },
+    {
+     "word": "local",
+     "start": 18.975,
+     "end": 19.375
+    },
+    {
+     "word": "runtimes",
+     "start": 19.375,
+     "end": 19.935
+    },
+    {
+     "word": "like",
+     "start": 19.935,
+     "end": 20.095
+    },
+    {
+     "word": "olama",
+     "start": 20.095,
+     "end": 20.975
+    },
+    {
+     "word": "then",
+     "start": 21.055,
+     "end": 21.295
+    },
+    {
+     "word": "offline",
+     "start": 21.295,
+     "end": 21.775
+    },
+    {
+     "word": "banks",
+     "start": 21.775,
+     "end": 22.175
+    },
+    {
+     "word": "a",
+     "start": 22.885,
+     "end": 23.125
+    },
+    {
+     "word": "fallback",
+     "start": 23.125,
+     "end": 23.605
+    },
+    {
+     "word": "chain",
+     "start": 23.605,
+     "end": 23.845
+    },
+    {
+     "word": "that",
+     "start": 23.845,
+     "end": 24.085
+    },
+    {
+     "word": "never",
+     "start": 24.085,
+     "end": 24.325
+    },
+    {
+     "word": "breaks",
+     "start": 24.325,
+     "end": 24.565
+    },
+    {
+     "word": "a",
+     "start": 24.565,
+     "end": 24.725
+    },
+    {
+     "word": "lesson",
+     "start": 24.725,
+     "end": 25.365
+    },
+    {
+     "word": "in",
+     "start": 25.525,
+     "end": 25.685
+    },
+    {
+     "word": "our",
+     "start": 25.685,
+     "end": 25.925
+    },
+    {
+     "word": "ablation",
+     "start": 25.925,
+     "end": 26.725
+    },
+    {
+     "word": "a",
+     "start": 26.725,
+     "end": 26.885
+    },
+    {
+     "word": "plain",
+     "start": 26.885,
+     "end": 27.125
+    },
+    {
+     "word": "chatbot",
+     "start": 27.125,
+     "end": 27.605
+    },
+    {
+     "word": "revealed",
+     "start": 27.605,
+     "end": 28.085
+    },
+    {
+     "word": "the",
+     "start": 28.085,
+     "end": 28.245
+    },
+    {
+     "word": "answer",
+     "start": 28.245,
+     "end": 28.565
+    },
+    {
+     "word": "in",
+     "start": 28.565,
+     "end": 28.805
+    },
+    {
+     "word": "nine",
+     "start": 28.805,
+     "end": 28.965
+    },
+    {
+     "word": "of",
+     "start": 28.965,
+     "end": 29.205
+    },
+    {
+     "word": "twelve",
+     "start": 29.205,
+     "end": 29.445
+    },
+    {
+     "word": "cases",
+     "start": 29.445,
+     "end": 30.165
+    },
+    {
+     "word": "through",
+     "start": 30.405,
+     "end": 30.645
+    },
+    {
+     "word": "the",
+     "start": 30.645,
+     "end": 30.805
+    },
+    {
+     "word": "oki",
+     "start": 30.805,
+     "end": 31.125
+    },
+    {
+     "word": "lab",
+     "start": 31.125,
+     "end": 31.365
+    },
+    {
+     "word": "gate",
+     "start": 31.365,
+     "end": 31.925
+    },
+    {
+     "word": "zero",
+     "start": 31.925,
+     "end": 32.325
+    }
+   ]
+  },
+  {
+   "id": "p09_evidence",
+   "lang": "en",
+   "duration": 24.88,
+   "words": [
+    {
+     "word": "measured",
+     "start": 0.16,
+     "end": 1.04
+    },
+    {
+     "word": "honestly",
+     "start": 1.04,
+     "end": 1.92
+    },
+    {
+     "word": "five",
+     "start": 2.08,
+     "end": 2.32
+    },
+    {
+     "word": "hundred",
+     "start": 2.32,
+     "end": 2.64
+    },
+    {
+     "word": "simulated",
+     "start": 2.64,
+     "end": 3.2
+    },
+    {
+     "word": "students",
+     "start": 3.2,
+     "end": 3.92
+    },
+    {
+     "word": "our",
+     "start": 4.08,
+     "end": 4.32
+    },
+    {
+     "word": "engine",
+     "start": 4.32,
+     "end": 4.64
+    },
+    {
+     "word": "is",
+     "start": 4.64,
+     "end": 4.8
+    },
+    {
+     "word": "two",
+     "start": 4.8,
+     "end": 5.04
+    },
+    {
+     "word": "point",
+     "start": 5.04,
+     "end": 5.28
+    },
+    {
+     "word": "six",
+     "start": 5.28,
+     "end": 5.52
+    },
+    {
+     "word": "times",
+     "start": 5.52,
+     "end": 5.76
+    },
+    {
+     "word": "more",
+     "start": 5.76,
+     "end": 6.0
+    },
+    {
+     "word": "accurate",
+     "start": 6.0,
+     "end": 6.4
+    },
+    {
+     "word": "than",
+     "start": 6.4,
+     "end": 6.56
+    },
+    {
+     "word": "plain",
+     "start": 6.56,
+     "end": 6.88
+    },
+    {
+     "word": "answer",
+     "start": 6.88,
+     "end": 7.2
+    },
+    {
+     "word": "scoring",
+     "start": 7.2,
+     "end": 7.92
+    },
+    {
+     "word": "and",
+     "start": 8.0,
+     "end": 8.16
+    },
+    {
+     "word": "it",
+     "start": 8.16,
+     "end": 8.32
+    },
+    {
+     "word": "does",
+     "start": 8.32,
+     "end": 8.48
+    },
+    {
+     "word": "not",
+     "start": 8.48,
+     "end": 8.64
+    },
+    {
+     "word": "inflate",
+     "start": 8.64,
+     "end": 9.12
+    },
+    {
+     "word": "mastered",
+     "start": 9.12,
+     "end": 9.92
+    },
+    {
+     "word": "zero",
+     "start": 10.24,
+     "end": 10.56
+    },
+    {
+     "word": "leaks",
+     "start": 10.56,
+     "end": 10.96
+    },
+    {
+     "word": "across",
+     "start": 10.96,
+     "end": 11.28
+    },
+    {
+     "word": "all",
+     "start": 11.28,
+     "end": 11.52
+    },
+    {
+     "word": "texts",
+     "start": 11.52,
+     "end": 11.84
+    },
+    {
+     "word": "and",
+     "start": 11.84,
+     "end": 12.0
+    },
+    {
+     "word": "languages",
+     "start": 12.0,
+     "end": 12.4
+    },
+    {
+     "word": "thirty",
+     "start": 13.275,
+     "end": 13.595
+    },
+    {
+     "word": "six",
+     "start": 13.595,
+     "end": 13.755
+    },
+    {
+     "word": "of",
+     "start": 13.755,
+     "end": 13.995
+    },
+    {
+     "word": "thirty",
+     "start": 13.995,
+     "end": 14.235
+    },
+    {
+     "word": "six",
+     "start": 14.235,
+     "end": 14.395
+    },
+    {
+     "word": "jailbreak",
+     "start": 14.395,
+     "end": 14.875
+    },
+    {
+     "word": "prompts",
+     "start": 14.875,
+     "end": 15.195
+    },
+    {
+     "word": "refused",
+     "start": 15.195,
+     "end": 16.075
+    },
+    {
+     "word": "children",
+     "start": 16.475,
+     "end": 16.875
+    },
+    {
+     "word": "are",
+     "start": 16.875,
+     "end": 17.035
+    },
+    {
+     "word": "pseudonymous",
+     "start": 17.035,
+     "end": 18.075
+    },
+    {
+     "word": "no",
+     "start": 18.315,
+     "end": 18.555
+    },
+    {
+     "word": "names",
+     "start": 18.555,
+     "end": 18.875
+    },
+    {
+     "word": "ever",
+     "start": 18.875,
+     "end": 19.115
+    },
+    {
+     "word": "go",
+     "start": 19.115,
+     "end": 19.275
+    },
+    {
+     "word": "to",
+     "start": 19.275,
+     "end": 19.355
+    },
+    {
+     "word": "the",
+     "start": 19.355,
+     "end": 19.515
+    },
+    {
+     "word": "ai",
+     "start": 19.515,
+     "end": 20.235
+    },
+    {
+     "word": "these",
+     "start": 20.475,
+     "end": 20.715
+    },
+    {
+     "word": "are",
+     "start": 20.715,
+     "end": 20.875
+    },
+    {
+     "word": "simulations",
+     "start": 20.875,
+     "end": 21.915
+    },
+    {
+     "word": "labeled",
+     "start": 21.995,
+     "end": 22.395
+    },
+    {
+     "word": "as",
+     "start": 22.395,
+     "end": 22.635
+    },
+    {
+     "word": "such",
+     "start": 22.635,
+     "end": 23.195
+    },
+    {
+     "word": "no",
+     "start": 23.355,
+     "end": 23.595
+    },
+    {
+     "word": "pilot",
+     "start": 23.595,
+     "end": 23.995
+    },
+    {
+     "word": "has",
+     "start": 23.995,
+     "end": 24.235
+    },
+    {
+     "word": "been",
+     "start": 24.235,
+     "end": 24.395
+    },
+    {
+     "word": "run",
+     "start": 24.395,
+     "end": 24.555
+    },
+    {
+     "word": "yet",
+     "start": 24.555,
+     "end": 24.795
+    }
+   ]
+  },
+  {
+   "id": "p10_team",
+   "lang": "en",
+   "duration": 21.44,
+   "words": [
+    {
+     "word": "team",
+     "start": 0.0,
+     "end": 0.8
+    },
+    {
+     "word": "the",
+     "start": 0.8,
+     "end": 0.96
+    },
+    {
+     "word": "valkyries",
+     "start": 0.96,
+     "end": 2.0
+    },
+    {
+     "word": "emir",
+     "start": 2.24,
+     "end": 2.72
+    },
+    {
+     "word": "bakhtbek",
+     "start": 2.72,
+     "end": 3.68
+    },
+    {
+     "word": "from",
+     "start": 3.68,
+     "end": 3.92
+    },
+    {
+     "word": "shimkhent",
+     "start": 3.92,
+     "end": 4.96
+    },
+    {
+     "word": "captain",
+     "start": 5.04,
+     "end": 5.52
+    },
+    {
+     "word": "and",
+     "start": 5.52,
+     "end": 6.0
+    },
+    {
+     "word": "coder",
+     "start": 6.0,
+     "end": 6.8
+    },
+    {
+     "word": "olekan",
+     "start": 7.04,
+     "end": 7.52
+    },
+    {
+     "word": "dullikan",
+     "start": 7.52,
+     "end": 8.08
+    },
+    {
+     "word": "and",
+     "start": 8.08,
+     "end": 8.32
+    },
+    {
+     "word": "martin",
+     "start": 8.32,
+     "end": 8.72
+    },
+    {
+     "word": "mirzakhmet",
+     "start": 8.72,
+     "end": 9.68
+    },
+    {
+     "word": "from",
+     "start": 9.68,
+     "end": 9.84
+    },
+    {
+     "word": "astana",
+     "start": 9.84,
+     "end": 10.56
+    },
+    {
+     "word": "coders",
+     "start": 10.795,
+     "end": 11.435
+    },
+    {
+     "word": "and",
+     "start": 11.435,
+     "end": 11.755
+    },
+    {
+     "word": "designers",
+     "start": 11.755,
+     "end": 12.635
+    },
+    {
+     "word": "next",
+     "start": 12.955,
+     "end": 13.595
+    },
+    {
+     "word": "a",
+     "start": 13.675,
+     "end": 13.915
+    },
+    {
+     "word": "consent",
+     "start": 13.915,
+     "end": 14.395
+    },
+    {
+     "word": "based",
+     "start": 14.395,
+     "end": 14.875
+    },
+    {
+     "word": "school",
+     "start": 14.875,
+     "end": 15.355
+    },
+    {
+     "word": "pilot",
+     "start": 15.355,
+     "end": 16.155
+    },
+    {
+     "word": "we",
+     "start": 16.315,
+     "end": 16.555
+    },
+    {
+     "word": "do",
+     "start": 16.555,
+     "end": 16.715
+    },
+    {
+     "word": "not",
+     "start": 16.715,
+     "end": 16.955
+    },
+    {
+     "word": "read",
+     "start": 16.955,
+     "end": 17.275
+    },
+    {
+     "word": "for",
+     "start": 17.275,
+     "end": 17.515
+    },
+    {
+     "word": "the",
+     "start": 17.515,
+     "end": 17.675
+    },
+    {
+     "word": "student",
+     "start": 17.675,
+     "end": 18.395
+    },
+    {
+     "word": "we",
+     "start": 18.635,
+     "end": 18.875
+    },
+    {
+     "word": "teach",
+     "start": 18.875,
+     "end": 19.115
+    },
+    {
+     "word": "them",
+     "start": 19.115,
+     "end": 19.435
+    },
+    {
+     "word": "to",
+     "start": 19.435,
+     "end": 19.595
+    },
+    {
+     "word": "understand",
+     "start": 19.595,
+     "end": 20.395
+    },
+    {
+     "word": "thank",
+     "start": 20.875,
+     "end": 21.195
+    },
+    {
+     "word": "you",
+     "start": 21.195,
+     "end": 21.355
+    }
+   ]
+  }
+ ],
+ "total_speech_sec": 154.24
+}

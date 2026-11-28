@@ -13,7 +13,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BookOpen,
@@ -122,7 +122,7 @@ export const useClubsStore = create<ClubsState>()(
 
 function fmtDate(ts: number, lang: Lang): string {
   try {
-    return new Date(ts).toLocaleDateString(lang === "kk" ? "kk-KZ" : "ru-RU", {
+    return new Date(ts).toLocaleDateString(tri(lang, "kk-KZ", "ru-RU", "en-US"), {
       day: "numeric",
       month: "short",
     });
@@ -133,7 +133,7 @@ function fmtDate(ts: number, lang: Lang): string {
 
 function fmtTime(ts: number, lang: Lang): string {
   try {
-    return new Date(ts).toLocaleTimeString(lang === "kk" ? "kk-KZ" : "ru-RU", {
+    return new Date(ts).toLocaleTimeString(tri(lang, "kk-KZ", "ru-RU", "en-US"), {
       hour: "2-digit",
       minute: "2-digit",
     });
@@ -175,7 +175,7 @@ export function ClubsTab() {
     [messages, activeClub]
   );
 
-  const author = profile?.name?.trim() || (lang === "kk" ? "Оқушы" : "Ученик");
+  const author = profile?.name?.trim() || tri(lang, "Оқушы", "Ученик", "Student");
   const club = clubs.find((c) => c.id === activeClub) ?? null;
 
   const createClub = () => {
@@ -244,9 +244,7 @@ export function ClubsTab() {
         <CardContent className="space-y-3">
           {clubs.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              {lang === "kk"
-                ? "Әзірге клуб жоқ — төменде өз клубыңды құр."
-                : "Клубов пока нет — создай свой ниже."}
+              {tri(lang, "Әзірге клуб жоқ — төменде өз клубыңды құр.", "Клубов пока нет — создай свой ниже.", "No clubs yet — create yours below.")}
             </p>
           )}
           {clubs.map((c) => (
@@ -316,9 +314,7 @@ export function ClubsTab() {
                 onChange={(e) => setClubBook(e.target.value)}
                 maxLength={80}
                 className={`mt-1 ${inputCls}`}
-                placeholder={
-                  lang === "kk" ? "мысалы: Абай жолы" : "например: Путь Абая"
-                }
+                placeholder={tri(lang, "мысалы: Абай жолы", "например: Путь Абая", "e.g. The Path of Abai")}
               />
             </div>
           </div>
@@ -353,9 +349,7 @@ export function ClubsTab() {
             >
               {activeMessages.length === 0 && (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  {lang === "kk"
-                    ? "Пікірлер әзірге жоқ — бірінші болып жаз!"
-                    : "Обсуждения пока нет — напиши первым!"}
+                  {tri(lang, "Пікірлер әзірге жоқ — бірінші болып жаз!", "Обсуждения пока нет — напиши первым!", "No discussion yet — be the first to write!")}
                 </p>
               )}
               {activeMessages.map((m) => (
@@ -427,11 +421,7 @@ export function ClubsTab() {
                 onChange={(e) => setDiaryTitle(e.target.value)}
                 maxLength={120}
                 className={`mt-1 ${inputCls}`}
-                placeholder={
-                  lang === "kk"
-                    ? "мысалы: Мұхтар Әуезов, «Көксерек»"
-                    : "например: Мухтар Ауэзов, «Коксерек»"
-                }
+                placeholder={tri(lang, "мысалы: Мұхтар Әуезов, «Көксерек»", "например: Мухтар Ауэзов, «Коксерек»", "e.g. Mukhtar Auezov, “Kokserek”")}
               />
             </div>
             <div>

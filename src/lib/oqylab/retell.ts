@@ -1,3 +1,4 @@
+import { pickBi } from "./schema";
 import type { Bi, Lang, Pack } from "./schema";
 
 // ============================================================
@@ -82,7 +83,7 @@ export function scoreRetell(
   for (const b of pack.blocks) {
     if (b.type !== "prose") continue;
     for (const s of b.sentences) {
-      const terms = keyTerms(s.text[lang]);
+      const terms = keyTerms(pickBi(s.text, lang));
       if (terms.length === 0) continue;
       const hits = terms.filter((t) => termInTranscript(t, norm)).length;
       if (hits >= 2) anchors.push(s.sid);
@@ -124,5 +125,20 @@ export const RETELL_STRINGS: Record<Lang, Record<string, string>> = {
     anchorsFound: "найдено опорных предложений",
     micHidden: "микрофон недоступен — пиши текстом",
     again: "Ещё раз",
+  },
+  en: {
+    title: "TilDose: retelling",
+    subtitle: "30 seconds — in your own words",
+    record: "Record",
+    stop: "Stop",
+    type: "Type it instead",
+    listening: "Listening",
+    done: "Done",
+    score0: "No facts",
+    score1: "One fact",
+    score2: "Two or more facts",
+    anchorsFound: "anchor sentences found",
+    micHidden: "microphone unavailable — type your text",
+    again: "Try again",
   },
 };

@@ -1,0 +1,876 @@
+     1→"use client";
+     2→
+     3→// ============================================================
+     4→// PitchTab (W12) — the in-app 10-slide deck on a 1920×1080 canvas
+     5→// scaled to viewport. Keyboard (←/→/Home/End/F), wheel (25px +
+     6→// 700ms debounce), touch nav, #N deep links, fullscreen, and an
+     7→// all-slides print view. Slides 5–6 drive the REAL components
+     8→// (scripted student tour + live teacher demo class) — the pitch
+     9→// runs the product, not screenshots of it. Static fallback
+    10→// (?static=1 or a render error): a pre-rendered summary of the
+    11→// demo states replaces the live tour (taza's pattern).
+    12→// ============================================================
+    13→
+    14→import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+    15→import QRCode from "qrcode";
+    16→import { useOqyLab } from "@/lib/oqylab/store";
+    17→import { t, TRAP_NAMES } from "@/lib/oqylab/i18n";
+    18→import type { Lang } from "@/lib/oqylab/schema";
+    19→import { SKILL_KEYS } from "@/lib/oqylab/engine";
+    20→import { generateDemoClass } from "@/lib/oqylab/demo";
+    21→import { trapCard } from "@/lib/oqylab/traps";
+    22→import { POLICY_LABELS } from "@/lib/oqylab/sim";
+    23→import { APP_VERSION } from "@/lib/oqylab/version";
+    24→import simData from "@/data/sim.json";
+    25→import sizeData from "@/data/size.json";
+    26→import qaData from "@/data/qa.json";
+    27→import { useOfflineReady } from "../shared/useOfflineReady";
+    28→import { OfflineDemo } from "../reading/OfflineDemo";
+    29→import { Button } from "@/components/ui/button";
+    30→import { Badge } from "@/components/ui/badge";
+    31→import {
+    32→  ArrowLeft,
+    33→  ArrowRight,
+    34→  Crown,
+    35→  Expand,
+    36→  Github,
+    37→  Linkedin,
+    38→  MapPin,
+    39→  Plane,
+    40→  Printer,
+    41→  ScrollText,
+    42→  ShieldCheck,
+    43→} from "lucide-react";
+    44→import { PitchScriptDialog } from "./PitchScript";
+    45→
+    46→const SLIDES = 10;
+    47→
+    48→// ---------- error boundary for the LIVE slides (static fallback) ----------
+    49→
+    50→class DemoBoundary extends Component<
+    51→  { fallback: ReactNode; children: ReactNode },
+    52→  { failed: boolean }
+    53→> {
+    54→  state = { failed: false };
+    55→  static getDerivedStateFromError() {
+    56→    return { failed: true };
+    57→  }
+    58→  render() {
+    59→    return this.state.failed ? this.props.fallback : this.props.children;
+    60→  }
+    61→}
+    62→
+    63→// ---------- fact cards (slide 2) with inline source labels ----------
+    64→
+    65→const FACTS: Array<{ value: string; kk: string; ru: string; source: string }> = [
+    66→  {
+    67→    value: "36%",
+    68→    kk: "15 жастағылардың небәрі 36%-ы PISA-2025 оқу сауаттылығының базалық деңгейіне жетеді",
+    69→    ru: "Лишь 36% 15-летних достигают базового уровня читательской грамотности PISA-2025",
+    70→    source: "OECD PISA-2025 (KZ)",
+    71→  },
+    72→  {
+    73→    value: "69%",
+    74→    kk: "OECD орташа көрсеткіші — 69%: алшақтық екі есеге жуық",
+    75→    ru: "Средний показатель ОЭСР — 69%: разрыв почти вдвое",
+    76→    source: "OECD PISA-2025",
+    77→  },
+    78→  {
+    79→    value: "44%",
+    80→    kk: "математикадан базалық деңгейге жеткендер — 44%",
+    81→    ru: "44% достигают базового уровня по математике",
+    82→    source: "OECD PISA-2022 (KZ)",
+    83→  },
+    84→  {
+    85→    value: "18–37",
+    86→    kk: "ауыл мен қала арасындағы алшақтық 18–37 балл",
+    87→    ru: "разрыв между селом и городом — 18–37 баллов",
+    88→    source: "PISA KZ reports",
+    89→  },
+    90→  {
+    91→    value: "504",
+    92→    kk: "504 мектепте интернет 16 Мбит/с-тан төмен — офлайн шешім міндетті",
+    93→    ru: "в 504 школах интернет ниже 16 Мбит/с — офлайн-решение обязательно",
+    94→    source: "МЦРИП РК, 2024",
+    95→  },
+    96→];
+    97→
+    98→// ---------- team The Valkyries (slides 1 + 10, Órleu Hack 2026 roster) ----------
+    99→
+   100→const TEAM: Array<{
+   101→  name: string;
+   102→  initials: string;
+   103→  role: string;
+   104→  city: string;
+   105→  handle?: string;
+   106→  captain?: boolean;
+   107→}> = [
+   108→  { name: "Бахтбек Эмир", initials: "БЭ", role: "Капитан · Кодер", city: "Шымкент", handle: "@emixor", captain: true },
+   109→  { name: "Далихан Алихан", initials: "ДА", role: "Кодер · Дизайнер", city: "Астана" },
+   110→  { name: "Мырзахмет Мардан", initials: "ММ", role: "Кодер · Дизайнер", city: "Астана" },
+   111→];
+   112→
+   113→export function PitchTab() {
+   114→  const lang: Lang = useOqyLab((s) => s.profile?.lang) ?? "kk";
+   115→  const d = t(lang);
+   116→  const [slide, setSlide] = useState(() => {
+   117→    if (typeof window !== "undefined") {
+   118→      const m = window.location.hash.match(/^#?(\d+)$/);
+   119→      if (m) return Math.min(SLIDES, Math.max(1, Number(m[1])));
+   120→    }
+   121→    return 1;
+   122→  });
+   123→  const [allView, setAllView] = useState(false);
+   124→  // 3-minute speech script dialog (recorded-video pitch)
+   125→  const [scriptOpen, setScriptOpen] = useState(false);
+   126→  // static fallback: ?static=1 forces the non-live variant (taza pattern)
+   127→  const [staticMode] = useState(
+   128→    () =>
+   129→      typeof window !== "undefined" &&
+   130→      new URLSearchParams(window.location.search).get("static") === "1"
+   131→  );
+   132→  const [siteQr, setSiteQr] = useState<string | null>(null);
+   133→  const canvasRef = useRef<HTMLDivElement>(null);
+   134→  const [scale, setScale] = useState(0.3);
+   135→  const wheelAcc = useRef(0);
+   136→  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+   137→  const touchX = useRef<number | null>(null);
+   138→  const offlineState = useOfflineReady();
+   139→
+   140→  // slide-1 QR: the deployment URL (jurors scan → open the product)
+   141→  useEffect(() => {
+   142→    if (typeof window === "undefined") return;
+   143→    let cancelled = false;
+   144→    QRCode.toDataURL(window.location.origin, {
+   145→      errorCorrectionLevel: "M",
+   146→      margin: 1,
+   147→      width: 300,
+   148→      color: { dark: "#1d2a29", light: "#fffdf8" },
+   149→    }).then((url) => {
+   150→      if (!cancelled) setSiteQr(url);
+   151→    }).catch(() => {});
+   152→    return () => {
+   153→      cancelled = true;
+   154→    };
+   155→  }, []);
+   156→
+   157→  const demoLearners = useMemo(() => generateDemoClass(), []);
+   158→  const topTrap = useMemo(() => {
+   159→    const falls = { word_match: 0, near_detail: 0, outside_knowledge: 0, overgeneralize: 0, opposite: 0, misread_table: 0 } as Record<string, number>;
+   160→    for (const l of demoLearners) for (const a of l.attempts) if (a.trap) falls[a.trap]++;
+   161→    const sorted = Object.entries(falls).sort((a, b) => b[1] - a[1]);
+   162→    return sorted[0];
+   163→  }, [demoLearners]);
+   164→
+   165→  const go = useCallback((n: number) => {
+   166→    setSlide(Math.min(SLIDES, Math.max(1, n)));
+   167→  }, []);
+   168→
+   169→  // #N deep links (hash changes while mounted; initial value read lazily)
+   170→  useEffect(() => {
+   171→    const onHash = () => {
+   172→      const m = window.location.hash.match(/^#(\d+)$/);
+   173→      if (m) go(Number(m[1]));
+   174→    };
+   175→    window.addEventListener("hashchange", onHash);
+   176→    return () => window.removeEventListener("hashchange", onHash);
+   177→  }, [go]);
+   178→
+   179→  // scale 1920×1080 canvas to viewport — async first measure (no sync setState in effect)
+   180→  // (150 matches the container cap below, so the scaled deck never gets clipped)
+   181→  useEffect(() => {
+   182→    const update = () => {
+   183→      const el = canvasRef.current;
+   184→      if (!el) return;
+   185→      const w = el.parentElement?.clientWidth ?? window.innerWidth;
+   186→      const h = window.innerHeight - 150;
+   187→      setScale(Math.min(w / 1920, h / 1080));
+   188→    };
+   189→    const t = setTimeout(update, 0);
+   190→    window.addEventListener("resize", update);
+   191→    return () => {
+   192→      clearTimeout(t);
+   193→      window.removeEventListener("resize", update);
+   194→    };
+   195→  }, [allView]);
+   196→
+   197→  // keyboard
+   198→  useEffect(() => {
+   199→    const onKey = (e: KeyboardEvent) => {
+   200→      if (allView || scriptOpen) return;
+   201→      if (e.key === "ArrowRight" || e.key === "PageDown") go(slide + 1);
+   202→      else if (e.key === "ArrowLeft" || e.key === "PageUp") go(slide - 1);
+   203→      else if (e.key === "Home") go(1);
+   204→      else if (e.key === "End") go(SLIDES);
+   205→      else if (e.key.toLowerCase() === "f") {
+   206→        if (document.fullscreenEnabled) {
+   207→          if (document.fullscreenElement) void document.exitFullscreen();
+   208→          else void document.documentElement.requestFullscreen().catch(() => {});
+   209→        }
+   210→      }
+   211→    };
+   212→    window.addEventListener("keydown", onKey);
+   213→    return () => window.removeEventListener("keydown", onKey);
+   214→  }, [slide, go, allView, scriptOpen]);
+   215→
+   216→  // wheel: 25px threshold, 700ms debounce
+   217→  useEffect(() => {
+   218→    const el = canvasRef.current;
+   219→    if (!el || allView) return;
+   220→    const onWheel = (e: WheelEvent) => {
+   221→      e.preventDefault();
+   222→      wheelAcc.current += e.deltaY;
+   223→      if (wheelTimer.current) clearTimeout(wheelTimer.current);
+   224→      wheelTimer.current = setTimeout(() => (wheelAcc.current = 0), 700);
+   225→      if (Math.abs(wheelAcc.current) >= 25) {
+   226→        const dir = wheelAcc.current > 0 ? 1 : -1;
+   227→        wheelAcc.current = 0;
+   228→        go(slide + dir);
+   229→      }
+   230→    };
+   231→    el.addEventListener("wheel", onWheel, { passive: false });
+   232→    return () => el.removeEventListener("wheel", onWheel);
+   233→  }, [slide, go, allView]);
+   234→
+   235→  // touch swipe
+   236→  useEffect(() => {
+   237→    const el = canvasRef.current;
+   238→    if (!el || allView) return;
+   239→    const start = (e: TouchEvent) => (touchX.current = e.touches[0].clientX);
+   240→    const end = (e: TouchEvent) => {
+   241→      if (touchX.current === null) return;
+   242→      const dx = e.changedTouches[0].clientX - touchX.current;
+   243→      touchX.current = null;
+   244→      if (Math.abs(dx) > 60) go(slide + (dx < 0 ? 1 : -1));
+   245→    };
+   246→    el.addEventListener("touchstart", start, { passive: true });
+   247→    el.addEventListener("touchend", end, { passive: true });
+   248→    return () => {
+   249→      el.removeEventListener("touchstart", start);
+   250→      el.removeEventListener("touchend", end);
+   251→    };
+   252→  }, [slide, go, allView]);
+   253→
+   254→  const S = (n: number) => (content: React.ReactNode) => (
+   255→    <div
+   256→      className="absolute inset-0 flex flex-col px-24 py-14 overflow-hidden"
+   257→      style={n === slide ? undefined : { display: "none" }}
+   258→    >
+   259→      {content}
+   260→      <footer className="mt-auto flex items-center justify-between text-[20px] text-[color:var(--ink-faint)] font-semibold">
+   261→        <span>OqyLab · {d.tagline}</span>
+   262→        <span className="font-code">
+   263→          {n}/{SLIDES}
+   264→        </span>
+   265→      </footer>
+   266→    </div>
+   267→  );
+   268→
+   269→  const h1 = "text-[76px] font-bold leading-tight";
+   270→  const h2 = "text-[44px] font-bold mb-6";
+   271→
+   272→  // ---------- static fallback for the live student demo ----------
+   273→
+   274→  const staticDemo = (
+   275→    <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
+   276→      <Badge className="!text-[20px] px-5 py-2 bg-secondary text-secondary-foreground">
+   277→        {d.pitch.staticFallback}
+   278→      </Badge>
+   279→      <div className="grid grid-cols-5 gap-4 w-full max-w-[1600px]">
+   280→        {[
+   281→          { t: d.reading.phaseTrace, s: lang === "kk" ? "оқушы сөйлемдерді белгілейді (d2:r3)" : "ученик отмечает предложения (d2:r3)" },
+   282→          { t: d.reading.phaseAnswer, s: lang === "kk" ? "жауап + сенім 1-3" : "ответ + уверенность 1-3" },
+   283→          { t: d.reading.phaseProve, s: lang === "kk" ? "«Болжадың» → дәлелде циклі" : "«Угадал» → цикл доказательства" },
+   284→          { t: lang === "kk" ? "Тұзақ картасы" : "Карточка-ловушка", s: lang === "kk" ? "қате нұсқа → себебі көрсетіледі" : "неверный выбор → объясняется причина" },
+   285→          { t: d.reading.stampProved, s: lang === "kk" ? "толық дәлел → мөр" : "полное доказательство → штамп" },
+   286→        ].map((step, i) => (
+   287→          <div key={i} className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-5 py-6 shadow-[5px_5px_0_var(--ink)]">
+   288→            <p className="text-[24px] font-bold">{step.t}</p>
+   289→            <p className="text-[18px] text-[color:var(--ink-soft)] mt-2">{step.s}</p>
+   290→          </div>
+   291→        ))}
+   292→      </div>
+   293→      <p className="text-[20px] text-[color:var(--ink-faint)]">
+   294→        {lang === "kk"
+   295→          ? "Жанды демо — «Оқу» қойындысында, ?static=1 параметрін алып тастаңыз"
+   296→          : "Живое демо — во вкладке «Чтение»; уберите ?static=1 из адреса"}
+   297→      </p>
+   298→    </div>
+   299→  );
+   300→
+   301→  // ---------- slide content ----------
+   302→
+   303→  const slide1 = S(1)(
+   304→    <div className="flex flex-col items-center justify-center h-full text-center gap-5">
+   305→      <div className="flex items-center gap-10">
+   306→        <img src="/icon.svg" alt="" className="w-[120px] h-[120px]" />
+   307→        {siteQr && (
+   308→          <div className="bg-white rounded-xl border-[3px] border-[color:var(--ink)] p-3">
+   309→            <img src={siteQr} alt="QR" className="w-[150px] h-[150px]" />
+   310→            <p className="text-[14px] font-bold text-[#1d2a29] mt-1 font-code">
+   311→              {lang === "kk" ? "сканерле → қосымша ашылады" : "отсканируй → открой продукт"}
+   312→            </p>
+   313→          </div>
+   314→        )}
+   315→      </div>
+   316→      <h1 className={h1}>OqyLab</h1>
+   317→      <p className="text-[42px] font-semibold text-[color:var(--teal-ink)]">
+   318→        {d.tagline}
+   319→      </p>
+   320→      <p className="text-[28px] text-[color:var(--ink-soft)] max-w-[1100px]">
+   321→        {lang === "kk"
+   322→          ? "7–9 сынып: функциональды оқу сауаттылығы · дәлел механикасы · ЖИ · офлайн-бірінші"
+   323→          : "7–9 класс: функциональная читательская грамотность · механика доказательств · ИИ · офлайн-первый"}
+   324→      </p>
+   325→      <span className="stamp-proved !text-[64px]">{d.reading.stampProved}</span>
+   326→      <Badge className="!text-[24px] px-6 py-2 bg-secondary text-secondary-foreground">
+   327→        Órleu Hack 2026 · {lang === "kk" ? "Кейс 3: Білім" : "Кейс 3: Образование"}
+   328→      </Badge>
+   329→      <p className="text-[26px] font-bold flex items-center gap-2.5 text-[color:var(--ink-soft)]">
+   330→        <Crown className="w-7 h-7 text-[color:var(--stamp)]" aria-hidden />
+   331→        The Valkyries · Бахтбек Эмир · Далихан Алихан · Мырзахмет Мардан
+   332→      </p>
+   333→    </div>
+   334→  );
+   335→
+   336→  const slide2 = S(2)(
+   337→    <div className="h-full flex flex-col">
+   338→      <h2 className={h2}>
+   339→        {lang === "kk" ? "Мәселе: оқу түсінуден қалды" : "Проблема: чтение перестало быть пониманием"}
+   340→      </h2>
+   341→      <div className="grid grid-cols-5 gap-5 flex-1 items-stretch">
+   342→        {FACTS.map((f) => (
+   343→          <div
+   344→            key={f.value}
+   345→            className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-5 flex flex-col shadow-[6px_6px_0_var(--ink)]"
+   346→          >
+   347→            <p className="font-code font-bold text-[64px] text-[color:var(--coral)] leading-none">{f.value}</p>
+   348→            <p className="text-[22px] mt-3 leading-snug flex-1">{lang === "kk" ? f.kk : f.ru}</p>
+   349→            <p className="text-[16px] mt-2 text-[color:var(--ink-faint)] border-t-2 border-dashed border-[color:var(--border)] pt-2">
+   350→              ⌗ {f.source}
+   351→            </p>
+   352→          </div>
+   353→        ))}
+   354→      </div>
+   355→    </div>
+   356→  );
+   357→
+   358→  const slide3 = S(3)(
+   359→    <div className="h-full flex flex-col">
+   360→      <h2 className={h2}>{lang === "kk" ? "Бұл неге шешілмейді" : "Почему это не решено"}</h2>
+   361→      <div className="grid grid-cols-2 gap-10 flex-1">
+   362→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 relative shadow-[6px_6px_0_var(--ink)]">
+   363→          <p className="text-[26px] font-bold mb-4">
+   364→            {lang === "kk" ? "«Кәдімгі тест» бүгін" : "«Обычный тест» сегодня"}
+   365→          </p>
+   366→          <div className="space-y-3 text-[24px]">
+   367→            <p>✓ {lang === "kk" ? "Сұрақ → 4 нұсқа → ұпай" : "Вопрос → 4 варианта → балл"}</p>
+   368→            <p>✓ {lang === "kk" ? "Болжадың ба? Ұпай солай" : "Угадал? Балл тот же"}</p>
+   369→            <p>✓ {lang === "kk" ? "Интернет әрқашан керек" : "Интернет нужен всегда"}</p>
+   370→          </div>
+   371→          <span className="hand-note !text-[40px] absolute right-10 bottom-24 rotate-[-8deg] text-[color:var(--stamp)]">
+   372→            {lang === "kk" ? "ал неге? болжадың ба?" : "а почему? угадал?"}
+   373→          </span>
+   374→          <span className="hand-note !text-[34px] absolute left-16 bottom-8 rotate-[4deg]">
+   375→            {lang === "kk" ? "мәтіннің қай жерінде??" : "где в тексте??"}
+   376→          </span>
+   377→        </div>
+   378→        <table className="text-[22px] self-start w-full border-separate border-spacing-y-2">
+   379→          <thead>
+   380→            <tr className="text-left text-[color:var(--ink-faint)]">
+   381→              <th />
+   382→              <th>{lang === "kk" ? "Кәдімгі тест" : "Обычный тест"}</th>
+   383→              <th>{lang === "kk" ? "Онлайн-курстар" : "Онлайн-курсы"}</th>
+   384→              <th className="text-[color:var(--primary)]">OqyLab</th>
+   385→            </tr>
+   386→          </thead>
+   387→          <tbody className="font-semibold">
+   388→            {[
+   389→              [lang === "kk" ? "Жауаптың дәлелі" : "Доказательство ответа", "—", "—", "✓"],
+   390→              [lang === "kk" ? "«Болжады» мен «түсінді» айырады" : "Различает «угадал» и «понял»", "—", lang === "kk" ? "жартылай" : "частично", "✓"],
+   391→              [lang === "kk" ? "Желісіз жұмыс істейді" : "Работает без сети", lang === "kk" ? "✓ (қағаз)" : "✓ (бумага)", "—", "✓"],
+   392→              [lang === "kk" ? "Бейімді күрделік" : "Адаптивная сложность", "—", "—", "✓"],
+   393→              [lang === "kk" ? "Мұғалім тұзақтарды көреді" : "Учитель видит ловушки", "—", "—", "✓"],
+   394→            ].map((row, i) => (
+   395→              <tr key={i}>
+   396→                {row.map((cell, j) => (
+   397→                  <td
+   398→                    key={j}
+   399→                    className={`bg-card border-2 border-[color:var(--border)] px-4 py-2 ${j === 3 ? "border-[color:var(--primary)] text-[color:var(--primary)]" : ""}`}
+   400→                  >
+   401→                    {cell}
+   402→                  </td>
+   403→                ))}
+   404→              </tr>
+   405→            ))}
+   406→          </tbody>
+   407→        </table>
+   408→      </div>
+   409→    </div>
+   410→  );
+   411→
+   412→  const slide4 = S(4)(
+   413→    <div className="h-full flex flex-col">
+   414→      <h2 className={h2}>{lang === "kk" ? "Шешім: дәлел машинасы" : "Решение: машина доказательств"}</h2>
+   415→      <div className="flex items-center justify-center gap-6 my-4">
+   416→        {[
+   417→          { t: d.reading.phaseTrace, s: lang === "kk" ? "дәлел-сөйлемдерді белгіле" : "отметь предложения-доказательства" },
+   418→          { t: d.reading.phaseAnswer, s: lang === "kk" ? "жауап + сенімді таңда" : "выбери ответ + уверенность" },
+   419→          { t: d.reading.phaseReason, s: lang === "kk" ? "неге екенін түсіндір" : "объясни, почему" },
+   420→        ].map((step, i) => (
+   421→          <div key={step.t} className="flex items-center gap-4">
+   422→            <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-8 py-5 text-center shadow-[6px_6px_0_var(--ink)] w-[360px]">
+   423→              <p className="text-[30px] font-bold">{step.t}</p>
+   424→              <p className="text-[20px] text-[color:var(--ink-soft)] mt-1">{step.s}</p>
+   425→            </div>
+   426→            {i < 2 && <ArrowRight className="w-12 h-12" aria-hidden />}
+   427→          </div>
+   428→        ))}
+   429→      </div>
+   430→      <p className="text-center text-[24px] font-semibold text-[color:var(--teal-ink)]">
+   431→        {lang === "kk"
+   432→          ? "жауап дұрыс, дәлел жоқ → «дәлелде»-циклі міндетті; қате → нұсқа өшеді, жауап ашылмайды"
+   433→          : "ответ верный без доказательства → принудительный цикл «докажи»; неверный → вариант отключается, ответ не раскрывается"}
+   434→      </p>
+   435→      <div className="grid grid-cols-5 gap-4 mt-6">
+   436→        {[
+   437→          { o: "full", p: "3" },
+   438→          { o: "almost", p: "2" },
+   439→          { o: "partial_guess", p: "1" },
+   440→          { o: "evidence_only", p: "1" },
+   441→          { o: "wrong", p: "0" },
+   442→        ].map(({ o, p }) => (
+   443→          <div key={o} className="rounded-xl border-2 border-[color:var(--ink)] bg-card p-4 text-center">
+   444→            <p className="font-code font-bold text-[40px]">{p}</p>
+   445→            <p className="text-[18px] leading-tight mt-1">
+   446→              {o === "full"
+   447→                ? d.reading.outcomeFull
+   448→                : o === "almost"
+   449→                  ? d.reading.outcomeAlmost
+   450→                  : o === "partial_guess"
+   451→                    ? d.reading.outcomePartialGuess
+   452→                    : o === "evidence_only"
+   453→                      ? d.reading.outcomeEvidenceOnly
+   454→                      : d.reading.outcomeWrong}
+   455→            </p>
+   456→          </div>
+   457→        ))}
+   458→      </div>
+   459→      <p className="text-center text-[22px] mt-4 text-[color:var(--ink-soft)]">
+   460→        {lang === "kk"
+   461→          ? "әр жолдама −1 ұпай · θ-модельді тек бірінші әрекет қоректендіреді"
+   462→          : "каждая подсказка −1 очко · только первая попытка питает θ-модель"}
+   463→      </p>
+   464→    </div>
+   465→  );
+   466→
+   467→  const slide5 = S(5)(
+   468→    <div className="h-full flex flex-col">
+   469→      <h2 className={h2}>
+   470→        <span className="text-[color:var(--primary)]">{d.pitch.live}</span>
+   471→      </h2>
+   472→      <p className="text-[24px] mb-2 text-[color:var(--ink-soft)]">
+   473→        {lang === "kk"
+   474→          ? "Бұл скриншот емес — тренажёрдің нағыз компоненттері жұмыс істеп тұр: «Демо-саяхатты бастау» түймесін бас."
+   475→          : "Это не скриншот — работают настоящие компоненты тренажёра: нажми «Начать демо-тур»."}
+   476→      </p>
+   477→      <div
+   478→        className="flex-1 min-h-0 overflow-y-auto oqy-scroll rounded-2xl border-[3px] border-[color:var(--ink)] bg-card/60 p-4"
+   479→        style={{ zoom: `${Math.max(0.75, scale * 2.2)}` }}
+   480→      >
+   481→        {staticMode ? (
+   482→          staticDemo
+   483→        ) : (
+   484→          <DemoBoundary fallback={staticDemo}>
+   485→            <OfflineDemo onClose={() => {}} />
+   486→          </DemoBoundary>
+   487→        )}
+   488→      </div>
+   489→    </div>
+   490→  );
+   491→
+   492→  const slide6 = S(6)(
+   493→    <div className="h-full flex flex-col">
+   494→      <h2 className={h2}>
+   495→        <span className="text-[color:var(--primary)]">{d.pitch.liveTeacher}</span>
+   496→      </h2>
+   497→      <div className="grid grid-cols-3 gap-6 flex-1">
+   498→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-5 shadow-[6px_6px_0_var(--ink)] overflow-hidden">
+   499→          <p className="text-[24px] font-bold mb-3">{d.teacher.heat}</p>
+   500→          <div className="overflow-hidden">
+   501→            <table className="w-full text-[16px]">
+   502→              <tbody>
+   503→                {demoLearners.slice(0, 7).map((l) => (
+   504→                  <tr key={l.id}>
+   505→                    <td className="pr-2 font-semibold whitespace-nowrap text-[15px]">{l.name}</td>
+   506→                    {SKILL_KEYS.map((s) => {
+   507→                      const rows = l.attempts.filter((a) => a.skill === s);
+   508→                      const pct = rows.length === 0 ? 0 : Math.round((rows.reduce((x, a) => x + a.score, 0) / rows.length) * 100);
+   509→                      return (
+   510→                        <td key={s} className="px-0.5">
+   511→                          <div
+   512→                            className={`rounded text-center font-code text-[13px] py-1 ${
+   513→                              rows.length === 0
+   514→                                ? "bg-muted text-[color:var(--ink-faint)]"
+   515→                                : pct < 50
+   516→                                  ? "bg-[color:var(--coral)]/25"
+   517→                                  : pct < 75
+   518→                                    ? "bg-[color:var(--marker)]/60"
+   519→                                    : "bg-[color:var(--success)]/30"
+   520→                            }`}
+   521→                          >
+   522→                            {rows.length === 0 ? "—" : pct}
+   523→                          </div>
+   524→                        </td>
+   525→                      );
+   526→                    })}
+   527→                  </tr>
+   528→                ))}
+   529→              </tbody>
+   530→            </table>
+   531→          </div>
+   532→          <p className="text-[15px] mt-2 text-[color:var(--ink-faint)] font-code">
+   533→            {d.teacher.heatLegend} · 12 {lang === "kk" ? "демо-оқушы (детерминді)" : "демо-учеников (детерминированные)"}
+   534→          </p>
+   535→        </div>
+   536→        <div className="rounded-2xl border-[3px] border-[color:var(--coral)] bg-card p-5 shadow-[6px_6px_0_var(--ink)]">
+   537→          <p className="text-[24px] font-bold mb-3">
+   538→            {d.teacher.trapRanking}: {topTrap ? TRAP_NAMES[topTrap[0]]?.[lang] : "—"}
+   539→          </p>
+   540→          {topTrap && trapCard(topTrap[0]) && (
+   541→            <>
+   542→              <p className="text-[19px]">{trapCard(topTrap[0])!.why[lang]}</p>
+   543→              <p className="text-[19px] mt-3 font-semibold">
+   544→                {lang === "kk" ? "Оқушыға кеңес:" : "Совет ученику:"} {trapCard(topTrap[0])!.tip[lang]}
+   545→              </p>
+   546→            </>
+   547→          )}
+   548→          <p className="text-[16px] mt-4 font-code text-[color:var(--ink-faint)]">
+   549→            {topTrap ? `${topTrap[1]} ${d.teacher.trapFalls.toLowerCase()}` : ""}
+   550→          </p>
+   551→        </div>
+   552→        <div className="rounded-2xl border-[3px] border-[color:var(--secondary)] bg-card p-5 shadow-[6px_6px_0_var(--ink)]">
+   553→          <p className="text-[24px] font-bold mb-3">{d.teacher.whatTomorrow}</p>
+   554→          {topTrap && trapCard(topTrap[0]) && (
+   555→            <>
+   556→              <p className="text-[18px] font-semibold">{trapCard(topTrap[0])!.lessonPlan[lang].intro}</p>
+   557→              <ol className="list-decimal pl-6 mt-2 space-y-1.5 text-[17px]">
+   558→                {trapCard(topTrap[0])!.lessonPlan[lang].steps.map((s, i) => (
+   559→                  <li key={i}>{s}</li>
+   560→                ))}
+   561→              </ol>
+   562→              <p className="text-[18px] mt-2 font-semibold">{trapCard(topTrap[0])!.lessonPlan[lang].close}</p>
+   563→              <p className="text-[15px] mt-3 text-[color:var(--ink-faint)]">
+   564→                {lang === "kk" ? "+ банкіден басып шығаратын мини-лист (1 басу)" : "+ печатный мини-лист из банка (1 клик)"}
+   565→              </p>
+   566→            </>
+   567→          )}
+   568→        </div>
+   569→      </div>
+   570→    </div>
+   571→  );
+   572→
+   573→  const slide7 = S(7)(
+   574→    <div className="h-full flex flex-col">
+   575→      <h2 className={h2}>{lang === "kk" ? "Офлайн — өлшенді, уәде емес" : "Офлайн — измерено, не обещано"}</h2>
+   576→      <div className="grid grid-cols-3 gap-8 flex-1 items-center">
+   577→        <div className="text-center rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
+   578→          <p className="font-code font-bold text-[110px] leading-none text-[color:var(--primary)]">
+   579→            {sizeData.gzipKb ?? "—"}
+   580→          </p>
+   581→          <p className="text-[26px] font-semibold mt-2">KB gzip</p>
+   582→          <p className="text-[18px] text-[color:var(--ink-faint)] mt-1">
+   583→            {lang === "kk" ? "қосымшаның салмағы — жинақтау кезінде өлшенді" : "вес приложения — измерено при сборке"} · {sizeData.files ?? 0} files
+   584→          </p>
+   585→        </div>
+   586→        <div className="text-center rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
+   587→          <Plane className="w-[90px] h-[90px] mx-auto" aria-hidden />
+   588→          <p className="text-[26px] font-bold mt-3">
+   589→            {offlineState === "ready" ? d.offlineReady : d.offlineNotReady}
+   590→          </p>
+   591→          <p className="text-[18px] text-[color:var(--ink-soft)] mt-2">
+   592→            {lang === "kk"
+   593→              ? "белгі SW белсенді ЖӘНЕ қабық CacheStorage-де нақты тексерілгенде ғана пайда болады — дәл қазір, осы слайдта"
+   594→              : "значок появляется только когда SW активен И оболочка проверена в CacheStorage — прямо сейчас, на этом слайде"}
+   595→          </p>
+   596→        </div>
+   597→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-8 shadow-[6px_6px_0_var(--ink)]">
+   598→          <p className="text-[24px] font-bold mb-3">{d.install.airplane}</p>
+   599→          <ol className="list-decimal pl-6 space-y-2 text-[20px]">
+   600→            <li>{lang === "kk" ? "Қосымшаны бір рет аш" : "Открой приложение один раз"}</li>
+   601→            <li>{lang === "kk" ? "Ұшақ режимін қос" : "Включи авиарежим"}</li>
+   602→            <li>{lang === "kk" ? "Жаңарт — тренажёр толық жұмыс істейді" : "Обнови — тренажёр работает полностью"}</li>
+   603→          </ol>
+   604→          <p className="text-[17px] mt-4 text-[color:var(--ink-faint)] font-code">
+   605→            ?demo=offline — {lang === "kk" ? "жазылған сессия, демо желіге тәуелді емес" : "записанная сессия, демо не зависит от сети"}
+   606→          </p>
+   607→        </div>
+   608→      </div>
+   609→    </div>
+   610→  );
+   611→
+   612→  const slide8 = S(8)(
+   613→    <div className="h-full flex flex-col">
+   614→      <h2 className={h2}>{lang === "kk" ? "Технологиялар және қауіпсіздік" : "Технологии и безопасность"}</h2>
+   615→      <div className="grid grid-cols-2 gap-10 flex-1">
+   616→        <div className="flex flex-col justify-center gap-3 text-[22px]">
+   617→          {[
+   618→            ["PWA (React 19 + Next 16)", lang === "kk" ? "офлайн-бірінші, кэш-шелектері, өлшенетін салмақ" : "офлайн-первый, кэш-бакеты, измеримый вес"],
+   619→            ["Next API ⇄ Prisma (SQLite)", lang === "kk" ? "сыныптар, синхрондау, мәтіндер банкі" : "классы, синхронизация, банк текстов"],
+   620→            ["z-ai SDK (сервер)", lang === "kk" ? "жолдамалар, соқыр шешім, генератор, тұжырымдар" : "подсказки, слепое решение, генератор, выводы"],
+   621→            ["IRT/BKT-модель θ", lang === "kk" ? "дәлелдік қақпа 25%, 500-оқушылық симуляция" : "доказательный гейт 25%, 500-студентная симуляция"],
+   622→          ].map(([t, s]) => (
+   623→            <div key={t} className="flex items-center gap-4">
+   624→              <span className="rounded-xl border-[3px] border-[color:var(--ink)] bg-marker-soft px-5 py-3 font-bold whitespace-nowrap shadow-[4px_4px_0_var(--ink)]">
+   625→                {t}
+   626→              </span>
+   627→              <span className="text-[color:var(--ink-soft)]">{s}</span>
+   628→            </div>
+   629→          ))}
+   630→        </div>
+   631→        <div className="rounded-2xl border-[3px] border-[color:var(--primary)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
+   632→          <p className="text-[24px] font-bold mb-3 flex items-center gap-2">
+   633→            <ShieldCheck className="w-8 h-8" aria-hidden />
+   634→            {lang === "kk" ? "Қауіпсіздік және адалдық" : "Безопасность и честность"}
+   635→          </p>
+   636→          <ul className="space-y-2.5 text-[21px]">
+   637→            <li>✓ {lang === "kk" ? "оқушы аттары ешқашан ЖИ-ға кетпейді (тек тапсырма мәтіндері)" : "имена учеников никогда не уходят в ИИ (только тексты задач)"}</li>
+   638→            <li>✓ {lang === "kk" ? "zod-схема + 2 автоповтор + қателер таксономиясы" : "zod-схема + 2 автоповтора + таксономия ошибок"}</li>
+   639→            <li>✓ {lang === "kk" ? "ағаштатөзгіш: жолдамалар серверде тексеріледі (нұсқа/№, жауап сөздері, стем-үлесі)" : "утечкостоп: подсказки проверяются сервером (вариант/№, слова ответа, стем-доля)"}</li>
+   640→            <li>✓ {lang === "kk" ? "жариялау — мұғалім тексергеннен кейін ғана" : "публикация только после проверки учителем"}</li>
+   641→            <li>✓ {lang === "kk" ? "QR/кодтар тек инициал+код тасиды, толық ат емес" : "QR/коды несут только инициалы+код, не ФИО"}</li>
+   642→            <li>✓ {lang === "kk" ? "промпт-инъекция: оқушы жауабы — дерек, нұсқау емес" : "инъекции промптов: ответ ученика — данные, не инструкции"}</li>
+   643→          </ul>
+   644→        </div>
+   645→      </div>
+   646→    </div>
+   647→  );
+   648→
+   649→  const slide9 = S(9)(
+   650→    <div className="h-full flex flex-col">
+   651→      <h2 className={h2}>{lang === "kk" ? "Сапа дәлелдері — сандар, сөз емес" : "Доказательства качества — числа, не слова"}</h2>
+   652→      <div className="grid grid-cols-3 gap-8 flex-1">
+   653→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
+   654→          <p className="text-[24px] font-bold mb-2">{lang === "kk" ? "Контент банкі" : "Банк контента"}</p>
+   655→          <div className="space-y-2 text-[20px] font-code">
+   656→            <p>✓ zod-схема: 14/14 {lang === "kk" ? "пакет" : "пакетов"}</p>
+   657→            <p>✓ {lang === "kk" ? "жауап позициялары теңгерілген" : "позиции ответов сбалансированы"}</p>
+   658→            <p>
+   659→              ✓ length-cue: ≤35% ({qaData?.lengthCue ? Math.max(
+   660→                Math.round((qaData.lengthCue.longest / Math.max(1, qaData.lengthCue.totalChoice)) * 100),
+   661→                Math.round((qaData.lengthCue.shortest / Math.max(1, qaData.lengthCue.totalChoice)) * 100)
+   662→              ) : "—"}% max)
+   663→            </p>
+   664→            <p>✓ {lang === "kk" ? "соқыр шешім — ЖИ-мәтіндерді жариялау қақпасы" : "слепое решение — ворота публикации ИИ-текстов"}</p>
+   665→          </div>
+   666→        </div>
+   667→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
+   668→          <p className="text-[24px] font-bold mb-2">
+   669→            {lang === "kk" ? "500 оқушы × 40 сұрақ симуляциясы" : "Симуляция 500 учеников × 40 вопросов"}
+   670→          </p>
+   671→          <div className="space-y-1.5 text-[19px] font-code">
+   672→            {simData.results?.map((r: { policy: string; mae: number; masteredShare: number }) => (
+   673→              <p key={r.policy} className={r.policy === "adaptive_evidence" ? "font-bold text-[color:var(--primary)]" : "text-[color:var(--ink-soft)]"}>
+   674→                {POLICY_LABELS[r.policy as keyof typeof POLICY_LABELS]?.[lang] ?? r.policy}: MAE {r.mae.toFixed(3)} · {(r.masteredShare * 100).toFixed(1)}%
+   675→              </p>
+   676→            ))}
+   677→          </div>
+   678→          <p className="text-[17px] mt-3 text-[color:var(--ink-faint)]">
+   679→            {lang === "kk" ? "детерминді сид; қайта есептеу: bun run sim" : "детерминированный сид; пересчитать: bun run sim"}
+   680→          </p>
+   681→        </div>
+   682→        <div className="rounded-2xl border-[3px] border-[color:var(--ink)] bg-card p-6 shadow-[6px_6px_0_var(--ink)]">
+   683→          <p className="text-[24px] font-bold mb-2">{lang === "kk" ? "Өлшеу адалдығы" : "Честность измерений"}</p>
+   684→          <div className="space-y-2 text-[19px]">
+   685→            <p>✓ PRE/POST — {lang === "kk" ? "параллель нұсқалар + адал ескерту («әсердің дәлелі емес»)" : "параллельные формы + честная оговорка («не доказательство эффекта»)"}</p>
+   686→            <p>✓ {lang === "kk" ? "демо-сынып бар жерде «демо» деп белгіленген" : "демо-класс помечен «демо» везде"}</p>
+   687→            <p>✓ {lang === "kk" ? "θ-модель симуляциямен калибрленді (+0.22 смещение, +1.10-ға қарсы)" : "θ-модель калибрована симуляцией (смещение +0.22 против +1.10)"}</p>
+   688→            <p className="text-[color:var(--ink-faint)] border-t-2 border-dashed pt-2">
+   689→              {lang === "kk"
+   690→                ? "мектепте нақты пилот жоқ — біз бұны тікелей айтамыз (research/ ішінде 8-апталық пилот хаттамасы дайын)"
+   691→                : "реального пилота в школе нет — мы говорим это прямо (протокол пилота на 8 недель готов в research/)"}
+   692→            </p>
+   693→          </div>
+   694→        </div>
+   695→      </div>
+   696→    </div>
+   697→  );
+   698→
+   699→  const slide10 = S(10)(
+   700→    <div className="h-full flex flex-col">
+   701→      <h2 className={h2}>Команда «The Valkyries»</h2>
+   702→      <div className="grid grid-cols-3 gap-6 flex-1">
+   703→        {TEAM.map((m) => (
+   704→          <div
+   705→            key={m.name}
+   706→            className={`relative rounded-2xl border-[3px] bg-card p-6 text-center shadow-[6px_6px_0_var(--ink)] flex flex-col items-center justify-center ${
+   707→              m.captain ? "border-[color:var(--primary)]" : "border-[color:var(--ink)]"
+   708→            }`}
+   709→          >
+   710→            {m.captain && (
+   711→              <span className="absolute -top-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-lg border-2 border-[color:var(--ink)] bg-primary text-primary-foreground px-3 py-1 text-[17px] font-bold whitespace-nowrap shadow-[3px_3px_0_var(--ink)]">
+   712→                <Crown className="w-4 h-4" aria-hidden />
+   713→                {lang === "kk" ? "Капитан" : "Капитан"}
+   714→              </span>
+   715→            )}
+   716→            <div className="w-[104px] h-[104px] mt-2 rounded-full border-[3px] border-[color:var(--ink)] bg-marker-soft flex items-center justify-center text-[44px] font-bold shadow-[4px_4px_0_var(--ink)]">
+   717→              {m.initials}
+   718→            </div>
+   719→            <p className="text-[30px] font-bold mt-4 leading-tight">{m.name}</p>
+   720→            <p className="text-[22px] font-semibold text-[color:var(--teal-ink)] mt-1.5">{m.role}</p>
+   721→            <p className="text-[19px] text-[color:var(--ink-soft)] mt-1.5 flex items-center gap-1.5">
+   722→              <MapPin className="w-5 h-5" aria-hidden />
+   723→              {lang === "kk" ? `${m.city} қ.` : `г. ${m.city}`}
+   724→            </p>
+   725→            {m.handle && (
+   726→              <p className="font-code text-[17px] mt-2.5 flex items-center gap-2 text-[color:var(--ink-faint)]">
+   727→                <a
+   728→                  href="https://github.com/emixor"
+   729→                  target="_blank"
+   730→                  rel="noreferrer"
+   731→                  className="inline-flex items-center gap-1 hover:text-[color:var(--ink)] underline decoration-dotted"
+   732→                >
+   733→                  <Github className="w-4 h-4" aria-hidden /> GitHub
+   734→                </a>
+   735→                <span>·</span>
+   736→                <a
+   737→                  href="https://linkedin.com/in/emixor"
+   738→                  target="_blank"
+   739→                  rel="noreferrer"
+   740→                  className="inline-flex items-center gap-1 hover:text-[color:var(--ink)] underline decoration-dotted"
+   741→                >
+   742→                  <Linkedin className="w-4 h-4" aria-hidden /> LinkedIn
+   743→                </a>
+   744→                <span>·</span> {m.handle}
+   745→              </p>
+   746→            )}
+   747→          </div>
+   748→        ))}
+   749→      </div>
+   750→      {/* compact AI-use declaration (п. 6.3) */}
+   751→      <div className="rounded-xl border-2 border-dashed border-[color:var(--ink)] bg-card/70 px-5 py-3 mt-5">
+   752→        <p className="text-[17px] leading-snug">
+   753→          <span className="font-bold">
+   754→            {lang === "kk" ? "ЖИ пайдалану декларациясы (6.3-т.): " : "Декларация использования ИИ (п. 6.3): "}
+   755→          </span>
+   756→          {lang === "kk"
+   757→            ? "зерттеу / жоспар / дизайн / код — ИИ-ассистент құралымен, барлық шешім команданың; контент — ЖИ жобалайды → схемамен валидация → соқыр шешім → мұғалім мақұлдауы."
+   758→            : "исследование / план / дизайн / код — с ИИ-ассистентом (как инструментом), все решения за командой; контент — ИИ генерирует черновики → валидация схемой → слепое решение → одобрение учителем."}
+   759→        </p>
+   760→      </div>
+   761→      <p className="text-center text-[19px] mt-3 text-[color:var(--ink-soft)]">
+   762→        {d.footer.case} · {d.footer.version} {APP_VERSION}
+   763→      </p>
+   764→    </div>
+   765→  );
+   766→
+   767→  const slides = [slide1, slide2, slide3, slide4, slide5, slide6, slide7, slide8, slide9, slide10];
+   768→
+   769→  // ---------- all-slides print view ----------
+   770→
+   771→  if (allView) {
+   772→    return (
+   773→      <div className="pb-4">
+   774→        <div className="flex items-center justify-between mb-3 no-print">
+   775→          <h1 className="font-bold text-xl">{d.pitch.title} · {d.pitch.allSlides}</h1>
+   776→          <div className="flex gap-2">
+   777→            <Button variant="outline" className="btn-hard bg-card min-h-11" onClick={() => setAllView(false)}>
+   778→              {d.common.back}
+   779→            </Button>
+   780→            <Button className="btn-hard bg-primary text-primary-foreground font-bold min-h-11" onClick={() => window.print()}>
+   781→              <Printer className="h-4 w-4 mr-1.5" aria-hidden /> {d.common.print}
+   782→            </Button>
+   783→          </div>
+   784→        </div>
+   785→        <div className="space-y-4">
+   786→          {slides.map((s, i) => (
+   787→            <div
+   788→              key={i}
+   789→              className="print-page rounded-xl border-2 border-ink bg-card p-5 min-h-64 relative"
+   790→              style={{ transform: "none" }}
+   791→            >
+   792→              {s}
+   793→            </div>
+   794→          ))}
+   795→        </div>
+   796→      </div>
+   797→    );
+   798→  }
+   799→
+   800→  // ---------- deck view ----------
+   801→
+   802→  return (
+   803→    <div className="pb-4 -mx-3 md:-mx-6">
+   804→      <div className="flex items-center justify-between px-3 md:px-6 mb-2 no-print">
+   805→        <h1 className="font-bold text-xl">{d.pitch.title}</h1>
+   806→        <div className="flex items-center gap-2">
+   807→          <span className="text-xs text-muted-foreground font-code hidden md:inline">{d.pitch.navHint}</span>
+   808→          <Button
+   809→            variant="outline"
+   810→            size="sm"
+   811→            className="btn-hard bg-card min-h-11 font-semibold"
+   812→            onClick={() => setScriptOpen(true)}
+   813→          >
+   814→            <ScrollText className="h-4 w-4 mr-1.5" aria-hidden /> {d.pitch.script}
+   815→          </Button>
+   816→          <Button
+   817→            variant="outline"
+   818→            size="sm"
+   819→            className="btn-hard bg-card min-h-11"
+   820→            onClick={() => {
+   821→              if (document.fullscreenEnabled) {
+   822→                if (document.fullscreenElement) void document.exitFullscreen();
+   823→                else void document.documentElement.requestFullscreen().catch(() => {});
+   824→              }
+   825→            }}
+   826→            aria-label={d.pitch.fullscreen}
+   827→          >
+   828→            <Expand className="h-4 w-4" aria-hidden />
+   829→          </Button>
+   830→          <Button variant="outline" size="sm" className="btn-hard bg-card min-h-11" onClick={() => setAllView(true)}>
+   831→            <Printer className="h-4 w-4 mr-1.5" aria-hidden /> {d.pitch.allSlides.split(" ")[0]}
+   832→          </Button>
+   833→        </div>
+   834→      </div>
+   835→
+   836→      <div
+   837→        ref={canvasRef}
+   838→        className="relative w-full bg-card border-2 border-ink rounded-xl overflow-hidden select-none"
+   839→        style={{ height: `${Math.min(1080 * scale, window.innerHeight - 150)}px` }}
+   840→        role="region"
+   841→        aria-label={`${d.pitch.title} — ${d.pitch.slide} ${slide}`}
+   842→      >
+   843→        <div
+   844→          className="absolute top-0 left-1/2 origin-top"
+   845→          style={{
+   846→            width: "1920px",
+   847→            height: "1080px",
+   848→            transform: `translateX(-50%) scale(${scale})`,
+   849→          }}
+   850→        >
+   851→          {slides.map((s, i) => (
+   852→            <div key={i} className="absolute inset-0" style={i + 1 === slide ? {} : { display: "none" }}>
+   853→              {s}
+   854→            </div>
+   855→          ))}
+   856→        </div>
+   857→      </div>
+   858→
+   859→      <div className="flex items-center justify-center gap-3 mt-3 no-print">
+   860→        <Button variant="outline" className="btn-hard bg-card min-h-11" onClick={() => go(slide - 1)} disabled={slide === 1} aria-label="previous">
+   861→          <ArrowLeft className="h-4 w-4" aria-hidden />
+   862→        </Button>
+   863→        <span className="font-code font-bold" aria-live="polite">
+   864→          {d.pitch.slide} {slide} {d.pitch.of} {SLIDES}
+   865→        </span>
+   866→        <Button variant="outline" className="btn-hard bg-card min-h-11" onClick={() => go(slide + 1)} disabled={slide === SLIDES} aria-label="next">
+   867→          <ArrowRight className="h-4 w-4" aria-hidden />
+   868→        </Button>
+   869→      </div>
+   870→
+   871→      {/* 3:00 speech script for the recorded video pitch */}
+   872→      <PitchScriptDialog open={scriptOpen} onOpenChange={setScriptOpen} />
+   873→    </div>
+   874→  );
+   875→}
+   876→

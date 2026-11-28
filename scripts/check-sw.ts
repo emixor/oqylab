@@ -9,7 +9,7 @@ import { createHash } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 
 const INPUTS = [
   "public/manifest.webmanifest",

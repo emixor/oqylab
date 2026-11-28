@@ -42,6 +42,11 @@ const SKILL_NAMES: Record<Lang, Record<Skill, string>> = {
     interpret: "вывод",
     evaluate: "оценка",
   },
+  en: {
+    locate: "finding facts",
+    interpret: "drawing conclusions",
+    evaluate: "evaluating claims",
+  },
 };
 
 // One concrete question the parent can ask tonight, per skill.
@@ -55,6 +60,11 @@ const ASK_TONIGHT: Record<Lang, Record<Skill, string>> = {
     locate: "Какой факт в тексте самый важный?",
     interpret: "Почему ты так думаешь?",
     evaluate: "Это факт или мнение?",
+  },
+  en: {
+    locate: "What is the most important fact in the text?",
+    interpret: "Why do you think so?",
+    evaluate: "Is it a fact or an opinion?",
   },
 };
 
@@ -177,5 +187,15 @@ export const PARENT_STRINGS: Record<Lang, Record<string, string>> = {
     copied: "Скопировано",
     privacy: "имя не уходит на сервер — только на твоём устройстве",
     askTonight: "спроси сегодня вечером:",
+  },
+  en: {
+    title: "Parent report",
+    subtitle: "short, warm, concrete — no comparisons",
+    generate: "Create report",
+    whatsapp: "Share on WhatsApp",
+    telegram: "Copy for Telegram",
+    copied: "Copied",
+    privacy: "the name is never sent to a server — it stays on your device",
+    askTonight: "ask tonight:",
   },
 };

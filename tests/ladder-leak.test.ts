@@ -14,9 +14,9 @@ import { describe, expect, test } from "bun:test";
 import { PACKS } from "../src/data/packs";
 import { startDebate } from "../src/lib/oqylab/debate";
 import { smsHint } from "../src/lib/oqylab/sms";
-import type { Lang, Question } from "../src/lib/oqylab/schema";
+import { pickBi, type Lang, type Question } from "../src/lib/oqylab/schema";
 
-const LANGS: Lang[] = ["kk", "ru"];
+const LANGS: Lang[] = ["kk", "ru", "en"];
 
 function normalize(s: string): string {
   return s
@@ -86,19 +86,20 @@ function checkLeak(
 
 function hintsOf(q: Question): string[] {
   const out: string[] = [];
-  for (const h of q.hints) out.push(h.kk, h.ru);
+  for (const h of q.hints) out.push(h.kk, h.ru, h.en ?? h.ru);
   return out;
 }
 
 /** every visible word of a pack (both languages, all blocks) */
-function packTextOf(pack: { blocks: Array<{ type: string; sentences?: Array<{ text: { kk: string; ru: string } }>; rows?: Array<{ cells: Array<{ text: { kk: string; ru: string } }> }>; items?: Array<{ text: { kk: string; ru: string } }>; bars?: Array<{ label: { kk: string; ru: string } }>; title?: { kk: string; ru: string } }> }): string {
+function packTextOf(pack: { blocks: Array<{ type: string; sentences?: Array<{ text: { kk: string; ru: string; en?: string } }>; rows?: Array<{ cells: Array<{ text: { kk: string; ru: string; en?: string } }> }>; items?: Array<{ text: { kk: string; ru: string; en?: string } }>; bars?: Array<{ label: { kk: string; ru: string; en?: string } }>; title?: { kk: string; ru: string; en?: string } }> }): string {
   const parts: string[] = [];
+  const tri = (b: { kk: string; ru: string; en?: string }) => [b.kk, b.ru, b.en ?? ""];
   for (const b of pack.blocks) {
-    if (b.title) parts.push(b.title.kk, b.title.ru);
-    if (b.type === "prose") for (const s of b.sentences ?? []) parts.push(s.text.kk, s.text.ru);
-    if (b.type === "table") for (const r of b.rows ?? []) for (const c of r.cells) parts.push(c.text.kk, c.text.ru);
-    if (b.type === "list") for (const i of b.items ?? []) parts.push(i.text.kk, i.text.ru);
-    if (b.type === "chart") for (const g of b.bars ?? []) parts.push(g.label.kk, g.label.ru);
+    if (b.title) parts.push(...tri(b.title));
+    if (b.type === "prose") for (const s of b.sentences ?? []) parts.push(...tri(s.text));
+    if (b.type === "table") for (const r of b.rows ?? []) for (const c of r.cells) parts.push(...tri(c.text));
+    if (b.type === "list") for (const i of b.items ?? []) parts.push(...tri(i.text));
+    if (b.type === "chart") for (const g of b.bars ?? []) parts.push(...tri(g.label));
   }
   return parts.join(" ");
 }
@@ -116,34 +117,34 @@ describe("Ladder Leak Test — all packs, both languages", () => {
         const distractorTexts =
           q.options
             ?.filter((o) => o.id !== q.correct)
-            .map((o) => `${o.text.kk} ${o.text.ru}`) ?? [];
+            .map((o) => `${o.text.kk} ${o.text.ru} ${o.text.en ?? ""}`) ?? [];
 
         if (correctOption) {
           for (const lang of LANGS) {
-            const correctText = correctOption.text[lang];
+            const correctText = pickBi(correctOption.text, lang);
             // exact substring of the whole option is always a leak
             for (const h of hintsOf(q)) {
               expect(normalize(h).includes(normalize(correctText))).toBe(false);
             }
             // distinctive-word leak in hints
             for (const h of q.hints) {
-              const r = checkLeak(correctText, h[lang], distractorTexts, q.prompt[lang], packText);
+              const r = checkLeak(correctText, pickBi(h, lang), distractorTexts, pickBi(q.prompt, lang), packText);
               expect(
                 r.leaks,
-                `${pack.id}/${q.id} hint "${h[lang].slice(0, 50)}" leaks correct "${correctText}"`
+                `${pack.id}/${q.id} hint "${pickBi(h, lang).slice(0, 50)}" leaks correct "${correctText}"`
               ).toBe(false);
             }
             // distractor "why" texts must not quote the correct option
             for (const o of q.options ?? []) {
               if (o.id !== q.correct && o.why) {
                 expect(
-                  normalize(o.why[lang]).includes(normalize(correctText))
+                  normalize(pickBi(o.why, lang)).includes(normalize(correctText))
                 ).toBe(false);
               }
             }
             // SMS-wrapped hints keep the guarantee end-to-end
             for (const h of q.hints) {
-              const sms = smsHint(h[lang], lang);
+              const sms = smsHint(pickBi(h, lang), lang);
               expect(normalize(sms).includes(normalize(correctText))).toBe(
                 false
               );
@@ -170,20 +171,21 @@ describe("Ladder Leak Test — all packs, both languages", () => {
           if (debate) {
             expect(debate.counters.length).toBeGreaterThan(0);
             for (const lang of LANGS) {
-              const correctText = q.options.find(
-                (o) => o.id === q.correct
-              )!.text[lang];
+              const correctText = pickBi(
+                q.options.find((o) => o.id === q.correct)!.text,
+                lang
+              );
               for (const c of debate.counters) {
                 const r = checkLeak(
                   correctText,
-                  c.text[lang],
+                  pickBi(c.text, lang),
                   distractorTexts,
-                  q.prompt[lang],
+                  pickBi(q.prompt, lang),
                   packText
                 );
                 expect(
                   r.leaks,
-                  `${pack.id}/${q.id} counter "${c.text[lang].slice(0, 50)}" leaks correct "${correctText}"`
+                  `${pack.id}/${q.id} counter "${pickBi(c.text, lang).slice(0, 50)}" leaks correct "${correctText}"`
                 ).toBe(false);
               }
             }

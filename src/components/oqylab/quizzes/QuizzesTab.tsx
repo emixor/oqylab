@@ -15,7 +15,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useOqyLab } from "@/lib/oqylab/store";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ArrowRight,
@@ -446,9 +446,7 @@ export function QuizzesTab() {
           <Layers className="h-6 w-6 text-primary" aria-hidden /> {d.quizzes.title}
         </h2>
         <p className="hand-note text-base mt-1">
-          {lang === "kk"
-            ? "Тақырыпты жаз — квиз дайын болады"
-            : "Напиши тему — квиз будет готов"}
+          {tri(lang, "Тақырыпты жаз — квиз дайын болады", "Напиши тему — квиз будет готов", "Type a topic — the quiz will be ready")}
         </p>
       </div>
 
@@ -508,9 +506,12 @@ export function QuizzesTab() {
             )}
           </button>
           <p className="text-xs text-muted-foreground">
-            {lang === "kk"
-              ? "Желі болмаса — Қазақстан туралы банк сұрақтары жұмыс істейді."
-              : "Если сети нет — сработает банк вопросов о Казахстане."}
+            {tri(
+              lang,
+              "Желі болмаса — Қазақстан туралы банк сұрақтары жұмыс істейді.",
+              "Если сети нет — сработает банк вопросов о Казахстане.",
+              "No network — the Kazakhstan question bank still works."
+            )}
           </p>
         </CardContent>
       </Card>
@@ -545,7 +546,7 @@ function HistoryList({ lang, history }: { lang: Lang; history: QuizHistoryItem[]
                   {(() => {
                     try {
                       return new Date(h.ts).toLocaleDateString(
-                        lang === "kk" ? "kk-KZ" : "ru-RU",
+                        tri(lang, "kk-KZ", "ru-RU", "en-US"),
                         { day: "numeric", month: "short" }
                       );
                     } catch {

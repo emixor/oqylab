@@ -34,6 +34,7 @@ export interface Strings {
   manifesto: {
     kk: string;
     ru: string;
+    en: string;
   };
   more: string;
   profile: {
@@ -261,6 +262,64 @@ export interface Strings {
     phaseProve: string;
     phaseDone: string;
   };
+  agent: {
+    modeCoach: string;
+    modeAgent: string;
+    agentIntro: string;
+    placeholder: string;
+    send: string;
+    skills: string;
+    role: string;
+    roleStudent: string;
+    roleTeacher: string;
+    roleJudge: string;
+    toolBadge: string;
+    toolFail: string;
+    actionsBadge: string;
+    providerBadge: string;
+    offlineMsg: string;
+    capMsg: string;
+    connections: string;
+    providersTab: string;
+    mcpTab: string;
+    connectorsTab: string;
+    skillsTab: string;
+    usageTab: string;
+    discover: string;
+    discovering: string;
+    discoveredNone: string;
+    addProvider: string;
+    kindLabel: string;
+    baseUrlLabel: string;
+    modelLabel: string;
+    apiKeyLabel: string;
+    priorityLabel: string;
+    testBtn: string;
+    testing: string;
+    reachable: string;
+    unreachable: string;
+    modelsLabel: string;
+    removeBtn: string;
+    usageCalls: string;
+    usageTokens: string;
+    usageAvg: string;
+    usageNone: string;
+    addMcp: string;
+    mcpUrlPh: string;
+    mcpToken: string;
+    toolsCount: string;
+    refresh: string;
+    addConnector: string;
+    connectorUrlPh: string;
+    connectorKey: string;
+    authorize: string;
+    connected: string;
+    createSkill: string;
+    skillTitlePh: string;
+    skillPromptPh: string;
+    starterPh: string;
+    empty: string;
+  };
   namelab: {
     title: string;
     intro: string;
@@ -311,6 +370,7 @@ export interface Strings {
     measured: string;
     version: string;
     case: string;
+    waicy: string;
   };
   qr: {
     share: string;
@@ -364,6 +424,7 @@ export interface Strings {
     joinClass: string;
     classJoined: string;
     classPh: string;
+    name: string;
   };
 }
 
@@ -396,6 +457,7 @@ const KK: Strings = {
   manifesto: {
     kk: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
     ru: "Мы не читаем за тебя. Мы учим тебя понимать.",
+    en: "We do not read for you. We teach you to understand.",
   },
   more: "Тағы",
   profile: {
@@ -635,6 +697,65 @@ const KK: Strings = {
     phaseProve: "Дәлел — қай жерде іздеу керек",
     phaseDone: "Толық түсіндіру — жауап бердіңнен кейін",
   },
+  agent: {
+    modeCoach: "Жаттықтырушы",
+    modeAgent: "Агент",
+    agentIntro:
+      "Мен — агент-репетитор: веб-іздеу, калькулятор, MCP-серверлер, қосылымдар және ОқуЛаб сайтын басқару құралдарым бар. Сұрағыңды жаз немесе дағдыны таңда.",
+    placeholder: "Агентке жаз…",
+    send: "Жіберу",
+    skills: "Дағдылар",
+    role: "Рөл",
+    roleStudent: "Оқушы",
+    roleTeacher: "Мұғалім",
+    roleJudge: "Жюри",
+    toolBadge: "құрал",
+    toolFail: "қате",
+    actionsBadge: "әрекет орындалды",
+    providerBadge: "жеткізуші",
+    offlineMsg: "Желі жоқ — жергілікті құралдар ғана жұмыс істейді (ессептеуіш, мәтіндер).",
+    capMsg: "Айналым шегіне жеттің — сұхбатты жаңарт.",
+    connections: "Байланыстар",
+    providersTab: "ЖИ жеткізушілер",
+    mcpTab: "MCP серверлер",
+    connectorsTab: "Қосылымдар",
+    skillsTab: "Дағдылар",
+    usageTab: "Пайдалану",
+    discover: "Жергілікті серверлерді іздеу",
+    discovering: "Ізделуде…",
+    discoveredNone: "Жергілікті ЖИ сервері табылмады. Ollama / LM Studio қосыңыз.",
+    addProvider: "Жеткізуші қосу",
+    kindLabel: "Түрі",
+    baseUrlLabel: "Негізгі URL",
+    modelLabel: "Модель",
+    apiKeyLabel: "API кілті",
+    priorityLabel: "Басымдық",
+    testBtn: "Тексеру",
+    testing: "Тексерілуде…",
+    reachable: "Қолжетімді",
+    unreachable: "Қолжетімсіз",
+    modelsLabel: "модельдер",
+    removeBtn: "Өшіру",
+    usageCalls: "шақыру",
+    usageTokens: "токен",
+    usageAvg: "орта жауап",
+    usageNone: "Бүгін әзірше шақыру жоқ.",
+    addMcp: "MCP сервер қосу",
+    mcpUrlPh: "https://… (MCP сервер URL)",
+    mcpToken: "Bearer токен (міндетті емес)",
+    toolsCount: "құрал",
+    refresh: "Жаңарту",
+    addConnector: "Қосылым қосу",
+    connectorUrlPh: "https://… API негізгі URL",
+    connectorKey: "API кілті (қажет болса)",
+    authorize: "Авторизациялау",
+    connected: "Қосылды",
+    createSkill: "Дағды жасау",
+    skillTitlePh: "Дағды атауы",
+    skillPromptPh: "Жүйелік нұсқау (репетиторға арналған рөл)",
+    starterPh: "Бастапқы сұрақ (әр жолда біреу)",
+    empty: "Бос",
+  },
   namelab: {
     title: "NameLab — атау зертханасы",
     intro:
@@ -689,6 +810,7 @@ const KK: Strings = {
     measured: "өлшем",
     version: "нұсқа",
     case: "Órleu Hack 2026 · Кейс 3: Образование: читать и понимать",
+    waicy: "WAICY 2026 · AI Showcase Track",
   },
   qr: {
     share: "QR арқылы бөлісу",
@@ -743,6 +865,7 @@ const KK: Strings = {
     joinClass: "Сыныпқа қосылу",
     classJoined: "Сыныпқа қосылдың",
     classPh: "ABC-123",
+    name: "Атауы",
   },
 };
 
@@ -775,6 +898,7 @@ const RU: Strings = {
   manifesto: {
     kk: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
     ru: "Мы не читаем за тебя. Мы учим тебя понимать.",
+    en: "We do not read for you. We teach you to understand.",
   },
   more: "Ещё",
   profile: {
@@ -1014,6 +1138,65 @@ const RU: Strings = {
     phaseProve: "Доказательство — где искать",
     phaseDone: "Полное объяснение — после ответа",
   },
+  agent: {
+    modeCoach: "Тренажёр",
+    modeAgent: "Агент",
+    agentIntro:
+      "Я — агент-репетитор: у меня есть веб-поиск, калькулятор, MCP-серверы, коннекторы и управление сайтом OqyLab. Напиши вопрос или выбери навык.",
+    placeholder: "Написать агенту…",
+    send: "Отправить",
+    skills: "Навыки",
+    role: "Роль",
+    roleStudent: "Ученик",
+    roleTeacher: "Учитель",
+    roleJudge: "Жюри",
+    toolBadge: "инструмент",
+    toolFail: "ошибка",
+    actionsBadge: "действие выполнено",
+    providerBadge: "провайдер",
+    offlineMsg: "Нет сети — работают только локальные инструменты (калькулятор, тексты).",
+    capMsg: "Достигнут лимит — обнови диалог.",
+    connections: "Подключения",
+    providersTab: "ИИ-провайдеры",
+    mcpTab: "MCP-серверы",
+    connectorsTab: "Коннекторы",
+    skillsTab: "Навыки",
+    usageTab: "Использование",
+    discover: "Найти локальные серверы",
+    discovering: "Ищем…",
+    discoveredNone: "Локальные ИИ-серверы не найдены. Запусти Ollama / LM Studio.",
+    addProvider: "Добавить провайдера",
+    kindLabel: "Тип",
+    baseUrlLabel: "Базовый URL",
+    modelLabel: "Модель",
+    apiKeyLabel: "API-ключ",
+    priorityLabel: "Приоритет",
+    testBtn: "Проверить",
+    testing: "Проверяем…",
+    reachable: "Доступен",
+    unreachable: "Недоступен",
+    modelsLabel: "моделей",
+    removeBtn: "Удалить",
+    usageCalls: "вызовов",
+    usageTokens: "токенов",
+    usageAvg: "средний ответ",
+    usageNone: "Сегодня вызовов пока нет.",
+    addMcp: "Добавить MCP-сервер",
+    mcpUrlPh: "https://… (URL MCP-сервера)",
+    mcpToken: "Bearer-токен (необязательно)",
+    toolsCount: "инструментов",
+    refresh: "Обновить",
+    addConnector: "Добавить коннектор",
+    connectorUrlPh: "https://… базовый URL API",
+    connectorKey: "API-ключ (если нужен)",
+    authorize: "Авторизовать",
+    connected: "Подключено",
+    createSkill: "Создать навык",
+    skillTitlePh: "Название навыка",
+    skillPromptPh: "Системная инструкция (роль репетитора)",
+    starterPh: "Стартовый вопрос (по одному в строке)",
+    empty: "Пусто",
+  },
   namelab: {
     title: "NameLab — лаборатория имён",
     intro:
@@ -1068,6 +1251,7 @@ const RU: Strings = {
     measured: "измерено",
     version: "версия",
     case: "Órleu Hack 2026 · Кейс 3: Образование: читать и понимать",
+    waicy: "WAICY 2026 · AI Showcase Track",
   },
   qr: {
     share: "Поделиться по QR",
@@ -1122,10 +1306,459 @@ const RU: Strings = {
     joinClass: "Войти в класс",
     classJoined: "Ты в классе",
     classPh: "ABC-123",
+    name: "Название",
   },
 };
 
-export const STRINGS: Record<Lang, Strings> = { kk: KK, ru: RU };
+
+// ============================================================
+// English chrome strings (WAICY 2026). Product tone: clear,
+// honest, student- and teacher-friendly. Added additively —
+// kk remains the primary language of the product.
+// ============================================================
+
+const EN: Strings = {
+  appName: "OqyLab",
+  tagline: "Prove it first — then answer",
+  langToggle: "Kazakh / Russian / English",
+  themeAuto: "Auto",
+  themeLight: "Light",
+  themeDark: "Dark",
+  offlineReady: "Offline-ready",
+  offlineNotReady: "Not ready",
+  online: "Online",
+  offline: "Offline",
+  tabs: {
+    reading: "Reading",
+    clubs: "Clubs",
+    quizzes: "Quizzes",
+    tutor: "AI Tutor",
+    teacher: "For Teachers",
+    namelab: "NameLab",
+    install: "Install",
+    pitch: "Pitch",
+    hall: "Hall",
+    family: "Family",
+    games: "Skills",
+    district: "District",
+    jury: "Jury",
+  },
+  manifesto: {
+    kk: "Біз сен үшін оқымаймыз. Біз сені оқуға үйретеміз.",
+    ru: "Мы не читаем за тебя. Мы учим тебя понимать.",
+    en: "We do not read for you. We teach you to understand.",
+  },
+  more: "More",
+  profile: {
+    student: "Student",
+    changeStudent: "Change student",
+    changeTitle: "Change student?",
+    changeBody:
+      "If another student is using this phone — switch the profile. All progress is safely erased: the new student inherits and sees nothing.",
+    changeYes: "Yes, switch",
+    changeNo: "Cancel",
+    yourCodeNote: "This is your anonymous code. Your name is never sent anywhere.",
+  },
+  onboarding: {
+    title: "Welcome to OqyLab",
+    intro:
+      "A functional-reading trainer. The rule is simple: an answer only counts when you can prove it with the text.",
+    name: "Name (a nickname is fine)",
+    namePh: "for example: Ayazhan",
+    grade: "Grade",
+    langQ: "Language",
+    start: "Start",
+    identityNote: "This is your code. You can hide your name: in the system you are known by the code.",
+    yourCode: "Your code:",
+  },
+  reading: {
+    libraryTitle: "Text library",
+    whyThis: "Why this text?",
+    whyThisEmpty: "No data yet — start with any text.",
+    diagnostic: "Diagnostics",
+    diagnosticBefore: "Entry check (before)",
+    diagnosticAfter: "Follow-up check (after)",
+    diagnosticDone: "Completed",
+    diagnosticCaution:
+      "Comparing two forms on one device is not proof of learning — only a measurement.",
+    growthTitle: "Was → became",
+    before: "Before",
+    after: "After",
+    startText: "Start text",
+    continueText: "Continue",
+    questionsLeft: "questions left",
+    skills: {
+      locate: "Finding information",
+      interpret: "Making sense",
+      evaluate: "Evaluating",
+    },
+    phaseTrace: "Trace · Evidence",
+    phaseAnswer: "Answer",
+    phaseReason: "Reason",
+    phaseProve: "Prove it",
+    phaseDone: "Done",
+    traceHint: "Find the proof: mark sentences, table rows or chart columns.",
+    notFound: "Couldn't find it",
+    check: "Check",
+    confidenceQ: "How sure are you?",
+    conf1: "Just guessing",
+    conf2: "I think so",
+    conf3: "Sure",
+    reasonQ: "Why? Pick the correct reason — this completes the proof.",
+    deferReason: "Not now",
+    antiLazyTitle: "Too much selected",
+    antiLazyBody:
+      "If you highlight everything, the proof is invisible. Remove the extra parts. This attempt does not count (no penalty, no points).",
+    antiLazyOk: "Got it",
+    evCorrect: "The fragment is chosen correctly.",
+    evMissing: "Not enough evidence: one more sentence is needed.",
+    evExtra: "Too much: remove some highlights.",
+    evWrong: "These fragments are not the proof. Re-read the text and look elsewhere.",
+    understood: "Understood! The answer is right, the proof is right.",
+    guessed: "The option is right. Now find the exact fragment.",
+    guessedProve: "Find the proof — mark the places in the text that answer the question.",
+    proved: "Now it is proved!",
+    foundWrong: "Look closer: the chosen option contradicts the text.",
+    notFoundDiag: "Compare with the text: both the proof and the answer are wrong. See the hint below.",
+    wrongDisabled: "This option is locked.",
+    trapWhy: "Why this trap worked:",
+    hint: "Hint",
+    hintStep: "Hint",
+    revealEvidence: "Show the evidence",
+    withHelp: "with help",
+    nextQuestion: "Next question",
+    finishText: "Finish text",
+    skipQ: "Skip",
+    skipNote: "A skipped question does not count",
+    diagMode: "Diagnostics mode: no hints, no answer reveal",
+    resultTitle: "Result",
+    outcomeFull: "Full proof",
+    outcomeAlmost: "Almost full",
+    outcomePartialGuess: "Right answer, no proof",
+    outcomeEvidenceOnly: "Proof right, answer wrong",
+    outcomeWrong: "Wrong",
+    tracePoints: "trace points",
+    stampProved: "PROVED",
+    perSkill: "By skill",
+    yourTraps: "Your traps",
+    shareProgress: "Share via QR",
+    diagnoseProfile: "Outcome profile",
+    aiClaimLabel: "The AI claims:",
+    supported: "The text confirms it",
+    contradicted: "Contradicts the text",
+    openAnswerPh: "Write the answer in your own words…",
+    openAiCoaching: "The AI coach is checking…",
+    openRubric: "Scoring rubric (offline)",
+    numericPh: "Enter a number…",
+    numericUnit: "units",
+    resumeTitle: "Unfinished question found",
+    resumeBody: "Continue from where you stopped?",
+    resumeYes: "Continue",
+    resumeNo: "Start over",
+    demoOffline: "Offline demo",
+    demoOfflineBody:
+      "This is a replay of a recorded session: wrong answer → trap card → hint → proof → stamp. It does not depend on the network.",
+    ttsPlay: "Read aloud",
+    ttsStop: "Stop",
+    aiNote:
+      "There is no generative AI on the phone — this is a deterministic IRT engine. AI works before the lesson and for the teacher.",
+    progress: "Progress",
+    packs: "texts",
+    attemptsRecorded: "answers recorded",
+    aiChecked: "AI-generated · teacher-checked",
+  },
+  teacher: {
+    title: "Teacher command center",
+    sources: "Data sources",
+    srcLocal: "This device",
+    srcDemo: "Demo class",
+    srcClass: "By class code",
+    srcScan: "Scanned",
+    kpi: "Indicators",
+    learners: "Learners",
+    answers: "Answers",
+    avgTheta: "Average θ",
+    guessedShare: "Guessed without a trace",
+    heat: "Heatmap: student × skill",
+    heatLegend: "none / <50 / <75 / ≥75",
+    guessedCol: "guessed, no trace",
+    confidentlyWrong: "Confident misconceptions",
+    confidentlyWrongHint: "Fix these first: the student was sure — and wrong.",
+    noConfidentlyWrong: "No such cases — good!",
+    tomorrow: "Groups for tomorrow",
+    tomorrowGroups: "Groups by weakest skill",
+    noGroups: "Not enough data",
+    recTasks: "Recommended tasks",
+    trapRanking: "Trap ranking",
+    trapExposure: "exposures",
+    trapFalls: "falls",
+    whatTomorrow: "What to do tomorrow",
+    whatTomorrowPlan: "10-minute lesson plan",
+    printMiniSheet: "Printable mini-sheet",
+    demoClass: "Enable demo class",
+    demoFlag: "demo",
+    csv: "Download CSV",
+    print: "Print",
+    invite: "Invite",
+    classCode: "Class code",
+    createClass: "Create class",
+    className: "Class name",
+    teacherKey: "Teacher key",
+    teacherKeyOnce: "The key is shown once — it is stored only in your browser, never in the URL.",
+    teacherKeySaved: "Key saved in this browser",
+    restoreBy: "Restore by key",
+    joinLink: "Join link",
+    joinFullLink: "Full link",
+    inviteQr: "QR invitation",
+    publishPacks: "Publish texts",
+    published: "Published",
+    scan: "Scanner",
+    scanCamera: "Camera (QR)",
+    scanPhoto: "Photo (QR)",
+    scanPaste: "Enter code manually",
+    scanPastePh: "for example: BÜRKİT-7K2Q…",
+    addLearner: "Add learner",
+    roster: "Roster",
+    insights: "Weekly insights",
+    insightsRule: "Rule-based insight",
+    insightsAi: "AI insight",
+    littleData: "Little data: ≥3 answers per skill needed",
+    prePost: "Diagnostics: before → after",
+    delta: "change",
+    studio: "AI Studio",
+    studioTitle: "Task creation",
+    blindSolve: "Blind-solve gate",
+    blindSolveOk: "Solved without the key",
+    blindSolveFail: "Mismatches found",
+    balance: "Answer positions are balanced",
+    lengthCue: "Length-cue audit",
+    qa: "Quality gate",
+  },
+  clubs: {
+    title: "Reading clubs",
+    myClubs: "My clubs",
+    createClub: "Create a club",
+    clubName: "Club name",
+    clubBook: "Book",
+    join: "Join",
+    diary: "Reading diary",
+    diaryAdd: "Add an entry",
+    diaryTitle: "What did you read?",
+    minutes: "minutes",
+    streak: "Days in a row",
+    days: "d",
+    messages: "Discussion",
+    send: "Send",
+    write: "Write…",
+    savedLocal: "Stored on this device",
+  },
+  quizzes: {
+    title: "Quizzes",
+    generate: "Create a quiz (AI)",
+    topic: "Topic",
+    topicPh: "for example: Abay's poems, the animal world",
+    count: "Number of questions",
+    start: "Start",
+    myQuizzes: "My quizzes",
+    question: "Question",
+    of: "/",
+    finish: "Finish",
+    yourScore: "Your score",
+    retry: "Play again",
+    aiBadge: "AI-made",
+    bankBadge: "from the bank",
+  },
+  tutor: {
+    title: "AI Tutor (Socratic)",
+    intro:
+      "Ask a question — but remember: the tutor never names the answer, it helps you search. After 6 exchanges, go back to the text.",
+    placeholder: "Write your question…",
+    send: "Send",
+    chip1: "I didn't understand the question",
+    chip2: "Where in the text should I look?",
+    chip3: "Why is my answer wrong?",
+    bankReply: "from the bank",
+    offlineMsg:
+      "No network — the offline hint bank is working. See also the “Hint” button in the text.",
+    capMsg: "Exchange limit reached: re-read the text and continue.",
+    phase: "Mode",
+    phaseRetry: "Re-read — never the answer",
+    phaseProve: "Proof — where to look",
+    phaseDone: "Full explanation — after the answer",
+  },
+  agent: {
+    modeCoach: "Coach",
+    modeAgent: "Agent",
+    agentIntro:
+      "I am your agentic tutor: web search, a calculator, MCP servers, connectors and full control of the OqyLab website. Ask anything or pick a skill.",
+    placeholder: "Ask the agent…",
+    send: "Send",
+    skills: "Skills",
+    role: "Role",
+    roleStudent: "Student",
+    roleTeacher: "Teacher",
+    roleJudge: "Judge",
+    toolBadge: "tool",
+    toolFail: "error",
+    actionsBadge: "action done",
+    providerBadge: "provider",
+    offlineMsg: "No network — only local tools work (calculator, texts).",
+    capMsg: "Turn limit reached — refresh the chat.",
+    connections: "Connections",
+    providersTab: "AI providers",
+    mcpTab: "MCP servers",
+    connectorsTab: "Connectors",
+    skillsTab: "Skills",
+    usageTab: "Usage",
+    discover: "Find local servers",
+    discovering: "Scanning…",
+    discoveredNone: "No local AI servers found. Start Ollama / LM Studio first.",
+    addProvider: "Add provider",
+    kindLabel: "Type",
+    baseUrlLabel: "Base URL",
+    modelLabel: "Model",
+    apiKeyLabel: "API key",
+    priorityLabel: "Priority",
+    testBtn: "Test",
+    testing: "Testing…",
+    reachable: "Reachable",
+    unreachable: "Unreachable",
+    modelsLabel: "models",
+    removeBtn: "Remove",
+    usageCalls: "calls",
+    usageTokens: "tokens",
+    usageAvg: "avg reply",
+    usageNone: "No calls today yet.",
+    addMcp: "Add MCP server",
+    mcpUrlPh: "https://… (MCP server URL)",
+    mcpToken: "Bearer token (optional)",
+    toolsCount: "tools",
+    refresh: "Refresh",
+    addConnector: "Add connector",
+    connectorUrlPh: "https://… API base URL",
+    connectorKey: "API key (if required)",
+    authorize: "Authorize",
+    connected: "Connected",
+    createSkill: "Create skill",
+    skillTitlePh: "Skill name",
+    skillPromptPh: "System instruction (the tutor's role)",
+    starterPh: "Starter question (one per line)",
+    empty: "Empty",
+  },
+  namelab: {
+    title: "NameLab — the name laboratory",
+    intro:
+      "Research your name: meaning, famous namesakes, variants and statistics. Finding your own name in cultural texts is one more reason to read.",
+    input: "Name",
+    inputPh: "for example: Abay, Aigerim, Temirlan",
+    research: "Research",
+    meaning: "Meaning",
+    famous: "Famous namesakes",
+    variants: "Variants",
+    stats: "Statistics",
+    popularity: "Popularity",
+    day: "Name day",
+    aiBadge: "AI adds more",
+    fallbackNote: "Offline: runs on bank data",
+  },
+  install: {
+    title: "Install and offline",
+    android: "Android (Chrome)",
+    androidSteps:
+      "1. Menu (⋮) → “Install app” → “Install”. 2. The icon appears on the home screen. 3. Opens without network.",
+    ios: "iPhone / iPad (Safari)",
+    iosSteps:
+      "1. “Share” → “Add to Home Screen”. 2. The icon appears. 3. Works in airplane mode.",
+    desktop: "Computer",
+    desktopSteps: "Install icon in the address bar → “Install”.",
+    offlineCheck: "Offline readiness",
+    airplane: "Test with airplane mode",
+    airplaneSteps:
+      "1. Open this page once. 2. Turn on airplane mode. 3. Reload the page — the trainer must keep working fully.",
+    swState: "Service Worker state",
+    sizeBudget: "Measured weight",
+    sizeNote: "(gzip, measured at build)",
+  },
+  pitch: {
+    title: "Pitch — 10 slides",
+    slide: "Slide",
+    of: "/",
+    fullscreen: "Fullscreen",
+    allSlides: "All slides (print)",
+    live: "LIVE DEMO: the student path",
+    liveTeacher: "LIVE DEMO: teacher center",
+    startTour: "Start the demo tour",
+    stopTour: "Stop the demo tour",
+    staticFallback: "Screenshots version",
+    navHint: "← → wheel/swipe to navigate",
+    script: "Script (3 min)",
+    scriptTitle: "Pitch script — 3:00 (video recording)",
+  },
+  footer: {
+    honesty: "Honesty: we publish only measured numbers",
+    measured: "measured",
+    version: "version",
+    case: "Órleu Hack 2026 · Case 3: Education: reading and understanding",
+    waicy: "WAICY 2026 · AI Showcase Track",
+  },
+  qr: {
+    share: "Share via QR",
+    showQr: "Show QR",
+    closeQr: "Close",
+    parts: "parts",
+    partOf: "Part",
+    autoCycle: "The screen changes every 1.5 s",
+    wakeLock: "Screen stays on",
+    progressQr: "Progress QR",
+    sendQr: "Send QR",
+    received: "Received",
+    badPart: "Part recognized incorrectly",
+    crcFail: "Checksum mismatch — scan again",
+    ok: "Correct",
+    shortcode: "Short code (manual)",
+    shortcodePh: "16 characters",
+    shortcodeBad: "Wrong code: the check character doesn't match",
+    shortcodeOk: "Code accepted",
+    initials: "Initials",
+    shortcodeTab: "Short code",
+    shortcodeCopy: "Copy code",
+    shortcodeCopied: "Copied",
+    shortcodeNote:
+      "No QR scanner? Write down this 16-character code and pass it to the teacher by hand. One typo and the code is rejected — that is the protection.",
+    iniLabel: "initials",
+  },
+  common: {
+    cancel: "Cancel",
+    close: "Close",
+    save: "Save",
+    delete: "Delete",
+    yes: "Yes",
+    no: "No",
+    loading: "Loading…",
+    error: "Error",
+    retry: "Retry",
+    copy: "Copy",
+    copied: "Copied",
+    print: "Print",
+    back: "Back",
+    next: "Next",
+    done: "Done",
+    demo: "demo",
+    aiGenerated: "AI-generated",
+    teacherVerified: "teacher-checked",
+    offline: "offline",
+    never: "never",
+    syncNow: "Send now",
+    syncedAt: "sent",
+    notSynced: "not sent",
+    joinClass: "Join a class",
+    classJoined: "You are in the class",
+    classPh: "ABC-123",
+    name: "Name",
+  },
+};
+
+export const STRINGS: Record<Lang, Strings> = { kk: KK, ru: RU, en: EN };
 
 export function t(lang: Lang): Strings {
   return STRINGS[lang] ?? KK;
@@ -1134,12 +1767,12 @@ export function t(lang: Lang): Strings {
 // Trap display names (bilingual).
 export const TRAP_NAMES: Record<
   string,
-  { kk: string; ru: string }
+  { kk: string; ru: string; en: string }
 > = {
-  word_match: { kk: "Сөз сәйкестігі", ru: "Совпадение слов" },
-  near_detail: { kk: "Жақын деталь", ru: "Близкая деталь" },
-  outside_knowledge: { kk: "Мәтіннен тыс білім", ru: "Знание вне текста" },
-  overgeneralize: { kk: "Асыра сілтеу", ru: "Слишком общий вывод" },
-  opposite: { kk: "Кері мағына", ru: "Противоположное" },
-  misread_table: { kk: "Кесте қатесі", ru: "Ошибка чтения таблицы" },
+  word_match: { kk: "Сөз сәйкестігі", ru: "Совпадение слов", en: "Word match" },
+  near_detail: { kk: "Жақын деталь", ru: "Близкая деталь", en: "Near detail" },
+  outside_knowledge: { kk: "Мәтіннен тыс білім", ru: "Знание вне текста", en: "Outside knowledge" },
+  overgeneralize: { kk: "Асыра сілтеу", ru: "Слишком общий вывод", en: "Overgeneralizing" },
+  opposite: { kk: "Кері мағына", ru: "Противоположное", en: "Opposite meaning" },
+  misread_table: { kk: "Кесте қатесі", ru: "Ошибка чтения таблицы", en: "Table misread" },
 };

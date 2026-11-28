@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const bodySchema = z.object({
   topic: z.string().trim().min(1).max(120),
-  lang: z.enum(["kk", "ru"]),
+  lang: z.enum(["kk", "ru", "en"]),
   score: z.number().int().min(0),
   total: z.number().int().min(1).max(40),
   studentId: z.string().trim().min(1).max(64).optional(),

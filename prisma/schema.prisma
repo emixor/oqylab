@@ -119,3 +119,105 @@ model QuizAttempt {
   total     Int
   ts        BigInt
 }
+
+// ===== v2.2 AI layer (ADDITIVE — OqyLab multi-provider AI) =====
+// Local/offline LLM runtimes (llama.cpp, MLX, vLLM, SGLang, TensorRT-LLM,
+// ExLlamaV2/V3, Ollama, LM Studio…), cloud APIs, and custom OpenAI-compatible
+// endpoints. The fallback engine walks rows by priority; secrets never leave
+// the server (masked in every API response).
+
+model AiProvider {
+  id               String   @id @default(cuid())
+  kind             String // zai | ollama | openai-compat | lmstudio | llamacpp | vllm | sglang | tensorrt-llm | mlx | exllama | jan | koboldcpp | custom-cloud | openai | anthropic | groq | mistral | deepseek | openrouter | together | custom
+  name             String
+  baseUrl          String?
+  model            String?
+  apiKeyEnc        String? // obfuscated, server-only, never returned raw
+  enabled          Boolean  @default(true)
+  priority         Int      @default(100) // lower = tried first
+  timeoutMs        Int      @default(20000)
+  dailyLimitCalls  Int? // optional quota guards
+  dailyLimitTokens Int?
+  supportsTools    Boolean  @default(false) // native OpenAI-style tool calls
+  notes            String?
+  status           String? // JSON {state, detail, models[], checkedAt}
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([enabled, priority])
+}
+
+model AiUsage {
+  id               String   @id @default(cuid())
+  providerId       String
+  providerKind     String
+  feature          String // tutor | hint | generate | agent | chat | …
+  ok               Boolean
+  latencyMs        Int
+  promptTokens     Int?
+  completionTokens Int?
+  totalTokens      Int?
+  error            String?
+  createdAt        DateTime @default(now())
+
+  @@index([providerId, createdAt])
+  @@index([createdAt])
+}
+
+// MCP (Model Context Protocol) servers the agent can call (HTTP transport).
+model McpServer {
+  id          String   @id @default(cuid())
+  name        String
+  url         String
+  headersJson String? // JSON {header: value} — values obfuscated
+  enabled     Boolean  @default(true)
+  statusJson  String? // JSON {state, serverInfo, tools[], checkedAt, error}
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// External service connectors (built-ins: wikipedia, weather, dictionary,
+// openlibrary; custom HTTP; OAuth 2.0 connectors).
+model Connector {
+  id              String   @id @default(cuid())
+  name            String
+  kind            String // wikipedia | weather | dictionary | openlibrary | custom | oauth
+  baseUrl         String?
+  authType        String   @default("none") // none | header | bearer | oauth
+  authKeyEnc      String?
+  oauthConfigJson String? // {authorizeUrl, tokenUrl, clientId, clientSecretEnc, scopes, redirectUri}
+  oauthStatusJson String? // {state, accessTokenEnc, refreshTokenEnc, expiresAt, account}
+  enabled         Boolean  @default(true)
+  status          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Agent skills (built-in catalog + user-created prompt packs).
+model AgentSkill {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  systemPrompt String
+  startersJson String? // JSON [[kk…],[ru…],[en…]] or flat list
+  icon        String   @default("sparkles")
+  builtin     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// One agent turn (audit trail; content truncated; no personal names stored).
+model AgentRun {
+  id           String   @id @default(cuid())
+  sessionId    String
+  providerKind String
+  userMessage  String
+  reply        String
+  toolsJson    String? // JSON [{name, ok, ms}]
+  actionsJson  String? // validated app-control actions
+  skillSlug    String?
+  createdAt    DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+}

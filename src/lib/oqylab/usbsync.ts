@@ -156,4 +156,18 @@ export const USB_STRINGS: Record<Lang, Record<string, string>> = {
     conflicts: "конфликты",
     download: "Скачать файл .oqy.json",
   },
+  en: {
+    title: "Flash-drive courier",
+    subtitle: "progress and packs without internet",
+    export: "Export to flash drive",
+    import: "Import from flash drive",
+    copied: "Copied",
+    pickFile: "Choose a file",
+    badFormat: "Corrupted format",
+    badCrc: "Checksum mismatch",
+    badVersion: "Different file version",
+    merged: "merged",
+    conflicts: "conflicts",
+    download: "Download the .oqy.json file",
+  },
 };

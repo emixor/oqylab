@@ -177,32 +177,29 @@ export async function POST(req: NextRequest) {
         ? `Берілген мәтінді пайдаланып пакет жаса / Используй данный текст:\n\n${value.slice(0, MAX_TEXT)}`
         : `Тақырып: ${value.slice(0, 120)}. Осы тақырыпта 8-10 сөйлемді оқу мәтінін өзің жаз (Қазақстан контексті, ауылдық өмірге жақын), содан кейін пакет жаса / Напиши сам текст для чтения (8-10 предложений, казахстанский контекст, близкий к сельской жизни), затем создай пакет.`;
 
-    const { default: ZAI } = await import("z-ai-web-dev-sdk");
-    const zai = await ZAI.create();
+    // v2.2: multi-provider via the fallback engine — z.ai cloud first,
+    // then any configured local runtime (Ollama, LM Studio, llama.cpp…),
+    // then custom endpoints. 25s ceiling per attempt.
+    const { aiText } = await import("@/lib/ai/engine");
 
     let draftRaw: string | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
       if (req.signal.aborted) {
         return NextResponse.json({ ok: false, error: "AI_TIMEOUT" });
       }
-      const reply = await Promise.race([
-        (async () => {
-          const completion = await zai.chat.completions.create({
-            messages: [
-              { role: "assistant", content: persona(lang) },
-              {
-                role: "user",
-                content:
-                  userPrompt +
-                  (attempt > 0 ? "\n\nАлдыңғы жауап жарамсыз болды. ТЕК дұрыс JSON қайтар / Предыдущий ответ был невалиден. Верни ТОЛЬКО корректный JSON." : ""),
-              },
-            ],
-            thinking: { type: "disabled" },
-          });
-          return completion.choices[0]?.message?.content?.trim() ?? null;
-        })(),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 25000)),
-      ]);
+      const out = await aiText(
+        [
+          { role: "assistant", content: persona(lang) },
+          {
+            role: "user",
+            content:
+              userPrompt +
+              (attempt > 0 ? "\n\nАлдыңғы жауап жарамсыз болды. ТЕК дұрыс JSON қайтар / Предыдущий ответ был невалиден. Верни ТОЛЬКО корректный JSON." : ""),
+          },
+        ],
+        { feature: "generate", totalTimeoutMs: 25000, jsonMode: true }
+      );
+      const reply = out ? out.text.trim() : null;
       if (reply) {
         draftRaw = reply;
         const jsonMatch = reply.match(/\{[\s\S]*\}/);

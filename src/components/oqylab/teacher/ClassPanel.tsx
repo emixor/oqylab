@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang } from "@/lib/oqylab/schema";
+import { tri, type Lang } from "@/lib/oqylab/schema";
 import { REGULAR_PACKS } from "@/data/packs";
 import type { Learner } from "./TeacherTab";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,7 +87,7 @@ export function ClassPanel({
       const res = await fetch("/api/oqylab/class", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: className.trim() || (lang === "kk" ? "Сынып" : "Класс") }),
+        body: JSON.stringify({ name: className.trim() || tri(lang, "Сынып", "Класс", "Class") }),
       });
       const json = await res.json();
       if (json.ok) {
@@ -103,7 +103,7 @@ export function ClassPanel({
         setStatus(json.error ?? "error");
       }
     } catch {
-      setStatus(lang === "kk" ? "Желі жоқ — кейін қайталаңыз" : "Нет сети — повторите позже");
+      setStatus(tri(lang, "Желі жоқ — кейін қайталаңыз", "Нет сети — повторите позже", "No network — try again later"));
     } finally {
       setBusy(false);
     }
@@ -131,7 +131,7 @@ export function ClassPanel({
         setStatus(json.error ?? "error");
       }
     } catch {
-      setStatus(lang === "kk" ? "Желі жоқ" : "Нет сети");
+      setStatus(tri(lang, "Желі жоқ", "Нет сети", "No network"));
     } finally {
       setBusy(false);
     }
@@ -165,7 +165,7 @@ export function ClassPanel({
         setStatus(json.error ?? "error");
       }
     } catch {
-      setStatus(lang === "kk" ? "Желі жоқ" : "Нет сети");
+      setStatus(tri(lang, "Желі жоқ", "Нет сети", "No network"));
     } finally {
       setBusy(false);
     }
@@ -187,7 +187,7 @@ export function ClassPanel({
       if (json.ok) setPublished((p) => (p.includes(packId) ? p : [...p, packId]));
       else setStatus(json.error ?? "error");
     } catch {
-      setStatus(lang === "kk" ? "Желі жоқ" : "Нет сети");
+      setStatus(tri(lang, "Желі жоқ", "Нет сети", "No network"));
     } finally {
       setBusy(false);
     }

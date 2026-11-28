@@ -1,0 +1,75 @@
+{
+  "beats": [
+    {
+      "id": "p01_title",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p01_title.wav",
+      "duration": 8.496
+    },
+    {
+      "id": "p02_problem",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p02_problem.wav",
+      "duration": 20.04
+    },
+    {
+      "id": "p03_gap",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p03_gap.wav",
+      "duration": 10.92
+    },
+    {
+      "id": "p04_solution",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p04_solution.wav",
+      "duration": 12.84
+    },
+    {
+      "id": "p05_student",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p05_student.wav",
+      "duration": 7.872
+    },
+    {
+      "id": "p06_teacher",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p06_teacher.wav",
+      "duration": 10.344
+    },
+    {
+      "id": "p07_offline",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p07_offline.wav",
+      "duration": 7.704
+    },
+    {
+      "id": "p08_ai",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p08_ai.wav",
+      "duration": 20.04
+    },
+    {
+      "id": "p09_evidence",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p09_evidence.wav",
+      "duration": 26.808
+    },
+    {
+      "id": "p10_team",
+      "lang": "en",
+      "voice": "en-US-AriaNeural",
+      "wav": "audio-en/pitch/p10_team.wav",
+      "duration": 18.744
+    }
+  ],
+  "total_speech_sec": 143.808
+}

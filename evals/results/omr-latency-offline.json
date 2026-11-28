@@ -1,0 +1,47 @@
+{
+  "eval": "omr-latency-offline",
+  "omr": {
+    "accuracy": "100% (20/20 synthetic sheets, rotations ±8°, shadows, pencil)",
+    "source": "tests/omr.test.ts — run: bun test tests/omr.test.ts",
+    "synthetic": true
+  },
+  "latencies": {
+    "environment": "bun runtime micro-benchmarks of the deterministic client engine (no network, no LLM)",
+    "results": [
+      {
+        "label": "evidence verify (1 question)",
+        "n": 2000,
+        "meanMs": 0.001,
+        "p95Ms": 0.001
+      },
+      {
+        "label": "theta update (updateTheta)",
+        "n": 2000,
+        "meanMs": 0.001,
+        "p95Ms": 0.001
+      },
+      {
+        "label": "guard check (isAnswerSeeking)",
+        "n": 2000,
+        "meanMs": 0.003,
+        "p95Ms": 0.004
+      },
+      {
+        "label": "pack bank load-check (22 packs, titles)",
+        "n": 500,
+        "meanMs": 0.001,
+        "p95Ms": 0.001
+      }
+    ],
+    "note": "AI-hint API latency is NOT measured here — it depends on the external model; the app degrades to the local ladder on timeout."
+  },
+  "offline": {
+    "gzipKb": 68,
+    "rawKb": 313,
+    "files": 9,
+    "measuredAt": "2026-11-27T16:31:30.268Z",
+    "precachedPublicBytes": 6344,
+    "source": "src/data/size.json (bun run size) + public/ file sizes"
+  },
+  "generatedBy": "bun run evals/run-omr-latency-offline.ts"
+}

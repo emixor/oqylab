@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from "react";
 import { t } from "@/lib/oqylab/i18n";
-import type { Lang, Skill } from "@/lib/oqylab/schema";
+import { tri, type Lang, type Skill } from "@/lib/oqylab/schema";
 import { SKILL_KEYS, skillAggregates, type AttemptLite } from "@/lib/oqylab/engine";
 import type { Learner } from "./TeacherTab";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,38 +54,53 @@ export function InsightsPanel({
     const withData = aggregates.skills.filter((s) => s.n >= 3);
     const little = aggregates.skills.filter((s) => s.n < 3);
     if (little.length === 3) {
-      return lang === "kk"
-        ? `Деректер аз: әр дағдыға ≥3 жауап керек (қазір ${aggregates.answers}).`
-        : `Мало данных: нужно ≥3 ответа на навык (сейчас ${aggregates.answers}).`;
+      return tri(
+        lang,
+        `Деректер аз: әр дағдыға ≥3 жауап керек (қазір ${aggregates.answers}).`,
+        `Мало данных: нужно ≥3 ответа на навык (сейчас ${aggregates.answers}).`,
+        `Not enough data: need ≥3 answers per skill (currently ${aggregates.answers}).`
+      );
     }
     for (const s of withData) {
       if (s.pct < 50) {
         parts.push(
-          lang === "kk"
-            ? `«${d.reading.skills[s.skill as Skill]}» әлсіз (${s.pct}%) — ертеңгі топқа қосу керек.`
-            : `«${d.reading.skills[s.skill as Skill]}» слабый навык (${s.pct}%) — в группу на завтра.`
+          tri(
+            lang,
+            `«${d.reading.skills[s.skill as Skill]}» әлсіз (${s.pct}%) — ертеңгі топқа қосу керек.`,
+            `«${d.reading.skills[s.skill as Skill]}» слабый навык (${s.pct}%) — в группу на завтра.`,
+            `«${d.reading.skills[s.skill as Skill]}» is weak (${s.pct}%) — add to tomorrow's group.`
+          )
         );
       }
       if (s.guessedPct >= 30) {
         parts.push(
-          lang === "kk"
-            ? `${s.guessedPct}% жауап дәлелсіз дұрыс — дәлел механикасын күшейту.`
-            : `${s.guessedPct}% верных ответов без доказательства — усилить работу с доказательством.`
+          tri(
+            lang,
+            `${s.guessedPct}% жауап дәлелсіз дұрыс — дәлел механикасын күшейту.`,
+            `${s.guessedPct}% верных ответов без доказательства — усилить работу с доказательством.`,
+            `${s.guessedPct}% correct answers without evidence — strengthen evidence practice.`
+          )
         );
       }
     }
     if (aggregates.confidentlyWrong > 0) {
       parts.push(
-        lang === "kk"
-          ? `${aggregates.confidentlyWrong} сенімді қателік — «сенімді × қате» тізімін қара.`
-          : `${aggregates.confidentlyWrong} уверенных заблуждений — см. список «уверен × неверно».`
+        tri(
+          lang,
+          `${aggregates.confidentlyWrong} сенімді қателік — «сенімді × қате» тізімін қара.`,
+          `${aggregates.confidentlyWrong} уверенных заблуждений — см. список «уверен × неверно».`,
+          `${aggregates.confidentlyWrong} confident misconceptions — see the «confident × wrong» list.`
+        )
       );
     }
     if (parts.length === 0) {
       parts.push(
-        lang === "kk"
-          ? "Дағдылар орташа деңгейде — қарқынды жаттығуды жалғастырыңыз."
-          : "Навыки на среднем уровне — продолжайте регулярную практику."
+        tri(
+          lang,
+          "Дағдылар орташа деңгейде — қарқынды жаттығуды жалғастырыңыз.",
+          "Навыки на среднем уровне — продолжайте регулярную практику.",
+          "Skills are at an average level — keep up regular practice."
+        )
       );
     }
     return parts.join(" ");
@@ -143,7 +158,7 @@ export function InsightsPanel({
             <span className="text-xs text-muted-foreground">{d.teacher.littleData}</span>
           )}
           <Badge variant="outline" className="border-2 text-[10px]">
-            {lang === "kk" ? "тек агрегаттар — есімдер жіберілмейді" : "только агрегаты — имена не отправляются"}
+            {tri(lang, "тек агрегаттар — есімдер жіберілмейді", "только агрегаты — имена не отправляются", "aggregates only — names are never sent")}
           </Badge>
         </div>
         {aiState === "loading" && (
@@ -151,7 +166,7 @@ export function InsightsPanel({
         )}
         {aiState === "off" && (
           <p className="text-sm text-muted-foreground">
-            {lang === "kk" ? "ИИ қолжетімді емес — ережелік қорытынды жоғарыда." : "ИИ недоступен — выше вывод по правилам."}
+            {tri(lang, "ИИ қолжетімді емес — ережелік қорытынды жоғарыда.", "ИИ недоступен — выше вывод по правилам.", "AI unavailable — the rule-based conclusion is above.")}
           </p>
         )}
         {aiTips && (
