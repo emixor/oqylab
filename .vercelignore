@@ -43,3 +43,7 @@ dev.out.log
 
 # Local agent scripts (dev server bookkeeping)
 /.zscripts
+
+# Secrets — hard exclusion (never upload env files to Vercel)
+.env
+.env.*
